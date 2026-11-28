@@ -1,3 +1,5 @@
+> Latest server status: explicitly approved, activated and verified. See [TRAINING-SERVER-20261128.md](TRAINING-SERVER-20261128.md). Earlier pending-approval entries below are historical. Push notifications are a separate follow-up.
+
 # Training: Flashing Pairs and SORT —2026-11-28
 
 ## Approved behavior
