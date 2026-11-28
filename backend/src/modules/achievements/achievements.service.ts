@@ -61,7 +61,7 @@ export class AchievementsService {
             });
             if (!stats) throw new BadRequestException('User statistics missing.');
             if (await manager.findOne(Achievement, { where: { name, user } })) return;
-            const game = name.endsWith('-boxes') ? 'Boxes' : name.endsWith('-flash') ? 'Flash' : null;
+            const game = name.endsWith('-boxes') ? 'Boxes' : name.endsWith('-flash') ? 'Flash' : name.endsWith('-flashingpairs') ? 'FlashingPairs' : name.endsWith('-sort') ? 'Sort' : null;
             if (game) {
                 const prerequisite = await manager.createQueryBuilder(GameLevel, 'level')
                     .innerJoin('level.game', 'game').where('level.userId = :userId', { userId: user.id })

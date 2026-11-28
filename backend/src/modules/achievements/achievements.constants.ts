@@ -1,4 +1,7 @@
 export const achievementConstants: string[] = [
+    'flashingpairs-first', 'flashingpairs-all', 'flashingpairs-star',
+    'sort-first', 'sort-all', 'sort-star',
+    'athlete-one-heart-flashingpairs', 'athlete-one-heart-sort',
     'focus-first', 'focus-pairs-first', 'focus-pairs-professor',
     'focus-boxes-first', 'focus-boxes-max', 'focus-flash-first',
     'focus-flash-vision', 'focus-chain-first', 'focus-chain-max',

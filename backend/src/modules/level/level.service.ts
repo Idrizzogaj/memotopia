@@ -2,11 +2,11 @@ import {
     BadRequestException,
     ForbiddenException,
     Injectable,
-    InternalServerErrorException,
     NotFoundException,
 } from '@nestjs/common';
 
 import { GameLevel } from '~common/db/entities/game-level.entity';
+import { Game } from '~common/db/entities/game.entity';
 import { UserStatistics } from '~common/db/entities/user-statistics.entity';
 import { User } from '~common/db/entities/user.entity';
 import { UserStatisticsService } from '~modules/user-statistics/user-statistics.service';
@@ -18,7 +18,8 @@ import { StarsAvgDto } from './dto/stars-avg.dto';
 import { UpdateLevelReqDto } from './dto/update-level-req.dto';
 import { GameRepository } from './game.repository';
 import { LevelRepository } from './level.repository';
-import { bestResult, isValidResult, xpForImprovement } from './level-rules';
+import { EntityManager } from 'typeorm';
+import { bestResult, isValidResult, xpForImprovement, levelFromXp } from './level-rules';
 
 @Injectable()
 export class LevelService {
@@ -31,74 +32,42 @@ export class LevelService {
 
     async create(levelReqDto: LevelReqDto, user: User): Promise<User> {
         const { score, level, stars, gameName } = levelReqDto;
-
         if (!isValidResult(level, stars, score)) throw new BadRequestException('Invalid level result');
-
-        const game = await this.gameRepository.findOne({ gameName });
-
-        if (!game) throw new NotFoundException(`Game with name "${gameName}" not found!`);
-
-        // A result that was sent twice (for example after a bad connection) must never be paid twice:
-        // when this level already has a record, merge into it instead of adding a second one.
-        const existing = await this.levelRepository.findOne({ where: { user, game, level } });
-        if (existing) return await this.applyResult(existing, stars, score, user);
-
-        const gameLevel = new GameLevel();
-        gameLevel.score = score;
-        gameLevel.level = level;
-        gameLevel.stars = stars;
-        gameLevel.user = user;
-        gameLevel.game = game;
-
-        try {
-            await this.levelRepository.save(gameLevel);
-        } catch (error) {
-            throw new InternalServerErrorException('Game level failed to be created');
-        }
-
-        await this.addXp(user, xpForImprovement(level, 0, stars));
-
-        return await this.userService.getUserEntityById(user.id);
+        return this.saveResult(user, stars, score, async manager => {
+            const game = await manager.findOne(Game, { gameName });
+            if (!game) throw new NotFoundException(`Game with name "${gameName}" not found!`);
+            const existing = await manager.findOne(GameLevel, { where: { user, game, level } });
+            return existing || manager.create(GameLevel, { user, game, level, stars: 0, score: 0 });
+        });
     }
 
-    /** Adds XP and recalculates the player level (no upper limit). */
-    private async addXp(user: User, xp: number): Promise<void> {
-        if (xp <= 0) return;
-
-        let userStatistics: UserStatistics = await this.userStatisticsService.getByUser(user);
-        userStatistics.xp += xp;
-        userStatistics = await this.userStatisticsService.levelUp(userStatistics);
-
-        try {
-            await this.userStatisticsService.update({
-                level: userStatistics.level,
-                xp: userStatistics.xp,
-                user,
+    /** Serialize level receipts and Athlete rewards on the same account row.
+     * The result and its XP commit together: retries cannot duplicate or lose a reward.
+     */
+    private async saveResult(user: User, stars: number, score: number,
+        resolve: (manager: EntityManager) => Promise<GameLevel>): Promise<User> {
+        await this.levelRepository.manager.transaction(async manager => {
+            const statistics = await manager.findOne(UserStatistics, {
+                where: { user }, lock: { mode: 'pessimistic_write' },
             });
-        } catch (error) {
-            throw new InternalServerErrorException('User statistics failed to be updated');
-        }
-    }
-
-    /** Stores the better of the old and the new result and pays XP for the improvement only. */
-    private async applyResult(gameLevel: GameLevel, stars: number, score: number, user: User): Promise<User> {
-        const oldStars = gameLevel.stars;
-        const best = bestResult(gameLevel, { stars, score });
-
-        if (best.stars !== gameLevel.stars || best.score !== gameLevel.score) {
-            gameLevel.stars = best.stars;
-            gameLevel.score = best.score;
-
-            try {
-                await this.levelRepository.save(gameLevel);
-            } catch (error) {
-                throw new InternalServerErrorException('Game level failed to be updated');
+            if (!statistics) throw new NotFoundException(`Statistics with id ${user.id} not found`);
+            const result = await resolve(manager);
+            if (!isValidResult(result.level, stars, score)) throw new BadRequestException('Invalid level result');
+            const previousStars = result.stars;
+            const best = bestResult(result, { stars, score });
+            if (!result.id || best.stars !== result.stars || best.score !== result.score) {
+                result.stars = best.stars; result.score = best.score;
+                await manager.save(GameLevel, result);
             }
-        }
-
-        await this.addXp(user, xpForImprovement(gameLevel.level, oldStars, best.stars));
-
-        return await this.userService.getUserEntityById(user.id);
+            const xp = xpForImprovement(result.level, previousStars, best.stars);
+            if (xp > 0) {
+                await manager.increment(UserStatistics, { id: statistics.id }, 'xp', xp);
+                await manager.update(UserStatistics, statistics.id, {
+                    level: levelFromXp(statistics.xp + xp, statistics.level),
+                });
+            }
+        });
+        return this.userService.getUserEntityById(user.id);
     }
 
     async findAll(gameName: string, user: User): Promise<LevelResDto[]> {
@@ -110,20 +79,12 @@ export class LevelService {
     }
 
     async update(id: string, user: User, updateLevel: UpdateLevelReqDto): Promise<User> {
-        const gameLevel = await this.levelRepository.findOne(id, {
-            relations: ['user'],
+        return this.saveResult(user, updateLevel.stars, updateLevel.score, async manager => {
+            const result = await manager.findOne(GameLevel, id, { relations: ['user'] });
+            if (!result) throw new NotFoundException(`Level with id "${id}" not found!`);
+            if (result.user.id !== user.id) throw new ForbiddenException('You are not allowed to update this level.');
+            return result;
         });
-
-        if (!gameLevel) throw new NotFoundException(`Level with id "${id}" not found!`);
-
-        if (gameLevel.user.id != user.id)
-            throw new ForbiddenException('You are not allowed to update this level.');
-
-        const { score, stars } = updateLevel;
-
-        if (!isValidResult(gameLevel.level, stars, score)) throw new BadRequestException('Invalid level result');
-
-        return await this.applyResult(gameLevel, stars, score, user);
     }
 
     async getStarsAvg(user: User): Promise<StarsAvgDto> {
