@@ -11,11 +11,16 @@ public sealed class SagaResultView : MonoBehaviour
     public bool Won {get;private set;}
     public bool Consumed {get;private set;}
     public Action BeforeMap {get;set;}
+    const float MinimumVictoryReadSeconds=2f;
+    float actionsReadyAt;
+    Button[] actions;
+    bool waitingForRead;
+    public bool CanContinue {get{return !Application.isPlaying || !Won || Time.realtimeSinceStartup>=actionsReadyAt;}}
 
     public static GameObject Show(Transform parent,int stop,bool won,int stars,string score,UnityAction replay,UnityAction map){
         var panel=UnityEngine.Object.Instantiate(Resources.Load<GameObject>("Prefabs/GamePopUps/"+(won?"WinPanel":"LosePanel")),parent,false);
         panel.name="Saga result";
-        var view=panel.AddComponent<SagaResultView>();view.Stop=stop;view.Won=won;
+        var view=panel.AddComponent<SagaResultView>();view.Stop=stop;view.Won=won;view.actionsReadyAt=Time.realtimeSinceStartup+MinimumVictoryReadSeconds;
         var content=panel.transform.GetChild(0);
         string title="SAGA LEVEL "+stop;
         if(won){
@@ -40,13 +45,20 @@ public sealed class SagaResultView : MonoBehaviour
             replayButton.onClick.AddListener(()=>view.Use(replay,false));mapButton.onClick.AddListener(()=>view.Use(map,true));
             replayButton.GetComponentInChildren<Text>().text="REPLAY";mapButton.GetComponentInChildren<Text>().text="MAP";
         }
-        // Keep both explicit actions reachable on every Saga result.
-        foreach(var button in panel.GetComponentsInChildren<Button>(true))button.interactable=true;
+        // Ignore the finishing gameplay tap, then wait indefinitely for an explicit action.
+        view.actions=panel.GetComponentsInChildren<Button>(true);
+        view.waitingForRead=!view.CanContinue;
+        foreach(var button in view.actions)button.interactable=!view.waitingForRead;
         return panel;
     }
     static void Bind(SagaResultView view,Button button,string caption,UnityAction action,bool isMap){button.gameObject.SetActive(true);button.onClick=new Button.ButtonClickedEvent();button.onClick.AddListener(()=>view.Use(action,isMap));var text=button.GetComponentInChildren<Text>(true);if(text!=null)text.text=caption;}
+    void Update(){
+        if(!waitingForRead || !CanContinue)return;
+        waitingForRead=false;
+        foreach(var button in actions)if(button!=null)button.interactable=true;
+    }
     void Use(UnityAction action,bool isMap){
-        if(Consumed)return;Consumed=true;var before=isMap?BeforeMap:null;BeforeMap=null;
+        if(Consumed || !CanContinue)return;Consumed=true;var before=isMap?BeforeMap:null;BeforeMap=null;
         if(before!=null)before();action();
     }
 }

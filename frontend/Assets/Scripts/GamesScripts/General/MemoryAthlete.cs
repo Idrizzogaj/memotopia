@@ -9,10 +9,10 @@ public static class MemoryAthlete
     public const int Level = 21;
     public const string Key = "memory-athlete";
 
-    private static readonly string[] Qualifying = { "pairs-all-levels", "flash-all-levels", "boxes-all-levels" };
+    private static readonly string[] Qualifying = { "pairs-all-levels", "flash-all-levels", "boxes-all-levels", "flashingpairs-all", "sort-all" };
 
     /// <summary>
-    /// True once the badge is earned, as soon as one of the three "all levels" badges exists, or as soon as level 20 has
+    /// True once the badge is earned, as soon as a qualifying "all levels" badge exists, or as soon as level 20 has
     /// been cleared in any game (read straight from the saved level results, so it never depends on a badge round trip).
     /// </summary>
     public static bool Unlocked
@@ -31,7 +31,9 @@ public static class MemoryAthlete
     {
         return StarRules.StarsOf(LevelProgress.Get("Boxes"), 20) > 0
             || StarRules.StarsOf(LevelProgress.Get("Pairs"), 20) > 0
-            || StarRules.StarsOf(LevelProgress.Get("Flash"), 20) > 0;
+            || StarRules.StarsOf(LevelProgress.Get("Flash"), 20) > 0
+            || StarRules.StarsOf(LevelProgress.Get("FlashingPairs"), 20) > 0
+            || StarRules.StarsOf(LevelProgress.Get("Sort"), 20) > 0;
     }
 
     /// <summary>Gives the badge itself when the level evidence is there but the badge was never recorded.</summary>

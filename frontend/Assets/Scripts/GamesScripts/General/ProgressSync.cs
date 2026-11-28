@@ -53,7 +53,7 @@ public class ProgressSync : MonoBehaviour
         {
             readers.Remove(key);
             if (LevelProgress.Owner != owner) return;
-            LevelProgress.Merge(game, result.levels); refreshed[key] = Time.realtimeSinceStartup;
+            LevelProgress.Merge(game, result.levels); TrainingMemoryProgress.ServerRecognized(game,owner); refreshed[key] = Time.realtimeSinceStartup;
             foreach (var callback in waiting) callback(true);
             RetryPending();
         }, error =>
@@ -73,7 +73,7 @@ public class ProgressSync : MonoBehaviour
     public void RetryPending()
     {
         if (uploading || LevelProgress.Owner <= 0) return;
-        var entry = LevelProgress.Pending.FirstOrDefault();
+        var entry = LevelProgress.Pending.FirstOrDefault(e=>TrainingMemoryProgress.CanUpload(e.game));
         if (entry == null) return;
         uploading = true;
         int owner = LevelProgress.Owner;
@@ -89,6 +89,7 @@ public class ProgressSync : MonoBehaviour
             if (LevelProgress.Owner != owner) { RetryPending(); return; }
             if (user != null && user.ID == owner) UserConstants.s_user = user;
             LevelProgress.Confirm(entry);
+            TrainingMemoryProgress.AfterLevelSynced(entry.game);
             RetryPending();
         };
         Action<int> upload = id =>

@@ -66,6 +66,7 @@ namespace Assets.Script.Controllers
             int owner = GameManager.AchievementUserId;
             foreach (string key in GameManager.PendingAchievements)
             {
+                if(!TrainingMemoryProgress.CanSyncBadge(key))continue;
                 string requestKey = owner + ":" + key;
                 if (!sending.Add(requestKey)) continue;
                 AddAchievements(new[] { key }, result =>

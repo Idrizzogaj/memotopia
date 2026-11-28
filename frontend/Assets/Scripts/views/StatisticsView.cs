@@ -145,7 +145,7 @@ public class StatisticsView : MonoBehaviour
         FocusStatisticsPanel.Apply(challengeStatsPanel.transform);
         if (!refresh) return;
         int owner = GameManager.AchievementUserId;
-        foreach (string game in new[]{"Pairs", "Boxes", "Flash"}) ProgressSync.Instance.GetLevels(game, ready => {
+        foreach (string game in new[]{"Pairs", "Boxes", "Flash", "FlashingPairs", "Sort"}) ProgressSync.Instance.GetLevels(game, ready => {
             if (this == null || GameManager.AchievementUserId != owner || !statisticsGameObject.activeInHierarchy) return;
             MemoryStatisticsPanel.Apply(challengeStatsPanel.transform, true);
         });

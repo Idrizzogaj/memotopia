@@ -84,7 +84,9 @@ public sealed class SagaPlayDriver : MonoBehaviour
         var result=(GameObject)Get(game,"resultPanel");
         Check(result.GetComponent<SagaResultView>().Stop==4 && result.GetComponentsInChildren<Text>().Any(t=>t.text=="SAGA LEVEL 4"),"Boxes result global Saga level4.");
         var mapButton=result.transform.GetChild(0).GetChild(12).GetComponent<Button>();
-        Check(mapButton.IsInteractable(),"Boxes MAP button enabled.");mapButton.OnPointerClick(new PointerEventData(system));
+        Check(!mapButton.IsInteractable(),"Boxes victory protects against the finishing gameplay tap.");
+        yield return new WaitForSecondsRealtime(2.1f);
+        Check(mapButton.IsInteractable(),"Boxes MAP button enabled after reading time.");mapButton.OnPointerClick(new PointerEventData(system));
         Check(!game.IsSagaOpen,"Boxes MAP pointer click closes result.");
         Debug.Log("SAGA_PLAY_PASSED: original full-speed Flash animation, all 30 pictures before recall, untouched static events, native Boxes drag/drop.");
         EditorApplication.Exit(0);
@@ -110,8 +112,18 @@ public sealed class SagaPlayDriver : MonoBehaviour
         page.GetType().GetMethod("PlayStage",Flags).Invoke(page,new object[]{20});
         var focus=(FocusGame)Get(page,"focus");focus.Begin();yield return SolveFocus(focus);
         var held=(GameObject)Get(focus,"popup");
-        yield return new WaitForSecondsRealtime(6);
-        Check(held!=null && !map.activeSelf && Get(page,"victory")==null,"The result must wait for an explicit MAP click.");
+        var heldView=held.GetComponent<SagaResultView>();
+        var heldMap=held.transform.GetChild(0).GetChild(12).GetComponent<Button>();
+        var heldReplay=held.transform.GetChild(0).GetChild(11).GetComponent<Button>();
+        Check(!heldView.CanContinue && !heldMap.IsInteractable() && !heldReplay.IsInteractable(),"Victory actions must wait at least two seconds.");
+        // Invoke listeners directly too: the callback itself must reject a stale gameplay tap.
+        heldMap.onClick.Invoke();heldReplay.onClick.Invoke();
+        Check(!heldView.Consumed && focus.IsSagaOpen && !map.activeSelf,"Early result taps cannot navigate or consume the result.");
+        yield return new WaitForSecondsRealtime(1.25f);
+        Check(!heldView.CanContinue && !heldMap.IsInteractable(),"Do not enable victory navigation before two seconds.");
+        yield return new WaitForSecondsRealtime(4.75f);
+        Check(heldView.CanContinue && heldMap.IsInteractable() && heldReplay.IsInteractable(),"Both victory actions become available after the reading time.");
+        Check(held!=null && !map.activeSelf && Get(page,"victory")==null,"The result must wait indefinitely for an explicit MAP click.");
         Check(held.GetComponentsInChildren<Text>().Any(t=>t.text=="SAGA LEVEL 20") && held.GetComponentsInChildren<Text>().Any(t=>t.text=="You won!"),"Global Saga title and shared victory caption.");
         held.transform.GetChild(0).GetChild(12).GetComponent<Button>().OnPointerClick(new PointerEventData(null));
         bool sawPulse=false;float limit=Time.realtimeSinceStartup+10;
@@ -130,6 +142,7 @@ public sealed class SagaPlayDriver : MonoBehaviour
         page.GetType().GetMethod("ToggleMotion",Flags).Invoke(page,null);yield return null;
         Check((int)Get(page,"ambientStop")==0 && Get(page,"ambientPulse")==null,"Motion off cancels spontaneous effects.");
         page.GetType().GetMethod("PlayStage",Flags).Invoke(page,new object[]{21});focus.Begin();yield return SolveFocus(focus);
+        yield return new WaitForSecondsRealtime(2.1f);
         ((GameObject)Get(focus,"popup")).transform.GetChild(0).GetChild(12).GetComponent<Button>().OnPointerClick(new PointerEventData(null));
         limit=Time.realtimeSinceStartup+8;
         while(!map.activeSelf || Get(page,"victory")!=null){Check(Get(page,"pulse")==null,"Motion off must suppress unlock pulse.");Check(Time.realtimeSinceStartup<limit,"Reduced-motion return timeout.");yield return null;}
@@ -138,11 +151,13 @@ public sealed class SagaPlayDriver : MonoBehaviour
         page.GetType().GetMethod("PlayStage",Flags).Invoke(page,new object[]{8});focus.Begin();yield return SolveFocus(focus);
         var result=(GameObject)Get(focus,"popup");var view=result.GetComponent<SagaResultView>();
         Check(view.Stop==8 && result.GetComponentsInChildren<Text>().Any(t=>t.text=="SAGA LEVEL 8"),"Focus shared Saga result title.");
+        yield return new WaitForSecondsRealtime(2.1f);
         var replay=result.transform.GetChild(0).GetChild(11).GetComponent<Button>();Check(replay.IsInteractable(),"Focus REPLAY enabled.");replay.OnPointerClick(new PointerEventData(null));
         yield return new WaitForSecondsRealtime(5.5f);
         Check(focus.IsSagaOpen && (bool)Get(focus,"playing") && !map.activeSelf && Get(page,"victory")==null,"Old victory must not close a replay.");focus.Close();
         page.GetType().GetMethod("PlayStage",Flags).Invoke(page,new object[]{8});focus.Begin();yield return SolveFocus(focus);
         result=(GameObject)Get(focus,"popup");var mapButton=result.transform.GetChild(0).GetChild(12).GetComponent<Button>();
+        yield return new WaitForSecondsRealtime(2.1f);
         Check(mapButton.IsInteractable(),"Focus MAP enabled.");mapButton.OnPointerClick(new PointerEventData(null));yield return null;
         Check(map.activeSelf && !focus.IsSagaOpen && Get(page,"victory")==null,"Manual MAP must return immediately and stop pending auto-return.");
         // Exercise a boss at the frontier, including its actual map-return coroutine.
@@ -154,7 +169,7 @@ public sealed class SagaPlayDriver : MonoBehaviour
             boss.GetType().GetMethod("RoundFinished",Flags).Invoke(boss,new object[]{true,5});
             if(boss.WaitingForNext){yield return null;((GameObject)Get(boss,"intermission")).GetComponentsInChildren<Button>().Single(b=>b.name=="GO!").OnPointerClick(new PointerEventData(null));}
         }
-        yield return new WaitForSecondsRealtime(2);
+        yield return new WaitForSecondsRealtime(2.1f);
         var bossResult=(GameObject)Get(boss,"result");
         Check(bossResult!=null && !map.activeSelf,"Boss victory must also wait for MAP.");
         bossResult.transform.GetChild(0).GetChild(12).GetComponent<Button>().OnPointerClick(new PointerEventData(null));
@@ -167,7 +182,7 @@ public sealed class SagaPlayDriver : MonoBehaviour
         Vector2 to=((RectTransform)Get(page,"mapContent")).InverseTransformPoint(((System.Collections.Generic.List<Button>)Get(page,"stageButtons"))[24].transform.position);
         Check(Vector2.Distance(gates[24].anchoredPosition,Vector2.Lerp(from,to,.57f))<.1f,"Synapse stays on its real axon after scroll/layout.");
         PlayerPrefs.SetInt("saga.motion.v1",oldMotion);PlayerPrefs.Save();
-        Debug.Log("SAGA_MAP_PLAY_PASSED:240stops, actual Focus Pairs/Boxes wins, explicit MAP return, 20-21 scroll, grey/color reveal, electrical pulse, spontaneous discharge, motion-off cancellation.");
+        Debug.Log("SAGA_MAP_PLAY_PASSED:240stops, actual Focus Pairs/Boxes wins, two-second result input protection, explicit MAP return, 20-21 scroll, grey/color reveal, electrical pulse, spontaneous discharge, motion-off cancellation.");
     }
     IEnumerator SolveFocus(FocusGame game){
         float limit=Time.realtimeSinceStartup+95;

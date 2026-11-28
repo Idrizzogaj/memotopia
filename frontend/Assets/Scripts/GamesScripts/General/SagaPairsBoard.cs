@@ -73,6 +73,9 @@ public sealed class SagaPairsBoard
         float width=viewport.rect.width-layout.padding.horizontal,height=viewport.rect.height-layout.padding.vertical;
         float side=Mathf.Min((width-(columns-1)*10)/columns,(height-(rows-1)*10)/rows);
         layout.cellSize=new Vector2(side,side);LayoutRebuilder.ForceRebuildLayoutImmediate(content);
+        scroll.horizontal=scroll.vertical=false;scroll.velocity=Vector2.zero;
+        if(scroll.horizontalScrollbar!=null)scroll.horizontalScrollbar.gameObject.SetActive(false);
+        if(scroll.verticalScrollbar!=null)scroll.verticalScrollbar.gameObject.SetActive(false);
     }
     public void LabelStudyPairs(){
         int index=0;foreach(var pair in cards){var label=ChainGame.Label(pair.Value.transform,(index++/2+1).ToString(),new Vector2(.03f,.03f),new Vector2(.25f,.23f),18,ChainGame.Ink);label.raycastTarget=false;studyLabels.Add(label);}

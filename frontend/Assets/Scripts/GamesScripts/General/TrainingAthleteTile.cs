@@ -13,8 +13,8 @@ public static class TrainingAthleteTile
  private static string pendingPopup;private static int popupOwner;
  public static bool TakePopup(string game){if(popupOwner!=GameManager.AchievementUserId || pendingPopup!=game)return false;pendingPopup=null;return true;}
  public static bool Eligible(string game){if(game=="Chain")return ChainProgress.Completed(20);if(game=="Says")return SaysGame.Level20Done;var levels=LevelProgress.Get(game);return levels!=null && Array.Exists(levels,l=>l.level==20 && l.stars>0);}
- public static bool Complete(string game){
-  if(PracticeMode.Untimed || !Eligible(game) || GameManager.AchievementUserId<=0)return false;
+ public static bool Complete(string game,bool timedRound=false){
+  if((PracticeMode.Untimed && !timedRound) || !Eligible(game) || GameManager.AchievementUserId<=0)return false;
   PlayerPrefs.SetInt(Key(game),1);PlayerPrefs.Save();
   bool fresh=GameManager.UnlockAchievement(Badge(game));pendingPopup=fresh?game:null;popupOwner=GameManager.AchievementUserId;return fresh;
  }

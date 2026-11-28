@@ -15,6 +15,12 @@ public static class TrainingHubLayout
         var says=screen.Find("Says preview") as RectTransform;
         if(says==null){var go=ChainGame.Panel(screen,"Says preview",Vector2.zero,Vector2.one,MemoryTone);says=(RectTransform)go.transform;go.AddComponent<Button>().onClick.AddListener(()=>SaysGame.Open(screen));}
         if(!memory.Contains(says))memory.Add(says);
+        var flashing=screen.Find("Flashing Pairs preview") as RectTransform;
+        if(flashing==null){var go=ChainGame.Panel(screen,"Flashing Pairs preview",Vector2.zero,Vector2.one,FlashingPairsGame.Tone);flashing=(RectTransform)go.transform;go.AddComponent<Button>().onClick.AddListener(()=>FlashingPairsGame.Open(screen));}
+        if(!memory.Contains(flashing))memory.Add(flashing);
+        var sort=screen.Find("Sort Training") as RectTransform;
+        if(sort==null){var go=ChainGame.Panel(screen,"Sort Training",Vector2.zero,Vector2.one,SortGame.Tone);sort=(RectTransform)go.transform;go.AddComponent<Button>().onClick.AddListener(()=>SortGame.Open(screen));}
+        if(!memory.Contains(sort))memory.Add(sort);
         float width=screen.rect.width*.90f, gap=width*.04f;
         int memoryRows=Mathf.CeilToInt(memory.Count/2f);
         float side=Mathf.Min((width-gap)/2f,(top-screen.rect.yMin-390f-(memoryRows+1)*gap)/(memoryRows+2));
@@ -30,8 +36,8 @@ public static class TrainingHubLayout
             Tile((RectTransform)go.transform,i,true,screen,side,gap,focusTop-66f);
         }
     }
-    private static readonly string[] Names={"PAIRS","BOXES","FLASH","CHAIN","SAYS"};
-    private static readonly Color[] GameTones={new Color32(36,189,224,255),new Color32(234,24,100,255),new Color32(254,191,75,255),new Color32(0,150,160,255) /* Chain: same colour as ChainGame.Theme */,new Color32(106,28,225,255)};
+    private static readonly string[] Names={"PAIRS","BOXES","FLASH","CHAIN","SAYS","FLASHING\nPAIRS","SORT"};
+    private static readonly Color[] GameTones={new Color32(36,189,224,255),new Color32(234,24,100,255),new Color32(254,191,75,255),new Color32(0,150,160,255) /* Chain: same colour as ChainGame.Theme */,new Color32(106,28,225,255),FlashingPairsGame.Tone,SortGame.Tone};
     public static readonly Color MemoryTone=new Color32(106,28,225,255), FocusTone=new Color32(0,112,122,255);
     private static void Header(RectTransform screen,string caption,float top,float width) {
         var go=ChainGame.Panel(screen,caption+" section",Vector2.zero,Vector2.one,caption=="FOCUS"?FocusTone:MemoryTone);
@@ -47,8 +53,9 @@ public static class TrainingHubLayout
     }
     private static void DrawTileContents(RectTransform tile,int index,bool focus){
         var art=new GameObject("Flat game symbol",typeof(RectTransform));art.transform.SetParent(tile,false);var ar=(RectTransform)art.transform;ar.anchorMin=new Vector2(.22f,.35f);ar.anchorMax=new Vector2(.78f,.87f);ar.offsetMin=ar.offsetMax=Vector2.zero;
-        Canvas.ForceUpdateCanvases();if(index==4){var image=ChainGame.Panel(art.transform,"Existing elephant",Vector2.zero,Vector2.one,Color.white).GetComponent<Image>();image.sprite=Resources.Load<Sprite>("GamesResources/Loading/Untitled-3-01");image.preserveAspect=true;image.raycastTarget=false;}else TrainingGameSymbol.Draw((RectTransform)art.transform,index,Color.white,false);
-        var label=ChainGame.Label(tile,Names[index],new Vector2(.05f,.10f),new Vector2(.95f,.32f),46,Color.white);label.fontStyle=FontStyle.Bold;
+        Canvas.ForceUpdateCanvases();if(index==4){var image=ChainGame.Panel(art.transform,"Existing elephant",Vector2.zero,Vector2.one,Color.white).GetComponent<Image>();image.sprite=Resources.Load<Sprite>("GamesResources/Loading/Untitled-3-01");image.preserveAspect=true;image.raycastTarget=false;}else TrainingGameSymbol.Draw((RectTransform)art.transform,index==5?0:index==6?3:index,Color.white,false);
+        if(index==5){var bolt=new GameObject("Existing Flash symbol",typeof(RectTransform),typeof(CanvasRenderer));bolt.transform.SetParent(art.transform,false);var rect=(RectTransform)bolt.transform;rect.anchorMin=new Vector2(.65f,.60f);rect.anchorMax=new Vector2(1,1);rect.offsetMin=rect.offsetMax=Vector2.zero;var graphic=bolt.AddComponent<TrainingFlashSymbol>();graphic.color=Color.white;graphic.raycastTarget=false;}
+        var label=ChainGame.Label(tile,Names[index],new Vector2(.05f,.10f),new Vector2(.95f,.32f),index==5?30:46,Color.white);label.fontStyle=FontStyle.Bold;
         if(focus)ChainGame.Label(tile,"90 s",new Vector2(.04f,.02f),new Vector2(.96f,.12f),20,Color.white);
     }
     // Match choices reuse exactly the Memory tiles' symbols, type and colours.

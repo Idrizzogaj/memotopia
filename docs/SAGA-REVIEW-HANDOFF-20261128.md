@@ -1,3 +1,5 @@
+> Update2026-11-28: new Flashing Pairs and SORT Training games, two-second Saga result input protection, badges/statistics/XP integration and current server/build limits: see [TRAINING-MEMORY-20261128.md](TRAINING-MEMORY-20261128.md). The former Flashing Pairs draft is now implemented; backend activation still awaits separate approval.
+
 # Överlämning: oberoende review av Memotopia Saga
 
 Repo: https://github.com/Idrizzogaj/memotopia, branch `codex/saga`.
