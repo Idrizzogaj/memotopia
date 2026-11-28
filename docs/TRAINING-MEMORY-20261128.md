@@ -43,3 +43,18 @@ The Mac confirmed source ready and6.52GiBfree; Unity2019export was launched. The
 Prepared generated scripts in `/Users/idrizzogaj/Projects/memotopia-saga-test-20261123/ios-build/`: export-saga-2026112703.sh, compile-saga-2026112703-unsigned.sh, finish-saga-2026112703.sh, install-saga-2026112703.sh and sign-install-saga-2026112703.sh. Do not tell the owner the app is ready to sign/install until export and actual native app version/privacy checks succeed. Signing password must be entered locally by the owner; never read Terminal/password input. Retained rollback archive: Installed-2026112702.zip, CRC and2.2.0/2702bundle metadata verified before cleanup.
 
 After reconnect, read status/log phase and actual plist values first. Resume the already prepared build, preserving semantic version2.2.0and minimal counter2026112703. Export Info.plist can contain the normal PRODUCT_BUNDLE_IDENTIFIERplaceholder; the compiled app must identify ascom.retention.memotopia. No app has been installed or verified on the phone in this work yet.
+
+
+## Update: native build2703compiled and verified
+
+The owner woke the Mac and connectivity returned. Existing Unity process25134continued; no parallel build or source change was started. Unity2019.3.12f1export succeeded and Xcode unsigned arm64Release compilation returned0with BUILD SUCCEEDED. Status is now COMPILED_AWAITING_OWNER_SIGNING, overriding the earlier unknown network/build outcome. Windows exec session30533has completed0.
+
+Actual compiled app metadata and source were checked: bundlecom.retention.memotopia, semantic version2.2.0, counter2026112703; both app and UnityFramework privacy manifests exist and parse; all changed C# source hashes match runtime commit399f6d6. No signing or phone installation has occurred yet. Native app path: ios-build/DeviceBuild-2026112703/Build/Products/Release-iphoneos/memotopia.app.
+
+Between export and Xcode, the standing Saga cleanup approval was used only when no Unity/xcodebuild/devicectl process was active. Signed2702rollback ZIP was CRC/metadata-verified again, cache paths were resolved within the isolated test project and checked against project references. Removing only its regenerated PlayerDataCache/Artifacts raised available space2.52to4.05GiB; native compilation left2.62GiB. Original projects, source, signing and production archive backup were preserved.
+
+The owner can now run `bash ~/Projects/memotopia-saga-test-20261123/ios-build/finish-saga-2026112703.sh` locally on the Mac, enter the keychain password themselves and keep the iPhone unlocked. The prepared installer checks actual installed2.2.0/2703through a bundle-filtered device query, reports verification pending if transport prevents that check, and launches the installed app with terminate-existing. Never claim it is on the phone before that succeeds. Preserve/back up the signed2703app before any subsequent cleanup.
+
+Additional native UI previews were rendered on Windows from the unchanged game code using a temporary screenshot utility in the isolated validation project only. Files in the external review output: preview-FlashingPairs-study.png, preview-FlashingPairs-recall.png, preview-Sort-study.png, preview-Sort-recall.png and their instruction screens. No preview game result or server request was generated. The temporary utility is not committed or included in the phone build.
+
+Backend activation remains unapproved/unchanged. New-game statistics and earned badges are saved locally; XP and server sync depend on the separately proposed catalogue/achievement support. The automatic approval review block and explicit pending approval from the previous handoff still apply.
