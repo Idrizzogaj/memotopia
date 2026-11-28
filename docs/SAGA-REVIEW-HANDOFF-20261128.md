@@ -1,5 +1,7 @@
 # Överlämning: oberoende review av Memotopia Saga
 
+Repo: https://github.com/Idrizzogaj/memotopia, branch `codex/saga`.
+
 Idriz vill ha en kritisk genomgång och eventuella förbättringar, främst i Saga och dess grafiska enhetlighet. Utgå från faktisk kod och verifierbara fel; denna överlämning är inte ett påstående om att implementationen är optimal.
 
 ## Börja här
@@ -109,8 +111,10 @@ Kör bara en Unity åt gången i samma projekt. Statiska valideringsmetoder kör
 - Rensning: tidigare genererade Saga-byggen/cacher får rensas enligt `AGENTS.md` med sökvägs-/processkontroll och verifierad senaste appbackup. Den gamla specifika Unity6-installationsfilen på 4,7 GiB raderades med uttryckligt ja. Automatisk granskning avvisade radering av **originalprojektets** importcache; den har inte rörts. Använd inte det avvisade skriptet eller bredda rensningen på eget initiativ.
 - Enda telefonmålet: ägarens iPhone16, CoreDevice-ID `2CB1A144-09A8-5249-908B-1CDDB7054B5B`, bundle `com.retention.memotopia`. Inga andra telefoner får väljas.
 - Två installationer misslyckades med `CoreDeviceError 4000 / RemotePairingError 1001` innan tunnel öppnades. En begränsad omstart av samma användares CoreDeviceService hjälpte inte direkt. Ingen omparning/dataradering gjordes. **Passiv `tunnelState=disconnected` räcker inte för slutsatsen att telefonen är på fel nät**; ett nytt aktivt `device info details`-anrop lyckades när Idriz sade att telefonen var där, och rapporterade connected/localNetwork.
-- Ett nytt install-only-försök körs nu via `install-saga-2026112702-recheck2.sh`, separata `install-2026112702-recheck2.log/json` och `launch-2026112702-recheck2.log`. Ingen ny Unity-/Xcode-kompilering eller signering behövs för en retry. Efter installation: verifiera bara detta bundle-id med `xcrun devicectl device info apps --device <owner-id> --bundle-id com.retention.memotopia --json-output <outside-git>`. Installationsskriptet startar appen med terminate-existing; en låst telefon kan kräva manuell öppning även om installationen lyckades.
+- Install-only-försöket `install-saga-2026112702-recheck2.sh` använde separata `install-2026112702-recheck2.log/json` och nådde 900-sekundersgränsen efter tunnel/DDI/usage assertion. Ett sista försök efter ny begränsad omstart av den egna CoreDevice-tjänsten, `install-saga-2026112702-recheck3.sh`, nådde 180-sekundersgränsen på samma ställe. Ingen ny Unity-/Xcode-kompilering eller signering behövs för en retry. Efter installation: verifiera bara detta bundle-id med `xcrun devicectl device info apps --device <owner-id> --bundle-id com.retention.memotopia --json-output <outside-git>`. Installationsskriptet startar appen med terminate-existing; en låst telefon kan kräva manuell öppning även om installationen lyckades.
 
 ## Slutligt installationsutfall vid överlämning
 
-Senaste kontroll: **INSTALLING** via recheck2. Aktivt device-info-anrop rapporterar connected/localNetwork; installationsloggen visar acquired tunnel/DDI/usage assertion. Idriz rapporterar att installationen pågår. Slutligt versions- och startbesked inväntas; hävda ännu inte att 2702 är installerad. Nästa avsnitt kompletteras efter kontroll.
+**Signerad 2702 är bevarad; installationen är inte verifierad.** Recheck2 fick timeout900s och recheck3 timeout180s, trots öppnad tunnel/DDI/usage assertion. Senaste lyckade direkta apps-query visade **2.2.0 / 2026112701**. Den avslutande queryn fick själv timeout30s, så påstå inte att2702 finns på telefonen. Launch kördes inte. Inget devicectl-installationsprogram lämnades aktivt.
+
+Den färdiga signerade2702appen och dess CRC-verifierade ZIP-backup finns kvar. Installationsproblemet är separat från kodreviewn och kräver inte ett nytt bygge eller nytt versionsnummer. Samordna nästa fysiska/transportbaserade felsökningssteg med Idriz; fortsätt inte i en obegränsad loop av identiska Wi-Fi-försök. Inga omparningar, app-/användardataraderingar eller ingrepp i andra telefoner är godkända.
