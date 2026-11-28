@@ -1,5 +1,7 @@
 # Memotopia Saga handoff
 
+> Aktuell oberoende review: [SAGA-REVIEW-HANDOFF-20261128.md](SAGA-REVIEW-HANDOFF-20261128.md). Läs den för samlad kodstatus, godkända regler, tester, öppna frågor och skydd. Kronologiska noteringar nedan kan vara inaktuella.
+
 Branch: codex/saga. Start point: fetched origin/codex/focus-2.1.0, including unpublished Focus bugfixes. Push only this branch. Do not touch Captain Zogaj or Memo Gym.
 
 ## Current scope
@@ -235,3 +237,10 @@ Idriz ran sign-install-saga-2026112401.sh in Mac Terminal and entered the keycha
 - Scoped device discovery reports owner target2CB1A144-09A8-5249-908B-1CDDB7054B5B paired, localNetwork, tunneldisconnected, OS27.2.1. Public CoreDevice logs confirm timeout. Root cause is not proven; do not assert an Xcode/OS incompatibility.
 - Explicit user action is pending: toggle iPhone Wi-Fi off/on in Settings, reconnect to Mac's same Wi-Fi, keep screen unlocked, reply Redo. Then retry INSTALL ONLY with fresh log names; do not unpair/reset/delete data or touch other phones. Existing signed app is retained.
 - Created and verified full ditto backup Installed-2026112702.zip, including ZIP CRC and bundle/version. Keep that latest signed backup plus current app;2701ZIP also retained. Free4.26GiB; statusSIGNED_AWAITING_PHONE_RECONNECT. No password or Terminal contents were read. No store/server/Android changes.
+
+
+### Aktiv anslutning återställd; oberoende reviewöverlämning (2026-11-28)
+
+- Idriz bad om ny anslutningskontroll, push av allt och en överlämning till en annan AI för review/förbättring, främst Saga. Han meddelade att telefonen nu finns på plats. Aktivt device info details-anrop lyckades och rapporterar connected/localNetwork. Passiv disconnected-status ensam skulle inte ha räckt för att avfärda anslutningen.
+- Nytt install-only-försök install-saga-2026112702-recheck2.sh startades med separata recheck2-loggar och terminate-existing post-install launch. Inget nytt bygge/signering/omparning. Ägaren rapporterar att det nu installerar; loggen har acquired tunnel/DDI/usage assertion. Slutligt installerat versionsnummer och launch verifieras när processen avslutats.
+- Samlad överlämning: SAGA-REVIEW-HANDOFF-20261128.md. Den skiljer aktuell implementation från utkast/balansfrågor, listar verifiering och ger särskilda reviewpunkter för resultat, shader/synapser/myelin, avbrott/livstid, kontoisolering och kompatibilitet. Runtimefeature är fortfarande ecf4466; nya commits är dokumentation. Inga privata filer/byggen pushas.
