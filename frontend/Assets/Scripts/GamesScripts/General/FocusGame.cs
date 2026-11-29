@@ -9,6 +9,7 @@ using UnityEngine.UI;
 public sealed class FocusGame : MonoBehaviour {
  SagaFocusLevel saga;SagaRoundContext sagaContext;Action sagaClosed,sagaWon;int sagaHearts;
  readonly List<Image> sagaLives=new List<Image>();
+ public bool IsOpen {get{return overlay!=null;}}
  public bool IsSagaOpen {get{return saga!=null && overlay!=null;}}
  public void OpenSaga(SagaFocusLevel config,Action closed,Action won,SagaRoundContext context=null){
   if(SprintRuntime.Active)return;

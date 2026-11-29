@@ -25,6 +25,7 @@ public sealed class LiveChallenges : MonoBehaviour {
  private sealed class PresenceLabel {public Text label;public int id;public string name;}
  private static string Status(int id,string name){return (string.IsNullOrEmpty(name)?"":name+" · ")+(IsOnline(id)?"Online":"Offline");}
  public static void Watch(Text label,int id,string name){label.text=Status(id,name);PresenceIndicator.Set(label,IsOnline(id));if(Current!=null)Current.labels.Add(new PresenceLabel{label=label,id=id,name=name});}
+ private SprintBattleView[] battles=new SprintBattleView[0];private Text inviteError;
  private string sessionToken;
  private float beatAt,pollAt;private GameObject panel,banner;private Transform content;private Text notice;private int showingInvite;
  public static LiveChallenges Attach(ChallengeNavigation navigation){
@@ -52,7 +53,7 @@ public sealed class LiveChallenges : MonoBehaviour {
  private void Update(){
   int user=GameManager.AchievementUserId;
   string token=PlayerPrefs.GetString("token");
-  if(user!=account || token!=sessionToken){account=user;sessionToken=token;busy=polling=acting=false;loaded=false;settings=new SocialSettings();online=new OnlinePlayers();beatAt=pollAt=0;Close();HideInvite();}
+  if(user!=account || token!=sessionToken){account=user;sessionToken=token;busy=polling=acting=false;loaded=false;battles=new SprintBattleView[0];ChallengeLiveFlow.Clear();settings=new SocialSettings();online=new OnlinePlayers();beatAt=pollAt=0;Close();HideInvite();}
   if(user<=0 || string.IsNullOrEmpty(PlayerPrefs.GetString("token")) || paused || !focused)return;
   if(!loaded && !busy && Time.unscaledTime>=beatAt){busy=true;api.Request<SocialSettings>("/social",null,value=>{settings=value;loaded=true;busy=false;beatAt=0;},error=>{busy=false;beatAt=Time.unscaledTime+15;});}
   if(loaded && !busy && Time.unscaledTime>=beatAt){beatAt=Time.unscaledTime+15;Heartbeat(settings.visible);}
@@ -66,12 +67,15 @@ public sealed class LiveChallenges : MonoBehaviour {
  private void OnApplicationFocus(bool value){focused=value;LeaseChanged();}
  private void LeaseChanged(){if(api!=null && loaded && account==GameManager.AchievementUserId && !busy)Heartbeat(settings.visible);beatAt=0;pollAt=0;}
  private void Poll(){
-  polling=true;api.Request<OnlinePlayers>("/social/online",null,value=>{online=value;labels.RemoveAll(p=>p.label==null);foreach(var p in labels){p.label.text=Status(p.id,p.name);PresenceIndicator.Set(p.label,IsOnline(p.id));}if(navigation!=null)ArenaHomeLayout.RefreshPlayers(navigation.favoriteContent);if(panel!=null)Render();},error=>{});
+  int user=account;string token=sessionToken;
+  polling=true;api.Request<OnlinePlayers>("/social/online",null,value=>{if(account!=user || sessionToken!=token)return;online=value;labels.RemoveAll(p=>p.label==null);foreach(var p in labels){p.label.text=Status(p.id,p.name);PresenceIndicator.Set(p.label,IsOnline(p.id));}if(navigation!=null)ArenaHomeLayout.RefreshPlayers(navigation.favoriteContent);if(panel!=null)Render();},error=>{});
   api.Request<SprintBattleList>("",null,value=>{
-   polling=false;
-   var invite=(value.battles??new SprintBattleView[0]).FirstOrDefault(b=>!b.done&&b.invitation=="pending"&&b.recipientId==account);
+   if(account!=user || sessionToken!=token)return;
+   polling=false;battles=value.battles??new SprintBattleView[0];if(panel!=null)Render();
+   var invite=battles.Where(b=>!b.done&&b.invitation=="pending"&&b.recipientId==account).OrderByDescending(b=>b.live).FirstOrDefault();
    if(invite==null){if(showingInvite>0)HideInvite();return;}
-   if(!SprintRuntime.Active && panel==null && navigation!=null && showingInvite==0)ShowInvite(invite);
+   var lobby=navigation==null?null:navigation.GetComponent<SprintLobby>();
+   if(ChallengeUiActivity.CanShowInvitation && panel==null && navigation!=null && showingInvite==0 && (lobby==null || !lobby.IsViewing(invite.id)))ShowInvite(invite);
   },error=>{polling=false;});
  }
  private Transform Root(){return navigation==null?null:navigation.challengeGameScreen.GetComponentInParent<Canvas>().rootCanvas.transform;}
@@ -79,7 +83,7 @@ public sealed class LiveChallenges : MonoBehaviour {
  private static Button ActionButton(Transform parent,string caption,Vector2 min,Vector2 max,UnityEngine.Events.UnityAction action,bool primary=false,bool danger=false){
   var button=SprintUi.Button(parent,caption,min,max,action);button.image.color=primary?(danger?Danger:TrainingHubLayout.MemoryTone):(Color)new Color32(233,228,242,255);
   foreach(var label in button.GetComponentsInChildren<Text>()){label.fontSize=28;label.resizeTextMaxSize=28;label.color=primary?Color.white:ChainGame.Ink;}
-  if(caption=="Challenge" && Current!=null && Current.navigation!=null && Current.navigation.challengeOnProfile!=null){
+  if((caption=="Challenge" || caption=="Live challenge") && Current!=null && Current.navigation!=null && Current.navigation.challengeOnProfile!=null){
    var original=Current.navigation.challengeOnProfile;var source=original.GetComponentsInChildren<Image>(true).FirstOrDefault(i=>i.transform!=original.transform && i.sprite!=null);
    if(source==null && Current.navigation.challengeUserProfileScreen!=null)source=Current.navigation.challengeUserProfileScreen.GetComponentsInChildren<Image>(true).FirstOrDefault(i=>i.name=="TrainingImage" && i.sprite!=null);
    if(source!=null){var icon=ChainGame.Panel(button.transform,"Original challenge icon",new Vector2(.04f,.16f),new Vector2(.21f,.84f),Color.white).GetComponent<Image>();icon.sprite=source.sprite;icon.preserveAspect=true;icon.raycastTarget=false;foreach(var label in button.GetComponentsInChildren<Text>())label.rectTransform.anchorMin=new Vector2(.22f,.08f);}
@@ -121,6 +125,11 @@ public sealed class LiveChallenges : MonoBehaviour {
   for(int i=content.childCount-1;i>=0;i--){var child=content.GetChild(i).gameObject;child.SetActive(false);Remove(child);}
   Audience("Everyone",settings.visible);Audience("Friends",settings.friendsVisible);
   notice.text="Declined: "+settings.declined+" · Only you can see this";
+  var ongoing=battles.Where(b=>!b.done && ChallengeActionState.For(b,account)!=ChallengeAction.None).OrderByDescending(b=>b.live && ChallengeActionState.CanAct(b,account)).ThenByDescending(b=>ChallengeActionState.CanAct(b,account)).ToArray();
+  if(ongoing.Length>0){Section(content,"Challenges",ongoing.Length);foreach(var battle in ongoing){var local=battle;
+   var row=PlayerCard(content,new SocialPlayer{id=battle.id,username=ChallengeActionState.Opponent(battle,account)},(battle.live?"LIVE · ":"")+(battle.mode=="match"?"Match":"Single"));
+   ActionButton(row,ChallengeActionState.Caption(battle,account),new Vector2(.04f,.07f),new Vector2(.96f,.36f),()=>{Close();SprintLobby.Attach(navigation).Play(local);},ChallengeActionState.CanAct(battle,account));
+  }}
   var friends=settings.friends??new SocialPlayer[0];var requests=friends.Where(p=>!p.accepted).ToArray();var accepted=friends.Where(p=>p.accepted).ToArray();
   if(requests.Length>0){
    Section(content,"Requests",requests.Length);Note(content,"Friends share online status by default. You can turn it off above.",72);
@@ -135,7 +144,7 @@ public sealed class LiveChallenges : MonoBehaviour {
   var players=online.players??new SocialPlayer[0];Section(content,"Online",players.Length);
   if(players.Length==0)Note(content,"No players showing online");
   foreach(var player in players){var local=player;var row=PlayerCard(content,player,player.friend?"Online · Friend":player.favorite?"Online · Favourite":"Online",true);
-   ActionButton(row,"Challenge",new Vector2(.04f,.07f),new Vector2(.61f,.36f),()=>{Close();UserConstants.s_challengeUser=new User{id=local.id,username=local.username};navigation.GoToChallengeGame();},true);
+   ActionButton(row,"Live challenge",new Vector2(.04f,.07f),new Vector2(.61f,.36f),()=>{Close();UserConstants.s_challengeUser=new User{id=local.id,username=local.username};navigation.GoToChallengeGame();SprintLobby.Attach(navigation).SetLiveInvitation(true);},true);
    ActionButton(row,"Block",new Vector2(.65f,.07f),new Vector2(.96f,.36f),()=>ConfirmBlock(local.id));
   }
   var blocked=settings.blocked??new SocialPlayer[0];Section(content,"Blocked",blocked.Length);
@@ -165,15 +174,23 @@ public sealed class LiveChallenges : MonoBehaviour {
  }
  private void Block(int id,bool blocked){if(acting)return;acting=true;api.Request<SocialSettings>("/social/block",JsonUtility.ToJson(new SocialBlock{targetId=id,blocked=blocked}),value=>{acting=false;settings=value;HideInvite();pollAt=0;if(panel!=null)Render();},error=>{acting=false;if(notice!=null)notice.text=error;});}
  private void ShowInvite(SprintBattleView battle){
-  var box=Dialog("Challenge invitation");showingInvite=battle.id;
+  var box=Dialog(battle.live?"LIVE invitation":"Challenge invitation");showingInvite=battle.id;
   ChainGame.Label(box,battle.ownerName+"\n"+(battle.live?"Live · ":"")+battle.legs[0].game+" · "+(battle.mode=="match"?"Match!":"Single"),new Vector2(.05f,.52f),new Vector2(.95f,.80f),30,ChainGame.Ink);
-  ActionButton(box,"No",new Vector2(.05f,.25f),new Vector2(.47f,.47f),()=>Respond(battle,false));
-  ActionButton(box,"Yes",new Vector2(.53f,.25f),new Vector2(.95f,.47f),()=>Respond(battle,true),true);
+  ActionButton(box,"Reject",new Vector2(.05f,.25f),new Vector2(.47f,.47f),()=>Respond(battle,false));
+  ActionButton(box,"Accept",new Vector2(.53f,.25f),new Vector2(.95f,.47f),()=>Respond(battle,true),true);
   ActionButton(box,"Block",new Vector2(.30f,.03f),new Vector2(.70f,.20f),()=>ConfirmBlock(battle.ownerId));
+  inviteError=ChainGame.Label(box,"",new Vector2(.04f,.46f),new Vector2(.96f,.53f),18,Danger);
  }
- public void Respond(SprintBattleView battle,bool accept){if(acting)return;acting=true;api.Request<SprintBattleView>("/"+battle.id+"/respond",JsonUtility.ToJson(new SprintResponse{accept=accept}),value=>{acting=false;HideInvite();if(accept){var lobby=SprintLobby.Attach(navigation);lobby.OpenBattle(value);}pollAt=0;},error=>{acting=false;if(notice!=null)notice.text=error;});}
+ public void Respond(SprintBattleView battle,bool accept){
+  if(acting || navigation==null || SprintRuntime.Active)return;acting=true;int user=account;string token=sessionToken;
+  if(inviteError!=null)inviteError.text=accept?"Accepting…":"Rejecting…";
+  api.Request<SprintBattleView>("/"+battle.id+"/respond",JsonUtility.ToJson(new SprintResponse{accept=accept}),value=>{
+   if(account!=user || sessionToken!=token)return;acting=false;HideInvite();Close();
+   var lobby=SprintLobby.Attach(navigation);if(accept)lobby.Play(value);else lobby.OpenBattle(value);pollAt=0;
+  },error=>{if(account!=user || sessionToken!=token)return;acting=false;if(inviteError!=null)inviteError.text=error;else if(notice!=null)notice.text=error;});
+ }
  private static void Remove(GameObject value){if(value!=null){value.SetActive(false);CardFaces.DestroyGenerated(value);}}
- private void HideInvite(){if(banner!=null)Remove(banner);banner=null;showingInvite=0;}
+ private void HideInvite(){if(banner!=null)Remove(banner);banner=null;showingInvite=0;inviteError=null;}
  private void Close(){if(panel!=null)Remove(panel);panel=null;content=null;notice=null;}
  private void OnDestroy(){if(Current==this)Current=null;}
 }

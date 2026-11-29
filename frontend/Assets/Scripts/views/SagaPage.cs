@@ -4,6 +4,7 @@ using UnityEngine.UI;
 // Saga reuses Chain and keeps its own local progress, independent of Training.
 public class SagaPage : MonoBehaviour
 {
+    public bool IsOpen {get{return (page!=null && page.activeSelf) || (chain!=null && chain.IsSagaOpen) || (says!=null && says.IsSagaOpen) || (boss!=null && boss.IsOpen) || (focus!=null && focus.IsSagaOpen);}}
     private GameObject page;
     private ChainGame chain;
     private int owner;

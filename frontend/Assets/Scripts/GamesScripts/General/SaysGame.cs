@@ -7,6 +7,7 @@ using UnityEngine.UI;
 // Playable native design preview. No invented server game/achievement IDs.
 public sealed class SaysGame : MonoBehaviour {
  SagaLevel saga;Action sagaClosed,sagaNext,sagaWon;SagaRoundContext sagaContext;
+ public bool IsOpen {get{return overlay!=null;}}
  public bool IsSagaOpen{get{return saga!=null && overlay!=null;}}
  public void OpenSaga(int value,Action closed,Action next,Action won=null,SagaRoundContext context=null){Show();saga=new SagaLevel(SagaGame.Says,value);sagaClosed=closed;sagaNext=next;sagaWon=won;sagaContext=context;if(context!=null)((RectTransform)overlay.transform).anchorMax=new Vector2(1,.87f);StartLevel(value);if(context!=null)BeginPlayback();}
  public static int Count(int level){if(level==21)return 40;if(level<1||level>20)throw new ArgumentOutOfRangeException("level");return level<=8?level:level<=15?8+(level-8)*2:level<20?22+(level-15)*3:37;}

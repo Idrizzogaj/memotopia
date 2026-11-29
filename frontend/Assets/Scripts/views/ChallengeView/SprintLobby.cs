@@ -11,6 +11,9 @@ public sealed class SprintLobby : MonoBehaviour {
  public static SprintBattleView Latest;
  private ChallengeNavigation navigation;private SprintAPI api;private bool match,creating,refreshing,legacyRefreshing,recovering;
  private GameObject panel,list;private Text errorLabel;private Button singleButton,matchButton;private Text singleLabel,matchLabel;
+ private int account;private bool liveInvitation;private Button homeAction;private Text homeState,menuState;
+ public void SetLiveInvitation(bool live){liveInvitation=live;if(singleLabel!=null)singleLabel.text=(live?"LIVE · ":"")+"Single";if(matchLabel!=null)matchLabel.text=(live?"LIVE · ":"")+"Match!";}
+ public bool IsViewing(int id){return panel!=null && panel.activeSelf && selectedId==id;}
  private float refreshAt;private int selectedId,requestVersion;private float activePosition=1,historyPosition=1,detailPosition=1;
  private ScrollRect activeScroll,historyScroll,detailScroll;
  private SprintBattleView[] battles=new SprintBattleView[0];private Challenge[] earlier=new Challenge[0];private History[] history=new History[0];
@@ -24,7 +27,10 @@ public sealed class SprintLobby : MonoBehaviour {
   singleButton=SprintUi.Button(row.transform,"Single",Vector2.zero,new Vector2(.49f,1),()=>SetMode(false));singleLabel=singleButton.GetComponentInChildren<Text>();
   matchButton=SprintUi.Button(row.transform,"Match!",new Vector2(.51f,0),Vector2.one,()=>SetMode(true));matchLabel=matchButton.GetComponentInChildren<Text>();SetMode(false);
   LiveChallenges.Attach(navigation);
-  SprintUi.Button(navigation.challengeHomeScreen.transform,"Challenges",new Vector2(.12f,.83f),new Vector2(.88f,.88f),Open);
+  homeAction=SprintUi.Button(navigation.challengeHomeScreen.transform,"Challenges",new Vector2(.12f,.83f),new Vector2(.88f,.88f),OpenShortcut);
+  var menu=navigation.GetComponent<MenuNavigation>();var menuButton=menu==null || menu.challengeBackground==null?null:menu.challengeBackground.GetComponentInParent<Button>();
+  if(menuButton!=null){menuButton.onClick.AddListener(OpenShortcutIfPlayable);menuState=ChainGame.Label(menuButton.transform,"",new Vector2(.1f,.05f),new Vector2(.9f,.25f),22,ChainGame.Ink);menuState.name="Challenge action status";}
+  homeState=ChainGame.Label(homeAction.transform,"",new Vector2(.04f,.03f),new Vector2(.96f,.38f),18,ChainGame.Ink);homeState.name="Challenge action status";
   ArenaHomeLayout.Apply(navigation);
  }
  private void SetMode(bool value){match=value;StyleMode(singleButton,singleLabel,!value);StyleMode(matchButton,matchLabel,value);}
@@ -33,9 +39,9 @@ public sealed class SprintLobby : MonoBehaviour {
  }
  public void Create(string game,int tier,int opponent){
   if(creating || !CanStart())return;creating=true;
-  api.Request<SprintBattleView>("",JsonUtility.ToJson(new SprintCreate{game=game,tier=tier,recipientId=opponent,mode=match?"match":"single",live=LiveChallenges.IsOnline(opponent)}),battle=>{creating=false;OpenBattle(battle);},error=>{creating=false;Message(error);});
+  api.Request<SprintBattleView>("",JsonUtility.ToJson(new SprintCreate{game=game,tier=tier,recipientId=opponent,mode=match?"match":"single",live=liveInvitation}),battle=>{creating=false;if(battle.invitation=="preparing")Play(battle);else{OpenBattle(battle);ChallengeLiveFlow.Follow(battle,GameManager.AchievementUserId);}},error=>{creating=false;Message(error);});
  }
- private void Start(){RetryPending();refreshAt=Time.unscaledTime;if(Latest!=null){var battle=Latest;Latest=null;Open();ShowBattle(battle);}}
+ private void Start(){account=GameManager.AchievementUserId;RetryPending();refreshAt=Time.unscaledTime;if(Latest!=null){var battle=Latest;Latest=null;Open();ShowBattle(battle);}}
  private bool CanStart(){
   if(!PlayerPrefs.HasKey("sprint.pending."+GameManager.AchievementUserId) && !PlayerPrefs.HasKey("sprint.cancel."+GameManager.AchievementUserId))return true;
   Message("Sync your previous result before starting another game.");RetryPending();return false;
@@ -66,11 +72,12 @@ public sealed class SprintLobby : MonoBehaviour {
   }catch(Exception){recovering=false;Debug.LogWarning("Pending Challenge result could not be read; retained for recovery.");}
  }
  private void Update(){
+  if(account!=GameManager.AchievementUserId){account=GameManager.AchievementUserId;ChallengeLiveFlow.Clear();battles=new SprintBattleView[0];earlier=new Challenge[0];history=new History[0];Latest=null;selectedId=0;legacyDetail=null;expanded.Clear();refreshing=legacyRefreshing=false;requestVersion++;RefreshShortcut();if(panel!=null)RenderList(battles);refreshAt=0;}
   if(panel!=null && Input.GetKeyDown(KeyCode.Escape)){Back();return;}
   if(Time.unscaledTime>=refreshAt){refreshAt=Time.unscaledTime+2;RetryPending();Refresh();if(panel!=null)LoadEarlier();}
  }
  public void Open(){
-  selectedId=0;legacyDetail=null;requestVersion++;if(panel!=null){panel.SetActive(false);CardFaces.DestroyGenerated(panel);}
+  ChallengeLiveFlow.Clear();selectedId=0;legacyDetail=null;requestVersion++;if(panel!=null){panel.SetActive(false);CardFaces.DestroyGenerated(panel);}
   BuildPanel();RenderCurrent();refreshAt=Time.unscaledTime+2;Refresh();LoadEarlier();
  }
  private void BuildPanel(){
@@ -84,6 +91,7 @@ public sealed class SprintLobby : MonoBehaviour {
   errorLabel=ChainGame.Label(safe.transform,"",new Vector2(.05f,0),new Vector2(.95f,.05f),22,ChainGame.Ink);
  }
  private void Back(){
+  ChallengeLiveFlow.Clear();
   var reactions=panel==null?null:panel.GetComponentInChildren<SprintReactions>();if(reactions!=null)reactions.gameObject.SetActive(false);
   if(selectedId!=0){SaveScroll();selectedId=0;legacyDetail=null;detailPosition=1;RenderList(battles);return;}
   requestVersion++;panel.SetActive(false);CardFaces.DestroyGenerated(panel);panel=null;list=null;activeScroll=historyScroll=detailScroll=null;var menu=navigation.GetComponent<MenuNavigation>();if(menu!=null)menu.GoToChallengeHome();navigation.GoToChallengeHome();
@@ -91,10 +99,11 @@ public sealed class SprintLobby : MonoBehaviour {
  private void SaveScroll(){if(activeScroll!=null)activePosition=activeScroll.verticalNormalizedPosition;if(historyScroll!=null)historyPosition=historyScroll.verticalNormalizedPosition;if(detailScroll!=null)detailPosition=detailScroll.verticalNormalizedPosition;}
  private void ClearList(){SaveScroll();for(int i=list.transform.childCount-1;i>=0;i--){var child=list.transform.GetChild(i);child.gameObject.SetActive(false);CardFaces.DestroyGenerated(child.gameObject);}activeScroll=historyScroll=detailScroll=null;}
  private void Refresh(){
-  if(refreshing)return;refreshing=true;int version=requestVersion;
+  if(refreshing || GameManager.AchievementUserId<=0)return;refreshing=true;int version=requestVersion,user=GameManager.AchievementUserId;
   api.Request<SprintBattleList>("",null,response=>{
-   refreshing=false;battles=response.battles??new SprintBattleView[0];navigation.SetSprintNotificationCount(battles.Count(Actionable));
-   if(panel==null)return;RenderCurrent();
+   if(user!=GameManager.AchievementUserId)return;
+   refreshing=false;battles=response.battles??new SprintBattleView[0];navigation.SetSprintNotificationCount(battles.Count(Actionable));RefreshShortcut();
+   if(panel==null)return;RenderCurrent();TryJoinLive();
   },error=>{refreshing=false;if(panel!=null && version==requestVersion)Message(error);});
  }
  private void LoadEarlier(){
@@ -103,11 +112,30 @@ public sealed class SprintLobby : MonoBehaviour {
   navigation.challengeAPIController.GetChallenges(response=>{if(owner==GameManager.AchievementUserId)earlier=response.results??new Challenge[0];finish();},error=>finish());
   navigation.challengeAPIController.GetHistory(response=>{if(owner==GameManager.AchievementUserId)history=response.history??new History[0];finish();},error=>finish());
  }
- private bool Actionable(SprintBattleView battle){
-  int user=GameManager.AchievementUserId;if(battle.done)return false;if(battle.invitation=="pending")return battle.recipientId==user;if(battle.chooser==user)return true;if(battle.chooser!=0 || battle.legs==null || battle.legs.Length==0)return false;
-  var leg=battle.legs.Last();int pacer=leg.pacer==0?battle.ownerId:leg.pacer;
-  bool played=user==battle.ownerId?leg.ownerResult!=null:leg.recipientResult!=null;bool pace=pacer==battle.ownerId?leg.ownerResult!=null:leg.recipientResult!=null;
-  return !played && (battle.live || user==pacer || pace);
+ private bool Actionable(SprintBattleView battle){return ChallengeActionState.CanAct(battle,GameManager.AchievementUserId);}
+ private void RefreshShortcut(){
+  var ready=battles.Where(Actionable).ToArray();bool live=ready.Any(b=>b.live);
+  string title=ready.Length>0?(live?"LIVE · Play":"Play"):battles.Any(b=>!b.done)?"Waiting":"Challenges";
+  if(homeAction!=null){foreach(var label in homeAction.GetComponentsInChildren<Text>())if(label!=homeState){label.text=title;label.rectTransform.anchorMin=new Vector2(.06f,.37f);}
+   homeAction.image.color=ready.Length>0?TrainingHubLayout.MemoryTone:(Color)new Color32(236,232,244,255);
+   foreach(var label in homeAction.GetComponentsInChildren<Text>())label.color=ready.Length>0?Color.white:ChainGame.Ink;
+   homeState.text=ready.Length==1?ChallengeActionState.Opponent(ready[0],GameManager.AchievementUserId):ready.Length>1?ready.Length+" challenges ready":"";
+  }
+  if(menuState!=null)menuState.text=title=="Challenges"?"":title;
+ }
+ private void OpenShortcutIfPlayable(){if(battles.Any(Actionable))OpenShortcut();}
+ private void OpenShortcut(){var ready=battles.Where(Actionable).OrderByDescending(b=>b.live).ToArray();if(ready.Length==1)Play(ready[0]);else Open();}
+ public void Play(SprintBattleView battle){
+  if(creating || SprintRuntime.Active || !CanStart())return;
+  var action=ChallengeActionState.For(battle,GameManager.AchievementUserId);
+  if(action!=ChallengeAction.Play){ShowBattle(battle);return;}
+  ChallengeLiveFlow.Follow(battle,GameManager.AchievementUserId);SprintRuntime.Begin(battle,null);
+ }
+ private void TryJoinLive(){
+  if(panel==null || SprintRuntime.Active || !ChallengeUiActivity.CanShowInvitation)return;
+  var battle=battles.FirstOrDefault(b=>b.id==selectedId);
+  if(battle!=null && battle.done){ChallengeLiveFlow.Clear();return;}
+  if(ChallengeLiveFlow.ShouldJoin(battle,GameManager.AchievementUserId,IsViewing(selectedId)))Play(battle);
  }
  private void RenderCurrent(){
   if(panel==null || list==null)return;
@@ -118,7 +146,7 @@ public sealed class SprintLobby : MonoBehaviour {
   ClearList();Header(list.transform,"Challenges",.94f);Header(list.transform,"History",.44f);
   activeScroll=SprintUi.Scroll(list.transform,"Challenges scroll",new Vector2(0,.52f),new Vector2(1,.93f));
   historyScroll=SprintUi.Scroll(list.transform,"History scroll",new Vector2(0,0),new Vector2(1,.43f));
-  foreach(var battle in items.Where(b=>!b.done))BattleRow(activeScroll.content,battle);
+  foreach(var battle in items.Where(b=>!b.done).OrderByDescending(b=>Actionable(b) && b.live).ThenByDescending(Actionable))BattleRow(activeScroll.content,battle);
   foreach(var old in earlier.Where(c=>c!=null))EarlierRow(activeScroll.content,old);
   foreach(var battle in items.Where(b=>b.done))BattleRow(historyScroll.content,battle);
   for(int i=0;i<history.Length;i++)if(history[i]!=null)HistoryRow(string.Equals(history[i].winOrLose,"Pending",StringComparison.OrdinalIgnoreCase)?activeScroll.content:historyScroll.content,history[i],i);
@@ -133,11 +161,23 @@ public sealed class SprintLobby : MonoBehaviour {
  private static void RestoreScroll(ScrollRect scroll,float position){Canvas.ForceUpdateCanvases();scroll.Rebuild(CanvasUpdate.PostLayout);scroll.verticalNormalizedPosition=Mathf.Clamp01(position);}
  private void Toggle(string key){if(!expanded.Add(key))expanded.Remove(key);RenderCurrent();}
  private string Contestants(SprintBattleView battle){return battle.ownerName+"  vs  "+battle.recipientName;}
- private string Outcome(SprintBattleView battle){if(battle.done && battle.endReason=="gave_up")return (battle.forfeitedId==battle.ownerId?battle.ownerName:battle.recipientName)+" · Gave up";if(battle.done && battle.endReason=="connection")return battle.winner==0?"Connection lost · Draw":(battle.forfeitedId==battle.ownerId?battle.ownerName:battle.recipientName)+" · Connection lost";return battle.invitation=="pending"?"Invitation":battle.invitation=="declined"?"Declined":battle.invitation=="expired"?"Expired":battle.invitation=="blocked"?"Unavailable":battle.invitation=="withdrawn"?"Withdrawn":!battle.done?"Waiting":battle.winner==0?"Draw":(battle.winner==battle.ownerId?battle.ownerName:battle.recipientName)+" wins";}
+ private string Outcome(SprintBattleView battle){if(battle.done && battle.endReason=="gave_up")return (battle.forfeitedId==battle.ownerId?battle.ownerName:battle.recipientName)+" · Gave up";if(battle.done && battle.endReason=="connection")return battle.winner==0?"Connection lost · Draw":(battle.forfeitedId==battle.ownerId?battle.ownerName:battle.recipientName)+" · Connection lost";return battle.invitation=="pending"?"Invitation":battle.invitation=="declined"?"Rejected":battle.invitation=="expired"?"Expired":battle.invitation=="blocked"?"Unavailable":battle.invitation=="withdrawn"?"Withdrawn":!battle.done?"Waiting":battle.winner==0?"Draw":(battle.winner==battle.ownerId?battle.ownerName:battle.recipientName)+" wins";}
  private int Verdict(SprintBattleView battle){return !battle.done || (battle.invitation!="accepted" && !string.IsNullOrEmpty(battle.invitation)) || battle.winner==0?0:battle.winner==GameManager.AchievementUserId?1:-1;}
  private void BattleRow(Transform parent,SprintBattleView battle){
   string key="sprint:"+battle.id;bool open=expanded.Contains(key);
-  var card=Row(parent,key,Contestants(battle),Outcome(battle),Verdict(battle),open,()=>{if(battle.done)Toggle(key);else ShowBattle(battle);},()=>Toggle(key));
+  RectTransform card;
+  if(battle.done)card=Row(parent,key,Contestants(battle),Outcome(battle),Verdict(battle),open,()=>Toggle(key),()=>Toggle(key));
+  else {
+   var go=ChainGame.Panel(parent,key,Vector2.zero,Vector2.one,battle.live?new Color32(232,242,239,255):new Color32(242,240,248,255));SprintUi.Edges(go.GetComponent<Image>());
+   go.AddComponent<LayoutElement>().preferredHeight=106;card=(RectTransform)go.transform;
+   var header=ChainGame.Panel(card,"Summary",new Vector2(0,1),Vector2.one,Color.clear);var bounds=(RectTransform)header.transform;bounds.pivot=new Vector2(.5f,1);bounds.sizeDelta=new Vector2(0,106);header.GetComponent<Image>().raycastTarget=false;
+   var name=ChainGame.Label(header.transform,ChallengeActionState.Opponent(battle,GameManager.AchievementUserId),new Vector2(.035f,.51f),new Vector2(.66f,.97f),29,ChainGame.Ink);name.alignment=TextAnchor.MiddleLeft;name.fontStyle=FontStyle.Bold;name.supportRichText=false;
+   string game=battle.legs==null || battle.legs.Length==0?"":battle.legs.Last().game;
+   var detail=ChainGame.Label(header.transform,(battle.live?"LIVE · ":"")+(battle.mode=="match"?"Match":"Single")+" · "+game,new Vector2(.035f,.06f),new Vector2(.66f,.5f),23,ChainGame.Ink);detail.alignment=TextAnchor.MiddleLeft;
+   var play=SprintUi.Button(header.transform,ChallengeActionState.Caption(battle,GameManager.AchievementUserId),new Vector2(.68f,.12f),new Vector2(.89f,.88f),()=>Play(battle));
+   play.image.color=Actionable(battle)?TrainingHubLayout.MemoryTone:(Color)new Color32(222,217,235,255);foreach(var label in play.GetComponentsInChildren<Text>())label.color=Actionable(battle)?Color.white:ChainGame.Ink;
+   var arrow=SprintUi.Back(header.transform,()=>Toggle(key));arrow.name="Details";var ar=(RectTransform)arrow.transform;ar.anchorMin=ar.anchorMax=new Vector2(.95f,.5f);ar.sizeDelta=new Vector2(38,38);ar.anchoredPosition3D=Vector3.zero;ar.localRotation=Quaternion.Euler(0,0,open?-90:90);
+  }
   if(open)Facts(card,battle);
  }
  // Header has sibling controls, never a full-card Button that can cover its dropdown.
@@ -184,7 +224,7 @@ public sealed class SprintLobby : MonoBehaviour {
  private void ShowBattle(SprintBattleView battle){
   if(panel==null)Open();SaveScroll();selectedId=battle.id;legacyDetail=null;detailPosition=1;
   var index=Array.FindIndex(battles,b=>b.id==battle.id);if(index<0)battles=new[]{battle}.Concat(battles).ToArray();else battles[index]=battle;
-  RenderBattle(battle);
+  RenderBattle(battle);if(battle.live)ChallengeLiveFlow.Follow(battle,GameManager.AchievementUserId);
  }
  private void RenderBattle(SprintBattleView battle){
   if(battle.invitation=="accepted" || string.IsNullOrEmpty(battle.invitation))SprintReactions.Attach(panel.transform,battle.id);
@@ -193,14 +233,17 @@ public sealed class SprintLobby : MonoBehaviour {
    int user=GameManager.AchievementUserId;
    if(battle.invitation=="pending"){
     if(user==battle.recipientId){
-     Consent(detailScroll.content,"Yes",()=>LiveChallenges.Current.Respond(battle,true));
-     Consent(detailScroll.content,"No",()=>LiveChallenges.Current.Respond(battle,false));
+     Consent(detailScroll.content,"Accept",()=>LiveChallenges.Current.Respond(battle,true));
+     Consent(detailScroll.content,"Reject",()=>LiveChallenges.Current.Respond(battle,false));
     }else SprintUi.Note(detailScroll.content,"Invitation sent · Waiting for acceptance");
    }else if(battle.chooser==user){
-    var games=ChallengeSprintRules.Games.Where(g=>!battle.legs.Any(l=>l.game==g)).ToArray();GameChoices(detailScroll.content,games,game=>{if(creating)return;creating=true;api.Request<SprintBattleView>("/"+battle.id+"/game",JsonUtility.ToJson(new SprintChoose{game=game}),updated=>{creating=false;ShowBattle(updated);},error=>{creating=false;Message(error);});});
-   }else if(Actionable(battle))GameChoices(detailScroll.content,new[]{battle.legs.Last().game},game=>{if(SprintRuntime.Active || !CanStart())return;SprintRuntime.Begin(battle,null);});
+    var games=ChallengeSprintRules.Games.Where(g=>!battle.legs.Any(l=>l.game==g)).ToArray();GameChoices(detailScroll.content,games,game=>{if(creating)return;creating=true;api.Request<SprintBattleView>("/"+battle.id+"/game",JsonUtility.ToJson(new SprintChoose{game=game}),updated=>{creating=false;Play(updated);},error=>{creating=false;Message(error);});});
+   }else if(Actionable(battle)){
+    if(battle.invitation=="preparing")SprintUi.Note(detailScroll.content,"Play first · Your invitation is sent after this round");
+    Consent(detailScroll.content,"Play",()=>Play(battle));
+   }
    else SprintUi.Note(detailScroll.content,"Waiting for your opponent");
-   if(battle.invitation!="pending" || user==battle.ownerId)Consent(detailScroll.content,battle.invitation=="pending"?"Withdraw":"Give up",()=>ConfirmGiveUp(battle));
+   if(battle.invitation!="pending" || user==battle.ownerId)Consent(detailScroll.content,(battle.invitation=="pending" || battle.invitation=="preparing")?"Withdraw":"Give up",()=>ConfirmGiveUp(battle));
   }
   RestoreScroll(detailScroll,detailPosition);
  }

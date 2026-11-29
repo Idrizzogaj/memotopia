@@ -67,9 +67,9 @@ public static class SprintLobbyValidation {
    Capture("challenge-lobby-collapsed");
    // Continue interaction using the screen-space camera after the capture.
    camera.cullingMask=-1;camera.orthographic=false;canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=1;camera.targetTexture=texture;
-   first=((ScrollRect)Get(lobby,"activeScroll")).content.GetChild(0);Tap(first.Find("Summary/Open result").GetComponent<Button>());
+   first=((ScrollRect)Get(lobby,"activeScroll")).content.GetChild(0);Tap(first.Find("Summary/Play").GetComponent<Button>());
    Check((int)Get(lobby,"selectedId")==1 && ((GameObject)Get(lobby,"list")).transform.childCount==1,"Row opens match without stale inbox layers");var detail=(ScrollRect)Get(lobby,"detailScroll");var choices=detail.content.Find("Games");Check(choices!=null && choices.childCount==3,"Only remaining games offered");
-   foreach(var pair in new[]{new{game="Pairs",colour=(Color)new Color32(36,189,224,255)},new{game="Boxes",colour=(Color)new Color32(234,24,100,255)},new{game="Chain",colour=(Color)new Color32(123,31,255,255)}}){var button=choices.Find(pair.game).GetComponent<Button>();Check(button.image.color==pair.colour && button.transform.Find("Flat game symbol")!=null,"Original coloured game tile "+pair.game);}
+   foreach(var pair in new[]{new{game="Pairs",colour=(Color)new Color32(36,189,224,255)},new{game="Boxes",colour=(Color)new Color32(234,24,100,255)},new{game="Chain",colour=(Color)new Color32(0,150,160,255)}}){var button=choices.Find(pair.game).GetComponent<Button>();Check(button.image.color==pair.colour && button.transform.Find("Flat game symbol")!=null,"Original coloured game tile "+pair.game);}
    Tap(root.transform.Find("Safe area/Original back").GetComponent<Button>());Check((int)Get(lobby,"selectedId")==0 && Get(lobby,"activeScroll")!=null,"Back returns from match to inbox");
    var keys=(HashSet<string>)Get(lobby,"expanded");keys.Add("sprint:20");Call(lobby,"RenderCurrent");((ScrollRect)Get(lobby,"historyScroll")).verticalNormalizedPosition=1;UpdateLayout();Capture("challenge-lobby-expanded");
    Call(lobby,"ShowBattle",fixtures[0]);UpdateLayout();Capture("challenge-match-games");
