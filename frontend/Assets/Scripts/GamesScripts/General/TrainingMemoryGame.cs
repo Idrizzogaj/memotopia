@@ -87,7 +87,7 @@ public sealed class TrainingMemoryGame : MonoBehaviour
         if(kind==Kind.FlashingPairs){
             faces=pool.Take(Count).SelectMany(id=>new[]{id,id}).ToArray();
             state=new ChainState(Enumerable.Range(1,Count*2).ToArray(),StartingHearts);
-            pairs=new SagaPairsBoard(overlay.transform,state.Sequence.OrderBy(id=>UnityEngine.Random.value).ToArray(),Quit,theme,Compare,true,id=>CardFaces.SmallFace(faces[id-1]),CanRecall,StartingHearts);
+            pairs=new SagaPairsBoard(overlay.transform,state.Sequence.OrderBy(id=>UnityEngine.Random.value).ToArray(),Quit,theme,Compare,true,id=>CardFaces.SmallFace(faces[id-1]),CanRecall,StartingHearts,keepMatchedVisible:true);
             pairs.FitAll(state.Sequence.Length<=10?2:state.Sequence.Length<=24?4:6);
             foreach(var heart in pairs.Root.GetComponentsInChildren<Image>(true).Where(i=>i.name.StartsWith("Saga pair heart "))){int n=int.Parse(heart.name.Substring("Saga pair heart ".Length));heart.rectTransform.anchorMin=new Vector2(.30f+n*.075f,.90f);heart.rectTransform.anchorMax=new Vector2(.36f+n*.075f,.93f);}
         }else{
