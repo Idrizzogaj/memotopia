@@ -21,3 +21,7 @@ The full database dump `database-before-challenge.sql.gz` was generated successf
 ## Phone status
 
 The owner reported deleting the previous app. A fresh install may require signing in again. The owner then signed 2.2.0/2026112704 locally; its verified signed ZIP and receipt exist on the Mac. The owner's Wi-Fi installation was observed running (`INSTALLING`, device tunnel/usage assertion acquired). Completion and a real two-phone Live match are still unverified. Do not restart the owner's in-flight command or infer success from an app icon/reload. Follow [current installation status](SAGA-INSTALL-20261129.md).
+
+## Subsequent phone update
+
+Server activation remains complete. The owner's transfer stalled; the fresh install retry also timed out at180seconds with the phone confirmed unlocked. The profile/signature are valid for the owner device. A phone restart was requested before another meaningful attempt. No successful installation or two-phone test is claimed. See the current banner in [SAGA-INSTALL-20261129.md](SAGA-INSTALL-20261129.md).

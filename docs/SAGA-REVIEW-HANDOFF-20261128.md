@@ -1,4 +1,4 @@
-> Current phone/build/cleanup status: [SAGA-INSTALL-20261129.md](SAGA-INSTALL-20261129.md). Owner-signed 2.2.0/2704 is installing over Wi-Fi; completion remains unverified. The reviewed Challenge server is [active and verified](CHALLENGE-SERVER-20261129.md). Earlier signing/approval/install paths below are historical.
+> Current phone status: signed 2.2.0/2704 and verified signed backup are ready. The owner deleted the old app and reported no new icon. The stalled owner transfer was interrupted after verifying its exact process/device/app; a fresh unlocked-phone retry timed out after180seconds. Installation is not confirmed. A phone restart was requested; only the owner's idle CoreDevice connection process was refreshed, with no pairing or device-data changes. The Challenge server is active and verified.
 
 > Update2026-11-28: new Flashing Pairs and SORT Training games, two-second Saga result input protection, badges/statistics/XP integration and current server/build limits: see [TRAINING-MEMORY-20261128.md](TRAINING-MEMORY-20261128.md). The former Flashing Pairs draft is now implemented; backend activation still awaits separate approval.
 

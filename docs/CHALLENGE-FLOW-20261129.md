@@ -1,4 +1,4 @@
-> Current activation: explicitly approved by Idriz and deployed/verified on 2026-11-29. See [CHALLENGE-SERVER-20261129.md](CHALLENGE-SERVER-20261129.md). Earlier pending-approval/signing entries below are historical. Owner-signed phone installation is running and remains unverified.
+> Current phone status: signed 2.2.0/2704 and verified signed backup are ready. The owner deleted the old app and reported no new icon. The stalled owner transfer was interrupted after verifying its exact process/device/app; a fresh unlocked-phone retry timed out after180seconds. Installation is not confirmed. A phone restart was requested; only the owner's idle CoreDevice connection process was refreshed, with no pairing or device-data changes. The Challenge server is active and verified.
 
 # Challenge / Live review — 2026-11-29
 
