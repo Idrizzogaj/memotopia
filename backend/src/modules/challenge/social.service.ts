@@ -68,7 +68,7 @@ export class SocialService {
                 await manager.query('INSERT INTO player_block ("ownerId","targetId") VALUES ($1,$2) ON CONFLICT DO NOTHING',[user,target]);
                 await manager.query('DELETE FROM player_friend WHERE "lowId"=$1 AND "highId"=$2',[Math.min(user,target),Math.max(user,target)]);
                 // Pending invitations disappear without awarding a win or a loss.
-                await manager.query(`UPDATE sprint_battle SET state=jsonb_set(jsonb_set(state,'{invitation}','"blocked"'),'{done}','true'),"updatedAt"=now() WHERE (("ownerId"=$1 AND "recipientId"=$2) OR ("ownerId"=$2 AND "recipientId"=$1)) AND state->>'invitation'='pending'`,[user,target]);
+                await manager.query(`UPDATE sprint_battle SET state=jsonb_set(jsonb_set(state,'{invitation}','"blocked"'),'{done}','true'),"updatedAt"=now() WHERE (("ownerId"=$1 AND "recipientId"=$2) OR ("ownerId"=$2 AND "recipientId"=$1)) AND state->>'invitation' IN ('preparing','pending')`,[user,target]);
             }else await manager.query('DELETE FROM player_block WHERE "ownerId"=$1 AND "targetId"=$2',[user,target]);
         });return this.settings(user);
     }

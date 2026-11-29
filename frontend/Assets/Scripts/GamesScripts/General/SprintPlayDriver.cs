@@ -11,7 +11,7 @@ using UnityEditor;
 using Assets.Script.Constants;
 using Assets.Script.Models;
 public sealed class SprintPlayDriver : MonoBehaviour {
- private long now;private string priorToken;private bool exiting,networkOffline;private SprintBattleView battle;private int resultAttempts;private string lastResult;
+ private bool otherReady;private long now;private string priorToken;private bool exiting,networkOffline;private SprintBattleView battle;private int resultAttempts;private string lastResult;
  void Start(){
   priorToken=PlayerPrefs.GetString("token");if(priorToken=="Bearer editor-sprint-test")priorToken="";SessionState.SetString("SprintPlayPriorToken",priorToken);PlayerPrefs.SetString("token","Bearer editor-sprint-test");
   UserConstants.s_user=new User{id=1999999963,username="Sprint test",userStatistics=new UserStatistics{xp=1000,level=10}};
@@ -22,9 +22,20 @@ public sealed class SprintPlayDriver : MonoBehaviour {
  private void Log(string message,string stack,LogType type){if(type==LogType.Exception)Exit(1,"PLAY_EXCEPTION: "+message+" "+stack);}
  private void SceneLoaded(Scene scene,LoadSceneMode mode){if(scene.name=="GameMenu")foreach(var root in scene.GetRootGameObjects())foreach(var behaviour in root.GetComponentsInChildren<MonoBehaviour>(true))if(behaviour!=null && !(behaviour is UnityEngine.EventSystems.UIBehaviour))behaviour.enabled=false;}
  private void Transport(string path,string payload,Action<string> success,Action<string> fail){
-  if(path.EndsWith("/start")){if(battle.live)Check(((Text)Field(SprintRuntime.Current,"cue")).text=="Waiting for opponent","Waiting must precede ready cue");Debug.Log("Mock start live="+battle.live+" now="+now);battle.serverTime=100000;battle.legs[0].ownerStart=battle.live?104000:100000;if(battle.live){battle.legs[0].liveStart=104000;battle.legs[0].recipientStart=104000;}success(JsonUtility.ToJson(battle));return;}
-  if(path.EndsWith("/progress")){if(networkOffline){fail("Simulated connection loss");return;}battle.legs[0].recipientUnits=2;success(JsonUtility.ToJson(battle));return;}
-  if(path.EndsWith("/cancel")){battle.done=true;battle.winner=battle.recipientId;battle.forfeitedId=battle.ownerId;battle.endReason="connection";success(JsonUtility.ToJson(battle));return;}
+  if(path=="/social" || path=="/social/heartbeat"){success(JsonUtility.ToJson(new SocialSettings()));return;}
+  if(path=="/social/online"){success(JsonUtility.ToJson(new OnlinePlayers{players=new SocialPlayer[0]}));return;}
+  if(path.EndsWith("/respond")){Check(JsonUtility.FromJson<SprintResponse>(payload).accept,"Accept button must send explicit consent");battle.invitation="accepted";success(JsonUtility.ToJson(battle));return;}
+  if(path.EndsWith("/start")){
+   if(battle.live){Check(((Text)Field(SprintRuntime.Current,"cue")).text=="Syncing…","Syncing must precede readiness");battle.legs[0].recipientReady=true;}
+   else {battle.serverTime=100000;battle.legs[0].ownerStart=100000;}
+   success(JsonUtility.ToJson(battle));return;
+  }
+  if(path=="/7" && payload==null){battle.serverTime=100000+now;
+   if(otherReady){battle.legs[0].ownerReady=true;battle.legs[0].liveStart=104000;battle.legs[0].ownerStart=104000;battle.legs[0].recipientStart=104000;}
+   success(JsonUtility.ToJson(battle));return;
+  }
+  if(path.EndsWith("/progress")){if(networkOffline){fail("Simulated connection loss");return;}battle.legs[0].ownerUnits=2;success(JsonUtility.ToJson(battle));return;}
+  if(path.EndsWith("/cancel")){battle.done=true;battle.winner=battle.ownerId;battle.forfeitedId=battle.recipientId;battle.endReason="connection";success(JsonUtility.ToJson(battle));return;}
   if(path.EndsWith("/result")){lastResult=payload;resultAttempts++;if(resultAttempts==1)fail("Test offline retry");else{battle.done=true;success(JsonUtility.ToJson(battle));}return;}
   if(path=="" && payload==null){success(JsonUtility.ToJson(new SprintBattleList{battles=new[]{battle}}));return;}
   fail("Unexpected test request "+path);
@@ -52,6 +63,7 @@ public sealed class SprintPlayDriver : MonoBehaviour {
   ContentCases();
   foreach(var game in SessionState.GetBool("SprintLiveOnly",false)?new string[0]:ChallengeSprintRules.Games){
    now=0;battle=new SprintBattleView{id=1,version=1,ownerId=1999999963,recipientId=2,mode="single",tier=18,legs=new[]{new SprintLegView{game=game,seed=12345}}};
+   battle.legs[0].recipientPlayed=true;battle.legs[0].recipientResult=new SprintResult{trace=new SprintTrace[0]};
    SprintRuntime.Begin(battle,null);yield return Wait(()=>SprintRuntime.Current!=null && SprintRuntime.Current.Ready,game+" intro");
    Check(SprintRuntime.Current.ClockText=="90","Intro must be outside play time");
    yield return null;yield return null;
@@ -91,7 +103,11 @@ public sealed class SprintPlayDriver : MonoBehaviour {
    yield return null;yield return null;
    Check(SprintRuntime.Current.Size==(game=="Pairs"?5:7),"Next stage size");
    Check(SprintRuntime.Current.State.Result().roundMs.Length==1,"Round duration retained");
-   var runtime=SprintRuntime.Current;runtime.Quit();Check(!runtime.Ready,"Quit blocks input");int correct=runtime.State.Correct;runtime.Solve("behind dialog");Check(runtime.State.Correct==correct,"No solving behind quit dialog");
+   var runtime=SprintRuntime.Current;now=81000;yield return null;yield return null;
+   var pulse=FindObjectsOfType<Image>().Where(image=>image.name=="Challenge final seconds" && image.enabled && image.color.a>.17f).ToArray();
+   if(pulse.Length==0 || pulse.Any(image=>image.transform.GetSiblingIndex()!=0))Debug.Log("PULSE_DIAGNOSTIC: "+game+" remaining="+runtime.State.Remaining(now)+" paced="+Field(runtime,"paced")+" layers="+string.Join(",",FindObjectsOfType<Image>().Where(image=>image.name=="Challenge final seconds").Select(image=>image.transform.parent.name+":"+image.color.a+":"+image.transform.GetSiblingIndex()).ToArray()));
+   Check(pulse.Length>0 && pulse.All(image=>!image.raycastTarget && image.transform.GetSiblingIndex()==0 && image.color.g>image.color.r),"Green pulse behind original content in "+game);CaptureReactionLayout(game.ToLowerInvariant()+"-final-seconds");
+   runtime.Quit();Check(!runtime.Ready,"Quit blocks input");int correct=runtime.State.Correct;runtime.Solve("behind dialog");Check(runtime.State.Correct==correct,"No solving behind quit dialog");
    var dialog=(GameObject)Field(runtime,"quitDialog");dialog.transform.GetChild(0).GetChild(2).GetComponent<Button>().onClick.Invoke();yield return null;Check(runtime.Ready,"NO returns to game");
    Debug.Log("SPRINT_PLAY_STAGE_PASSED: "+game);
    if(game=="Chain"){
@@ -108,16 +124,27 @@ public sealed class SprintPlayDriver : MonoBehaviour {
   resultAttempts=2;
   if(SceneManager.GetActiveScene().name!="GameMenu")SceneManager.LoadSceneAsync("GameMenu");
   yield return Wait(()=>SceneManager.GetActiveScene().name=="GameMenu" && FindObjectOfType<MenuNavigation>()!=null,"Menu before live case");yield return null;yield return null;
-  now=0;battle=new SprintBattleView{id=7,version=2,live=true,invitation="accepted",ownerId=1999999963,recipientId=2,mode="single",tier=6,legs=new[]{new SprintLegView{game="Chain",seed=12345}}};
-  SprintRuntime.Begin(battle,null);yield return Wait(()=>battle.legs[0].liveStart>0,"Live readiness receipt");
+  now=0;battle=new SprintBattleView{id=7,version=3,live=true,invitation="pending",ownerId=2,recipientId=1999999963,ownerName="Opponent",recipientName="Sprint test",mode="single",tier=6,legs=new[]{new SprintLegView{game="Chain",seed=12345}}};
+  var inviteNav=FindObjectOfType<MenuNavigation>().GetComponent<ChallengeNavigation>();var liveLobby=SprintLobby.Attach(inviteNav);var liveService=LiveChallenges.Current;yield return null;
+  typeof(LiveChallenges).GetMethod("ShowInvite",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(liveService,new object[]{battle});
+  var invite=(GameObject)Field(liveService,"banner");Check(invite.GetComponentsInChildren<Text>().Any(t=>t.text=="LIVE INVITATION"),"Distinct Live invitation title");
+  var accept=invite.GetComponentsInChildren<Button>().First(b=>b.GetComponentsInChildren<Text>().Any(t=>t.text=="Accept"));
+  otherReady=false;accept.onClick.Invoke();Check(SprintRuntime.Active && battle.invitation=="accepted","Accept loads game directly without another menu");
+  yield return Wait(()=>battle.legs[0].recipientReady,"Own game loaded");
+  yield return new WaitForSecondsRealtime(1.1f);Check(SprintRuntime.Current.State==null && SprintRuntime.Current.ClockText=="90","Waiting must not consume any play time");
+  Check(((Text)Field(SprintRuntime.Current,"cue")).text=="Syncing…","Waiting is visibly a Live sync");CaptureReactionLayout("live-syncing");
+  otherReady=true;yield return Wait(()=>battle.legs[0].liveStart>0,"Both games ready");
+  foreach(int second in new[]{1,2,3}){now=second*1000;yield return null;yield return null;Check(((Text)Field(SprintRuntime.Current,"cue")).text==(4-second).ToString(),"Shared countdown "+second);}
+  CaptureReactionLayout("live-countdown");
   Check(SprintRuntime.Current.State==null,"Live countdown cannot start gameplay early");now=4000;
-  yield return Wait(()=>SprintRuntime.Current!=null && SprintRuntime.Current.Ready,"Live shared start");Check(SprintRuntime.Current.ClockText=="90","Shared start has90seconds");
+  yield return Wait(()=>SprintRuntime.Current!=null && SprintRuntime.Current.Ready,"Live shared start");Check(SprintRuntime.Current.ClockText=="90","Shared start has90seconds");Check(((Text)Field(SprintRuntime.Current,"cue")).text=="LET'S GO!","Clear common start cue");
   now=5000;yield return new WaitForSecondsRealtime(1.2f);Check(((Text)Field(SprintRuntime.Current,"status")).text=="Behind -2","Live opponent progress reaches the original HUD");
   var liveRuntime=SprintRuntime.Current;networkOffline=true;now=34000;yield return new WaitForSecondsRealtime(1.3f);
   Check(!liveRuntime.Ready && (bool)Field(liveRuntime,"connecting"),"Connection loss blocks input");Check(((GameObject)Field(liveRuntime,"connectionOverlay")).activeSelf,"Large Connecting wifi overlay visible");
   int before=liveRuntime.State.Correct;liveRuntime.Solve("offline input");Check(before==liveRuntime.State.Correct,"No offline progress");
   now=64000;networkOffline=false;yield return new WaitForSecondsRealtime(1.3f);Check(liveRuntime.Ready && liveRuntime.ClockText=="30","Reconnect resumes same state with real30seconds left");Check(liveRuntime.State.Correct==before,"Reconnect must preserve board progress");
-  networkOffline=true;now=90000;yield return new WaitForSecondsRealtime(1.3f);now=94000;yield return Wait(()=>!SprintRuntime.Active,"Offline deadline forfeits");Check(battle.endReason=="connection" && battle.winner==battle.recipientId,"Offline at90seconds loses match");Check(Mathf.Approximately(Time.timeScale,1),"Connection freeze must be restored on exit");Debug.Log("LIVE_SPRINT_PLAY_PASSED: shared clock, input freeze, visible wifi,30second reconnect preserves progress, offline deadline forfeit");
+  now=85000;yield return null;yield return null;Check(FindObjectsOfType<Image>().Any(image=>image.name=="Challenge final seconds" && image.enabled && image.color.a>.17f && image.color.r>image.color.g),"Red pulse while behind in final ten seconds");CaptureReactionLayout("live-behind-final-seconds");
+  networkOffline=true;now=90000;yield return new WaitForSecondsRealtime(1.3f);now=94000;yield return Wait(()=>!SprintRuntime.Active,"Offline deadline forfeits");Check(battle.endReason=="connection" && battle.winner==battle.ownerId,"Offline at90seconds loses match");Check(Mathf.Approximately(Time.timeScale,1),"Connection freeze must be restored on exit");Debug.Log("LIVE_SPRINT_PLAY_PASSED: explicit Accept directly loads, visible sync, shared3/2/1/GO and clock, input freeze, visible wifi,30second reconnect preserves progress, final-seconds pulse and offline deadline forfeit");
   }
   yield return Wait(()=>SceneManager.GetActiveScene().name=="GameMenu" && FindObjectOfType<MenuNavigation>()!=null,"Return to menu");
   var menu=FindObjectOfType<MenuNavigation>();var navigation=menu.GetComponent<ChallengeNavigation>();TrainingHubLayout.ApplyChallenge(navigation);

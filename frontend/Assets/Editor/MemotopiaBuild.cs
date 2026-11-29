@@ -34,7 +34,8 @@ public class MemotopiaBuild
         options.scenes = scenes;
         options.locationPathName = Path.GetFullPath(Path.Combine(Application.dataPath, "../../ios-build/IzFreshBuild"));
         options.target = BuildTarget.iOS;
-        options.options = BuildOptions.None;
+        // Package player data without changing texture formats or CPU-readable picture data.
+        options.options = BuildOptions.CompressWithLz4HC;
 
         BuildReport report = BuildPipeline.BuildPlayer(options);
         if (report.summary.result != BuildResult.Succeeded)

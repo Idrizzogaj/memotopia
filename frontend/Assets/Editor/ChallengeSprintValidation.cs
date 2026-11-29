@@ -23,6 +23,7 @@ public static class ChallengeSprintValidation {
   Check(ChallengeSprintRules.OpponentAt(state.Result().trace,3500)==3,"Replay uses elapsed time, not opponent final score");
   Check(ChallengeSprintRules.Cue(45001,45000)=="Half time!" && ChallengeSprintRules.Cue(1,0)=="BRAINS OUT!","Time cues");
   Check(new[]{6,12,18,21}.Select(ChallengeSprintRules.KindCount).SequenceEqual(new[]{1,2,3,4}),"Content tiers");
+  ChallengeFlowValidation.Run();
   Debug.Log("CHALLENGE_SPRINT_ENGINE_VALIDATION_PASSED");
  }
 }

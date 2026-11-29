@@ -79,10 +79,26 @@ async function run(){
   await assert.rejects(()=>sprints.create(owner.id,{...request,recipientId:spare.id}),/synthetic push queue failure/);
   assert.strictEqual(await m.count(SprintBattle),before,'Invitation and event must roll back together');
   for(const user of users){const stats=await m.findOne(UserStatistics,{where:{user}});assert.strictEqual(stats.xp,75);assert.strictEqual(stats.timePlayed,123);}
+  // Version3 drafts must not notify or publish until their receipt commits.
+  await m.query('DELETE FROM sprint_battle');
+  const beforeDraft=await count();
+  const draft=await sprints.create(owner.id,{...request,recipientId:spare.id,version:3});
+  assert.strictEqual(draft.state.invitation,'preparing');assert.strictEqual(await count(),beforeDraft);
+  await sprints.start(owner.id,draft.id);
+  await m.query("UPDATE sprint_battle SET state=jsonb_set(state,ARRAY['legs','0','starts',$1::text],to_jsonb($2::bigint)) WHERE id=$3",[String(owner.id),Date.now()-90001,draft.id]);
+  const receipt={completed:0,correct:0,turns:0,errors:0,roundMs:[],trace:[]};
+  await assert.rejects(()=>sprints.submit(owner.id,draft.id,0,receipt),/synthetic push queue failure/);
+  assert.strictEqual((await sprints.read(owner.id,draft.id)).state.invitation,'preparing');
+  assert.strictEqual((await sprints.list(spare.id)).length,0);assert.strictEqual(await count(),beforeDraft);
+  assert.strictEqual((await m.findOne(UserStatistics,{where:{user:owner}})).timePlayed,123,'Failed publication rolls back receipt statistics');
+  await m.query('DROP TRIGGER push_test_fail ON push_job');
+  await sprints.submit(owner.id,draft.id,0,receipt);await sprints.submit(owner.id,draft.id,0,receipt);
+  assert.strictEqual((await sprints.read(owner.id,draft.id)).state.invitation,'pending');assert.strictEqual(await count(),beforeDraft+1);
+  assert.strictEqual((await m.findOne(UserStatistics,{where:{user:owner}})).timePlayed,213,'Publication and invitation queue commit once');
   await m.delete(User,users.map(user=>user.id));
   assert.strictEqual((await m.query('SELECT COUNT(*)::int AS n FROM push_device WHERE "userId" IS NOT NULL OR token<>\'\''))[0].n,0);
   assert.strictEqual(await count(),0,'Account deletion must cascade to tokens and jobs');
-  console.log('PUSH_POSTGRES_PASSED: real invitation/response hooks, deduplication, worker concurrency, account changes, logout races, foreground deferral, blocks, invalid tokens, refresh, transactional rollback and account deletion. No provider network or production data.');
+  console.log('PUSH_POSTGRES_PASSED: real invitation/response hooks, deduplication, worker concurrency, account changes, logout races, foreground deferral, blocks, invalid tokens, refresh, transactional rollback, v3 draft privacy/atomic publication and account deletion. No provider network or production data.');
  }finally{await db.close();}
 }
 run().catch(error=>{console.error('PUSH_POSTGRES_FAILED:',error.message);process.exitCode=1;});

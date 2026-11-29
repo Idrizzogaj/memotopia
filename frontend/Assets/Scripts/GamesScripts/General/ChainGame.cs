@@ -129,6 +129,16 @@ public sealed class ChainGame : GamesScript
     private float studySeconds;
     private int sagaShuffles;
     public bool IsSagaOpen { get { return saga != null && overlay != null; } }
+    public bool IsOpen {get{return overlay!=null;}}
+    public Transform SprintBackground {
+        get {
+            if(originalGame!=null && originalGame.Root!=null){
+                var image=originalGame.Root.GetComponent<Image>();
+                if(image!=null && image.enabled)return originalGame.Root.transform;
+            }
+            return overlay;
+        }
+    }
     public static void Attach(RectTransform screen) {
         if(screen.Find("Chain")!=null)return;
         var root=Panel(screen,"Chain",new Vector2(.08f,.1f),new Vector2(.92f,.27f),Theme);

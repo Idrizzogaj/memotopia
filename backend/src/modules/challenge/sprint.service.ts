@@ -1,5 +1,5 @@
-import { Injectable, BadRequestException, ForbiddenException, NotFoundException, ConflictException, Optional } from '@nestjs/common';
 import { PushService } from '~modules/push/push.service';
+import { Optional, Injectable, BadRequestException, ForbiddenException, NotFoundException, ConflictException } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/typeorm';
 import { Connection, MoreThan } from 'typeorm';
 import { randomBytes } from 'crypto';
@@ -18,10 +18,12 @@ export class SprintService {
     private member(battle: SprintBattle, user: number): void {
         if (!battle) throw new NotFoundException();
         if (battle.ownerId !== user && battle.recipientId !== user) throw new ForbiddenException();
+        // An unfinished recorded challenge is visible only to the player preparing it.
+        if (battle.state.invitationPublished===false && battle.ownerId!==user) throw new NotFoundException();
     }
     async create(user: number, body: { recipientId: number; game: string; tier: number; mode: string; version?:number; live?:boolean }): Promise<SprintBattle> {
-        if (!body || (body.version!==undefined && body.version!==2) || (body.live!==undefined && typeof body.live!=='boolean') || !Number.isInteger(body.recipientId) || body.recipientId === user || !sprintGames.includes(body.game) || ![6,12,18,21].includes(body.tier) || !['single','match'].includes(body.mode)) throw new BadRequestException();
-        if(body.version!==2)throw new ConflictException('Update Memotopia to send invitations');
+        if (!body || (body.version!==undefined && body.version!==2 && body.version!==3) || (body.live!==undefined && typeof body.live!=='boolean') || !Number.isInteger(body.recipientId) || body.recipientId === user || !sprintGames.includes(body.game) || ![6,12,18,21].includes(body.tier) || !['single','match'].includes(body.mode)) throw new BadRequestException();
+        if(body.version!==2 && body.version!==3)throw new ConflictException('Update Memotopia to send invitations');
         const opponent=await this.connection.getRepository(User).findOne(body.recipientId);
         const owner=await this.connection.getRepository(User).findOne(user);
         if (!opponent || !owner) throw new NotFoundException('Player not found');
@@ -31,27 +33,43 @@ export class SprintService {
         battle.state={version:1,mode:body.mode as 'single'|'match',tier:body.tier,legs:[this.leg(body.game,user)],chooser:null,winner:null,done:false};
         return this.connection.transaction(async manager=>{
             await this.social.lock(manager,user,body.recipientId);await this.social.allowed(manager,user,body.recipientId);
+            const preparing=await manager.query(`SELECT id,"ownerId" FROM sprint_battle WHERE (("ownerId"=$1 AND "recipientId"=$2) OR ("ownerId"=$2 AND "recipientId"=$1)) AND state->>'done'='false' AND state->>'invitation'='preparing' AND (state->>'invitationExpires')::bigint>$3 ORDER BY id DESC LIMIT 1`,[user,body.recipientId,Date.now()]);
+            if(preparing.length){
+                if(preparing[0].ownerId===user && body.version===3 && !body.live)return manager.getRepository(SprintBattle).findOne(preparing[0].id);
+                throw new ConflictException('Please wait before challenging this player again.');
+            }
             // Per sender and per pair limits are protected by the same database locks as blocking.
             const pending=await manager.query(`SELECT id FROM sprint_battle WHERE (("ownerId"=$1 AND "recipientId"=$2) OR ("ownerId"=$2 AND "recipientId"=$1)) AND state->>'done'='false' AND state->>'invitation'='pending' AND (state->>'invitationExpires')::bigint>$3 ORDER BY id DESC LIMIT 1`,[user,body.recipientId,Date.now()]);
-            if(pending.length)return manager.getRepository(SprintBattle).findOne(pending[0].id);
+            if(pending.length)return this.existing(await manager.getRepository(SprintBattle).findOne(pending[0].id),body);
             const active=await manager.query(`SELECT id FROM sprint_battle WHERE (("ownerId"=$1 AND "recipientId"=$2) OR ("ownerId"=$2 AND "recipientId"=$1)) AND state->>'done'='false' AND state->>'invitation'='accepted' ORDER BY id DESC LIMIT 1`,[user,body.recipientId]);
-            if(active.length)return manager.getRepository(SprintBattle).findOne(active[0].id);
+            if(active.length)return this.existing(await manager.getRepository(SprintBattle).findOne(active[0].id),body);
             // Completed/declined/withdrawn invitations must never lock out a rematch.
             // Keep the sender rate limit, but only charge it for genuinely new invitations.
             const recent=await manager.query(`SELECT COUNT(*)::int AS n FROM sprint_battle WHERE "ownerId"=$1 AND "createdAt">now()-interval '1 minute'`,[user]);
             if(Number(recent[0].n)>=5)throw new ConflictException('Please wait before inviting again');
-            // Older clients keep their recorded-pace flow. Version2 always requires consent.
-            if(body.version===2){battle.state.version=2;battle.state.invitation='pending';battle.state.invitationExpires=Date.now()+86400000;
-                battle.state.live=!!body.live && await this.social.isOnline(manager,user,body.recipientId) && await this.social.isOnline(manager,body.recipientId,user);
-            }
+            // Preserve v2. In v3 an asynchronous challenge is published only after
+            // its first round; a Live invitation still precedes both players' rounds.
+            battle.state.version=body.version;battle.state.invitationExpires=Date.now()+86400000;
+            const opponentOnline=!!body.live && await this.social.isOnline(manager,body.recipientId,user);
+            battle.state.live=opponentOnline && (body.version===3 || await this.social.isOnline(manager,user,body.recipientId));
+            if(body.version===3 && body.live && !battle.state.live)throw new ConflictException('This player is no longer available live.');
+            battle.state.invitation=body.version===3 && !battle.state.live?'preparing':'pending';
+            battle.state.invitationPublished=battle.state.invitation!=='preparing';
             const saved=await manager.getRepository(SprintBattle).save(battle);
-            if(this.push)await this.push.enqueue(manager,battle.recipientId,user,'invitation',saved.id,'sprint:'+saved.id+':invitation');
+            if(this.push && battle.state.invitationPublished!==false)await this.push.enqueue(manager,battle.recipientId,user,'invitation',saved.id,'sprint:'+saved.id+':invitation');
             return saved;
         });
     }
+    private existing(battle:SprintBattle,body:{version?:number;live?:boolean}):SprintBattle {
+        if(body.version===3 && body.live && !battle.state.live)throw new ConflictException('Finish your existing recorded challenge before starting Live.');
+        return battle;
+    }
     async list(user: number): Promise<SprintBattle[]> {
         await this.expire();await this.settleStale(user);
-        return this.connection.getRepository(SprintBattle).find({where:[{ownerId:user},{recipientId:user}],order:{updatedAt:'DESC'},take:100});
+        return this.connection.getRepository(SprintBattle).createQueryBuilder('battle')
+            .where('(battle.ownerId=:user OR battle.recipientId=:user)',{user})
+            .andWhere("(battle.ownerId=:user OR COALESCE(battle.state->>'invitationPublished','true')='true')")
+            .orderBy('battle.updatedAt','DESC').take(100).getMany();
     }
     async read(user: number,id: number): Promise<SprintBattle> {
         await this.expire();await this.settleStale(user);
@@ -80,7 +98,9 @@ export class SprintService {
             if(this.push){
                 const other=user===battle.ownerId?battle.recipientId:battle.ownerId;
                 const state=battle.state;
-                if(previous.invitation==='pending' && ['accepted','declined'].includes(state.invitation))
+                if(previous.invitation==='preparing' && state.invitation==='pending')
+                    await this.push.enqueue(manager,battle.recipientId,user,'invitation',battle.id,'sprint:'+battle.id+':invitation');
+                else if(previous.invitation==='pending' && ['accepted','declined'].includes(state.invitation))
                     await this.push.enqueue(manager,battle.ownerId,user,state.invitation,battle.id,'sprint:'+battle.id+':'+state.invitation);
                 else if(!wasDone && state.done && state.invitation==='accepted')
                     for(const recipient of players)await this.push.enqueue(manager,recipient,recipient===battle.ownerId?battle.recipientId:battle.ownerId,'result',battle.id,'sprint:'+battle.id+':result:'+recipient);
@@ -109,11 +129,12 @@ export class SprintService {
         });
     }
     async start(user: number,id: number): Promise<SprintBattle> {
+        await this.expire();
         await this.settleStale(user);
         return this.change(user,id,battle=>{
             const leg=battle.state.legs[battle.state.legs.length-1];
             if(battle.state.done || leg.results[user])return;
-            this.accepted(battle);
+            this.playable(battle,user);
             if(battle.state.done || battle.state.chooser!==null || leg.results[user])throw new ConflictException('Round not playable');
             const pacer=leg.pacer || battle.ownerId;
             if(!battle.state.live && user!==pacer && !leg.results[pacer])throw new ConflictException('Waiting for pace setter');
@@ -126,6 +147,7 @@ export class SprintService {
         });
     }
     async submit(user: number,id: number,legIndex: number,result: SprintResult): Promise<SprintBattle> {
+        await this.expire();
         return this.change(user,id,battle=>{
             const state=battle.state;
             if(!Number.isInteger(legIndex) || legIndex<0 || legIndex>=state.legs.length)throw new BadRequestException('Invalid round');
@@ -134,14 +156,19 @@ export class SprintService {
             // A late receipt must acknowledge an already forfeited match, never trap
             // the other phone in a permanent409/outbox loop or award statistics twice.
             if(state.done && (state.endReason || state.legs.some(l=>!l.results[battle.ownerId] || !l.results[battle.recipientId])))return;
-            this.accepted(battle);
             if(leg.results[user]){
                 const fingerprint=(r:SprintResult)=>JSON.stringify([r.completed,r.correct,r.turns,r.errors,r.roundMs,r.trace.map(p=>[p.ms,p.units])]);
                 if(fingerprint(leg.results[user])===fingerprint(result))return;
                 throw new ConflictException('Result already recorded');
             }
+            this.playable(battle,user);
             if(legIndex!==state.legs.length-1 || state.done || state.chooser!==null || !leg.starts[user] || Date.now()-leg.starts[user]<89000)throw new ConflictException('Round not ready for submission');
             leg.results[user]=result;
+            if(state.invitation==='preparing'){
+                // Receipt and publication share one transaction; retries cannot resend an invitation.
+                state.invitation='pending';state.invitationPublished=true;state.invitationExpires=Date.now()+86400000;
+                return;
+            }
             const a=leg.results[battle.ownerId],b=leg.results[battle.recipientId];if(!a || !b)return;
             const comparison=compareSprint(leg.game,a,b);leg.winner=comparison>0?battle.ownerId:comparison<0?battle.recipientId:0;
             if(state.mode==='single'){state.done=true;state.winner=leg.winner;return;}
@@ -176,9 +203,15 @@ export class SprintService {
     private accepted(battle:SprintBattle):void {
         if(battle.state.invitation && battle.state.invitation!=='accepted')throw new ConflictException('Invitation has not been accepted');
     }
+    private playable(battle:SprintBattle,user:number):void {
+        if(battle.state.version===3 && battle.state.invitation==='preparing' &&
+           battle.ownerId===user && !battle.state.live && battle.state.legs.length===1 &&
+           battle.state.invitationExpires>Date.now())return;
+        this.accepted(battle);
+    }
     private async expire():Promise<void>{
         await this.connection.query(`UPDATE sprint_battle SET state=jsonb_set(state,'{reactions}',COALESCE((SELECT jsonb_agg(r) FROM jsonb_array_elements(state->'reactions') r WHERE (r->>'at')::bigint>$1),'[]'::jsonb)) WHERE EXISTS(SELECT 1 FROM jsonb_array_elements(COALESCE(state->'reactions','[]'::jsonb)) r WHERE (r->>'at')::bigint<=$1)`,[Date.now()-600000]);
-        await this.connection.query(`UPDATE sprint_battle SET state=jsonb_set(jsonb_set(state,'{invitation}','"expired"'),'{done}','true'),"updatedAt"=now() WHERE state->>'invitation'='pending' AND (state->>'invitationExpires')::bigint<$1`,[Date.now()]);
+        await this.connection.query(`UPDATE sprint_battle SET state=jsonb_set(jsonb_set(state,'{invitation}','"expired"'),'{done}','true'),"updatedAt"=now() WHERE state->>'invitation' IN ('preparing','pending') AND (state->>'invitationExpires')::bigint<$1`,[Date.now()]);
         await this.connection.query('UPDATE player_social SET "onlineUntil"=0 WHERE "onlineUntil">0 AND "onlineUntil"<$1',[Date.now()]);
         await this.connection.query('DELETE FROM player_friend WHERE NOT accepted AND "requestedAt"<$1',[Date.now()-604800000]);
         await this.connection.query(`DELETE FROM sprint_battle WHERE state->>'invitation' IN ('declined','expired','blocked','withdrawn') AND "updatedAt"<now()-interval '30 days'`);
@@ -192,7 +225,9 @@ export class SprintService {
             await this.social.allowed(manager,battle.ownerId,battle.recipientId);
             battle.state.invitation=accept?'accepted':'declined';battle.state.done=!accept;
             if(!accept){await manager.query(`INSERT INTO player_social ("userId",visible,"onlineUntil",declined) VALUES ($1,false,0,1) ON CONFLICT ("userId") DO UPDATE SET declined=player_social.declined+1`,[user]);return;}
-            battle.state.live=!!battle.state.live && await this.social.isOnline(manager,battle.ownerId,battle.recipientId) && await this.social.isOnline(manager,battle.recipientId,battle.ownerId);
+            // A v3 Live invitation never silently changes to a recorded round.
+            // Loading/connection readiness is checked by the existing shared-start handshake.
+            if(battle.state.version<3)battle.state.live=!!battle.state.live && await this.social.isOnline(manager,battle.ownerId,battle.recipientId) && await this.social.isOnline(manager,battle.recipientId,battle.ownerId);
         });
     }
     async progress(user:number,id:number,body:{legIndex:number;ms:number;units:number}):Promise<SprintBattle>{
@@ -213,7 +248,7 @@ export class SprintService {
         if(reason!==undefined && !['gave_up','connection'].includes(reason))throw new BadRequestException();
         return this.change(user,id,battle=>{
             if(battle.state.done)return;
-            if(battle.state.invitation==='pending'){battle.state.invitation='withdrawn';battle.state.done=true;return;}
+            if(battle.state.invitation==='pending' || battle.state.invitation==='preparing'){battle.state.invitation='withdrawn';battle.state.done=true;return;}
             this.accepted(battle);
             battle.state.done=true;battle.state.chooser=null;
             battle.state.winner=user===battle.ownerId?battle.recipientId:battle.ownerId;

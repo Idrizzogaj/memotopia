@@ -368,6 +368,7 @@ public class ChallengeNavigation : MonoBehaviour
     public void GoToChallengeGame()
     {
         TrainingHubLayout.ApplyChallenge(this);
+        SprintLobby.Attach(this).SetLiveInvitation(false);
         HideAthleteToastNow();
         challengeNotificationScreen.SetActive(false);
         challengeHomeScreen.SetActive(false);
