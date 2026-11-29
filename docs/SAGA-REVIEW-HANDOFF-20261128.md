@@ -1,3 +1,5 @@
+> Current phone/build/cleanup status: [SAGA-INSTALL-20261129.md](SAGA-INSTALL-20261129.md). Signed2703 is ready; installation remains blocked by the phone connection. Earlier build paths/status entries below are historical.
+
 > Update2026-11-28: new Flashing Pairs and SORT Training games, two-second Saga result input protection, badges/statistics/XP integration and current server/build limits: see [TRAINING-MEMORY-20261128.md](TRAINING-MEMORY-20261128.md). The former Flashing Pairs draft is now implemented; backend activation still awaits separate approval.
 
 # Överlämning: oberoende review av Memotopia Saga

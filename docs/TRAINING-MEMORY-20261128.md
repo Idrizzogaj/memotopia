@@ -1,3 +1,5 @@
+> Current phone/build/cleanup status: [SAGA-INSTALL-20261129.md](SAGA-INSTALL-20261129.md). Signed2703 is ready; installation remains blocked by the phone connection. Earlier build paths/status entries below are historical.
+
 > Latest server status: explicitly approved, activated and verified. See [TRAINING-SERVER-20261128.md](TRAINING-SERVER-20261128.md). Earlier pending-approval entries below are historical. Push notifications are a separate follow-up.
 
 # Training: Flashing Pairs and SORT —2026-11-28
