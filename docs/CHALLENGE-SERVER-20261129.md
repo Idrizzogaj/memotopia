@@ -25,3 +25,7 @@ The owner reported deleting the previous app. A fresh install may require signin
 ## Subsequent phone update
 
 Server activation remains complete. The owner's transfer stalled; the fresh install retry also timed out at180seconds with the phone confirmed unlocked. The profile/signature are valid for the owner device. A phone restart was requested before another meaningful attempt. No successful installation or two-phone test is claimed. See the current banner in [SAGA-INSTALL-20261129.md](SAGA-INSTALL-20261129.md).
+
+## Final phone result
+
+After the owner restarted/unlocked the iPhone, the same signed2704 package installed in7.664seconds, device metadata verified2.2.0/2026112704, and launch succeeded. Final status `INSTALLED_VERIFIED_AND_LAUNCHED`. Server activation remains verified. No actual two-player Live match has yet been observed by the agent. See the latest installation banner for evidence paths.

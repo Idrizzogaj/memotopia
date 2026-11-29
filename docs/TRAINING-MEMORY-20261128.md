@@ -1,4 +1,4 @@
-> Current phone status: signed 2.2.0/2704 and verified signed backup are ready. The owner deleted the old app and reported no new icon. The stalled owner transfer was interrupted after verifying its exact process/device/app; a fresh unlocked-phone retry timed out after180seconds. Installation is not confirmed. A phone restart was requested; only the owner's idle CoreDevice connection process was refreshed, with no pairing or device-data changes. The Challenge server is active and verified.
+> Current delivery status2026-11-29: **2.2.0/2026112704 is installed, its exact version verified on the owner iPhone, and launch succeeded.** After the owner confirmed a phone reboot/unlock, the signed-app transfer completed in7.664seconds. The Challenge server is active and verified. Earlier failed/pending entries below are historical; a real two-phone Live match remains to be tested by the owner.
 
 > Latest server status: explicitly approved, activated and verified. See [TRAINING-SERVER-20261128.md](TRAINING-SERVER-20261128.md). Earlier pending-approval entries below are historical. Push notifications are a separate follow-up.
 
