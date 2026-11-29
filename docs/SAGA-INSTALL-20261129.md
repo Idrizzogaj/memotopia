@@ -1,66 +1,29 @@
-# Saga phone installation — 2026-11-29
+# Saga phone installation — current 2026-11-29
 
-Idriz deferred push notification setup and asked to clean the Mac, build the finished games,
-and send them to his iPhone. No push provider activation, key creation, or push phone build occurred.
+## Verified 2704 native build
 
-## Verified ready build
+The isolated Mac project has successfully exported with Unity 2019.3.12f1 and compiled with Xcode. Status: **COMPILED_AWAITING_OWNER_SIGNING**. Marketing version **2.2.0**, build **2026112704**, bundle `com.retention.memotopia`. No store upload.
 
-- The latest finished game source is frontend commit `399f6d6104a55673c36e6a4a829f682bc0389a54`.
-  Frontend did not change again before documentation/backend commit `f95bd52`.
-  The later `964a0c2` push integration is separate and is not included in this phone app.
-- The isolated Mac project still matches all 17 changed game C# files from that source commit.
-- The existing compiled app is **already signed** and passes `codesign --verify --deep --strict`:
-  `ios-build/DeviceBuild-2026112703/Build/Products/Release-iphoneos/memotopia.app`.
-  Actual metadata is `com.retention.memotopia`, marketing version **2.2.0**, build **2026112703**.
-  It includes Flashing Pairs and SORT in Training, Athlete/statistics/XP integration,
-  Saga result read protection and removal of the decorative boss star.
-- Rebuilding identical game code or increasing the counter is unnecessary for installation.
-  The earlier phase file says FAILED; that does not mean the completed signed binary is invalid.
+Clean source: `66f0f972f904fdb1caed26a1c6efe82813b468f0`, reachable through `codex/saga`. It includes the finished Flashing Pairs/SORT Training games, Athlete/statistics/XP integration, Saga result protection and the reviewed Challenge/Live flow. Deferred push integration is excluded. See [CHALLENGE-FLOW-20261129.md](CHALLENGE-FLOW-20261129.md).
 
-## Completed cleanup
+Actual unsigned app: **113.7 MiB**, with **61.9 MiB** losslessly compressed Unity player data. Previous raw signed app was about 1.5 GB. Texture formats and original picture assets were not changed. Free Mac space after compile: **3.98 GiB**. Evidence: `ios-build/verified-build-2026112704.json`; full source hashes: `ios-build/source-verified-2026112704.json`.
 
-Mac test root: `/Users/idrizzogaj/Projects/memotopia-saga-test-20261123`.
-No Unity, xcodebuild or devicectl process was active during cleanup. Source, signing,
-other projects and account data were preserved.
+## Owner signing and installation
 
-Created `ios-build/Installed-2026112703.zip` (75,547,905 bytes), verified every ZIP member's CRC
-and actual bundle/version metadata. Receipt: `ios-build/Installed-2026112703-verified.json`.
-This signed backup and the current signed app are retained on the Mac.
+Server activation of the tested four-file Challenge candidate still awaits the specific owner approval requested on 2026-11-29. Activate that candidate before using version-3 Challenge/Live. Existing Training rewards are already active on the server. Push remains deferred.
 
-Removed only generated Saga artifacts: completed `Saga-2026112703` Xcode export,
-`DeviceBuild-2026112703/Build/Intermediates.noindex`, its ModuleCache, and older signed ZIPs
-2501/2701/2702 after verifying the current signed backup. Reclaimed **2.66 GiB**;
-free space at the final check was **3.03 GiB**. The export can be regenerated from source.
-Do not run a full build simply because the export is absent. The old Unity2019 export headers
-used for the earlier isolated push syntax test were inside that regenerable export.
-
-An earlier streamed Windows TAR backup failed after 54,407,168 bytes. It has no verification
-receipt and must not be treated as a backup. The CRC-verified Mac ZIP is the valid current backup.
-
-## Phone remains unverified
-
-Only the owner phone is authorized: CoreDevice ID `2CB1A144-09A8-5249-908B-1CDDB7054B5B`,
-hardware UDID `00008140-001439920E41801C`. Device inventory still lists this paired phone,
-but its tunnel is disconnected/unavailable. A successful cached details query is not proof
-of an active transport.
-
-One fresh install of the existing signed app was attempted using the verified owner UDID.
-It failed immediately with CoreDeviceError **1011**, unable to locate the requested device.
-No successful transfer, installed version query or launch was observed. Do not claim 2703
-is installed. Do not repeat identical failed Wi-Fi attempts indefinitely or change pairing,
-device data or other phones. Idriz has been asked to unlock the phone on the Mac's Wi-Fi,
-or connect it with USB. Resume installation once the connection is available.
-
-Scoped Mac status/logs: `ios-build/status-install-2703-20261129.json`,
-`ios-build/install-2703-20261129.log` and the corresponding JSON.
-
-Owner install-only command (no rebuild or signing password needed):
+The owner signs locally and enters the Mac keychain password directly in Terminal; the agent must not read, print or store it. The existing export and compiled products are reused:
 
 ```bash
-bash ~/Projects/memotopia-saga-test-20261123/ios-build/install-saga-2026112703.sh
+bash ~/Projects/memotopia-saga-test-20261123/ios-build/finish-saga-2026112704.sh
 ```
 
-The older `finish-saga-2026112703.sh` command now also detects the verified signed app when
-the cleaned export is absent and forwards to install-only. This avoids a broken old command.
-After a successful install, verify the exact bundle's installed **2.2.0 / 2026112703** metadata,
-then launch that app. Keep the phone unlocked. No signing password should be read by the agent.
+Only the owner iPhone is authorized: CoreDevice ID `2CB1A144-09A8-5249-908B-1CDDB7054B5B`, hardware UDID `00008140-001439920E41801C`. Keep it unlocked on the Mac's Wi-Fi. Verify installed **2.2.0 / 2026112704** after transfer, then launch; a reload is not proof. Installation and a real two-phone Live match are not yet verified. Both phones need the new app for identical new Live screens. No phone app or user data has been removed by the agent. Saga resets once on first open in this new approved test build.
+
+## Cleanup and retained backup
+
+Latest prior signed app is retained as CRC-verified `ios-build/Installed-2026112703.zip` (75,547,905 bytes), with `Installed-2026112703-verified.json`. The old 2703 app directory/export were subsequently removed with owner approval; the old install-only/finish-2703 commands must not be treated as current instructions. The incomplete Windows TAR has no valid receipt and is not a backup.
+
+Completed cleanup was limited to generated Memotopia/Saga artifacts: prior Saga exports/builds/older ZIPs; isolated Library/Temp/Obj; original Memotopia Library/Artifacts; later isolated PlayerDataCache/Artifacts after export. Source, signing, user data, other projects and the Windows production-release archive backup were preserved. Always verify the latest signed ZIP before further cleanup and check for active processes.
+
+The first clean import was stopped safely at low disk space. Its imported cache was reused for this export. The exact PBX file-path check confirmed that `CustomTemplate` is a project name, not a reference to the frontend Temp directory; no referenced files were removed. Unity's old resolver attempted a redundant CocoaPods install because `/opt/homebrew/bin` was absent from the noninteractive PATH. The existing `/opt/homebrew/bin/pod` was found afterward; this export has no Podfile and native compilation passed. Future exports should use the existing tool's PATH rather than installing another Ruby/CocoaPods. Do not rebuild the already verified 2704 export unnecessarily.
