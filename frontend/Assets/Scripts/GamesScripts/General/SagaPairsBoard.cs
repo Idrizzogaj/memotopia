@@ -14,14 +14,16 @@ public sealed class SagaPairsBoard
     private readonly Func<int,Sprite> face;
     private readonly Func<bool> ready;
     private readonly RectTransform content;
+    private readonly Vector2 nativeCellSize;
+    private readonly bool keepMatchedVisible;
     private bool studying;
     private readonly List<Text> studyLabels=new List<Text>();
     private int? first,second;
     private float wait;
     private bool disposed;
-    public SagaPairsBoard(Transform parent,int[] sequence,UnityEngine.Events.UnityAction quit,Material theme,Func<int,int,bool> compare,bool study=false,Func<int,Sprite> face=null,Func<bool> ready=null,int maximumHearts=3)
+    public SagaPairsBoard(Transform parent,int[] sequence,UnityEngine.Events.UnityAction quit,Material theme,Func<int,int,bool> compare,bool study=false,Func<int,Sprite> face=null,Func<bool> ready=null,int maximumHearts=3,bool keepMatchedVisible=false)
     {
-        this.compare=compare;this.face=face??new Func<int,Sprite>(CardFaces.Face);this.ready=ready;studying=study;
+        this.compare=compare;this.face=face??new Func<int,Sprite>(CardFaces.Face);this.ready=ready;studying=study;this.keepMatchedVisible=keepMatchedVisible;
         Root=UnityEngine.Object.Instantiate(Resources.Load<GameObject>("Prefabs/ExactPairsChainStudy"),parent,false);
         var rect=(RectTransform)Root.transform;rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;rect.localScale=Vector3.one;rect.anchoredPosition3D=Vector3.zero;
         var all=Root.GetComponentsInChildren<Transform>(true);
@@ -34,6 +36,7 @@ public sealed class SagaPairsBoard
         // The native scene retains an inactive legacy "CardContent" object.
         // Use the actual live ScrollRect content reference, as PairsManager does.
         content=all.First(t=>t.name=="Unused pairs recall").GetComponentInChildren<ScrollRect>(true).content;
+        nativeCellSize=content.GetComponent<GridLayoutGroup>().cellSize;
         var prefab=Resources.Load<GameObject>("Prefabs/Pairs/btn/CardButton");
         foreach(int id in study?sequence:sequence.OrderBy(x=>UnityEngine.Random.value).ToArray()){
             int captured=id;var card=UnityEngine.Object.Instantiate(prefab,content,false).GetComponent<Button>();
@@ -55,7 +58,7 @@ public sealed class SagaPairsBoard
         var animator=button.GetComponent<Animator>();if(animator!=null && Application.isPlaying)animator.SetTrigger("Pressed");
         if(!first.HasValue){first=id;return;}
         second=id;bool correct=compare(first.Value,id);if(disposed)return;
-        if(correct){Hide(cards[first.Value]);Hide(button);first=second=null;}
+        if(correct){if(!keepMatchedVisible){Hide(cards[first.Value]);Hide(button);}first=second=null;}
         else wait=.5f;
     }
     private static void Hide(Button button){var group=button.gameObject.AddComponent<CanvasGroup>();group.alpha=0;group.blocksRaycasts=false;}
@@ -72,6 +75,9 @@ public sealed class SagaPairsBoard
         int rows=Mathf.CeilToInt(cards.Count/(float)columns);
         float width=viewport.rect.width-layout.padding.horizontal,height=viewport.rect.height-layout.padding.vertical;
         float side=Mathf.Min((width-(columns-1)*10)/columns,(height-(rows-1)*10)/rows);
+        // Keep the original Pairs card size on sparse boards; shrink only to fit a full board.
+        side=Mathf.Min(side,Mathf.Min(nativeCellSize.x,nativeCellSize.y));
+        layout.childAlignment=TextAnchor.UpperCenter;
         layout.cellSize=new Vector2(side,side);LayoutRebuilder.ForceRebuildLayoutImmediate(content);
         scroll.horizontal=scroll.vertical=false;scroll.velocity=Vector2.zero;
         if(scroll.horizontalScrollbar!=null)scroll.horizontalScrollbar.gameObject.SetActive(false);
