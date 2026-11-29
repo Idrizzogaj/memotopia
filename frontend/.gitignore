@@ -80,3 +80,8 @@ crashlytics-build.properties
 # tanat
 *.aab
 *.zip
+
+# Local push configuration and its Unity metadata must remain outside Git.
+google-services*.json*
+memotopia-b2742-*.json*
+**/MemotopiaPush.androidlib/res/values/push-provider.xml*

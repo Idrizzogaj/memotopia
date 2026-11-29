@@ -57,6 +57,7 @@ public class AuthView : MonoBehaviour
     private void UseAnotherAccount()
     {
         retrySavedSession = restoringSession = false;
+        PushNotifications.Logout();
         PlayerPrefs.DeleteKey("token");
         PlayerPrefs.Save();
         UserConstants.s_user = null;

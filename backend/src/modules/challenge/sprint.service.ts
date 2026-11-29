@@ -1,4 +1,5 @@
-import { Injectable, BadRequestException, ForbiddenException, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, BadRequestException, ForbiddenException, NotFoundException, ConflictException, Optional } from '@nestjs/common';
+import { PushService } from '~modules/push/push.service';
 import { InjectConnection } from '@nestjs/typeorm';
 import { Connection, MoreThan } from 'typeorm';
 import { randomBytes } from 'crypto';
@@ -10,7 +11,7 @@ import { SprintResult, compareSprint, validateResult, sprintGames } from './spri
 
 @Injectable()
 export class SprintService {
-    constructor(@InjectConnection() private connection: Connection, private social:SocialService) {}
+    constructor(@InjectConnection() private connection: Connection, private social:SocialService, @Optional() private push?:PushService) {}
     private leg(game: string, pacer: number): SprintLeg {
         return { game, pacer, seed: randomBytes(4).readInt32LE(0), starts: {}, results: {}, winner: null };
     }
@@ -43,7 +44,9 @@ export class SprintService {
             if(body.version===2){battle.state.version=2;battle.state.invitation='pending';battle.state.invitationExpires=Date.now()+86400000;
                 battle.state.live=!!body.live && await this.social.isOnline(manager,user,body.recipientId) && await this.social.isOnline(manager,body.recipientId,user);
             }
-            return manager.getRepository(SprintBattle).save(battle);
+            const saved=await manager.getRepository(SprintBattle).save(battle);
+            if(this.push)await this.push.enqueue(manager,battle.recipientId,user,'invitation',saved.id,'sprint:'+saved.id+':invitation');
+            return saved;
         });
     }
     async list(user: number): Promise<SprintBattle[]> {
@@ -60,6 +63,7 @@ export class SprintService {
             const initial=await repository.findOne(id);this.member(initial,user);
             await this.social.lock(manager,initial.ownerId,initial.recipientId);
             const battle=await repository.findOne(id,{lock:{mode:'pessimistic_write'}});this.member(battle,user);
+            const previous=JSON.parse(JSON.stringify(battle.state));
             const wasDone=battle.state.done;
             const players=[battle.ownerId,battle.recipientId].sort((a,b)=>a-b);
             const before=players.map(id=>battle.state.legs.filter(l=>!!l.results[id]).length);
@@ -72,7 +76,26 @@ export class SprintService {
                 // Exactly once, in the same transaction as the round/match receipt. Match points are not XP.
                 await manager.query('UPDATE "user_statistics" SET "timePlayed"="timePlayed"+$1,"numberOfChallenges"="numberOfChallenges"+$2,"numberOfWinChallenges"="numberOfWinChallenges"+$3,"numberOfLossChallenges"="numberOfLossChallenges"+$4,"numberOfDrawChallenges"="numberOfDrawChallenges"+$5 WHERE "userId"=$6',[played*90,settled?1:0,won?1:0,lost?1:0,draw?1:0,id]);
             }
-            return repository.save(battle);
+            const saved=await repository.save(battle);
+            if(this.push){
+                const other=user===battle.ownerId?battle.recipientId:battle.ownerId;
+                const state=battle.state;
+                if(previous.invitation==='pending' && ['accepted','declined'].includes(state.invitation))
+                    await this.push.enqueue(manager,battle.ownerId,user,state.invitation,battle.id,'sprint:'+battle.id+':'+state.invitation);
+                else if(!wasDone && state.done && state.invitation==='accepted')
+                    for(const recipient of players)await this.push.enqueue(manager,recipient,recipient===battle.ownerId?battle.recipientId:battle.ownerId,'result',battle.id,'sprint:'+battle.id+':result:'+recipient);
+                else if(state.invitation==='accepted' && !state.done && !state.live){
+                    const index=state.legs.length-1,leg=state.legs[index];
+                    const prior=previous.legs[index];
+                    if(state.chooser!==null && state.chooser!==previous.chooser)
+                        await this.push.enqueue(manager,state.chooser,user,'turn',battle.id,'sprint:'+battle.id+':choose:'+index);
+                    else if(leg && leg.results[user] && (!prior || !prior.results[user]) && !leg.results[other])
+                        await this.push.enqueue(manager,other,user,'turn',battle.id,'sprint:'+battle.id+':turn:'+index+':'+other);
+                    else if(state.legs.length>previous.legs.length && leg.pacer!==user)
+                        await this.push.enqueue(manager,leg.pacer,user,'turn',battle.id,'sprint:'+battle.id+':pace:'+index);
+                }
+            }
+            return saved;
         });
     }
     async choose(user: number,id: number,game: string): Promise<SprintBattle> {

@@ -37,3 +37,11 @@ backend/.env.*
 *.before_rollback_*
 *.bak*.meta
 *.before_rollback_*.meta
+
+# Push provider configuration is installed locally, never checked in.
+google-services*.json
+*firebase-adminsdk*.json
+*service-account*.json
+**/MemotopiaPush.androidlib/res/values/push-provider.xml
+memotopia-b2742-*.json
+**/MemotopiaPush.androidlib/res/values/push-provider.xml.meta

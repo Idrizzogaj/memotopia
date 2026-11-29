@@ -1,0 +1,2 @@
+-keep class com.memotopia.push.PushBridge { public *; }
+-keep class com.memotopia.push.PushMessagingService { *; }

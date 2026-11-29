@@ -1,10 +1,12 @@
 import {
     ConflictException,
+    Optional,
     Injectable,
     InternalServerErrorException,
     NotFoundException,
 } from '@nestjs/common';
 import { Not } from 'typeorm';
+import { PushService } from '~modules/push/push.service';
 
 import { ChallengeStatus } from '~common/constants/enums/challenge-status.enum';
 import { ParticipantStatus } from '~common/constants/enums/participant.enum';
@@ -37,6 +39,7 @@ export class ChallengeService {
         private userService: UserService,
         private userStatisticsService: UserStatisticsService,
         private achievementsService: AchievementsService,
+        @Optional() private push?: PushService,
     ) {}
 
     async create(createChallengeDto: CreateChallengeDto, user: User): Promise<ChallengeResDto> {
@@ -309,6 +312,8 @@ export class ChallengeService {
             }
         }
 
+        if (this.push && challenger && participant.status === ParticipantStatus.DONE && challenger.status === ParticipantStatus.DONE)
+            await this.push.legacyResult(challenger.user.id, user.id, challenge.id).catch(() => undefined);
         const loggedinUser: User = await this.userService.getUserEntityById(user.id);
 
         return {

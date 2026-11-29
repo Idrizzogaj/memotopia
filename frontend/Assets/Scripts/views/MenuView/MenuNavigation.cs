@@ -131,6 +131,7 @@ public class MenuNavigation : MonoBehaviour
         GetCompleatedAchievements();
         CreatorPromo.MaybeShow(this);
         SagaPage.Attach(this);
+        PushNotifications.Attach();
     }
 
     public void PaymentRestrictions()
@@ -542,6 +543,7 @@ public class MenuNavigation : MonoBehaviour
     {
         // Facebook SDK disabled.
 
+        PushNotifications.Logout();
         dataController.Token = null;
         GameLevelConstants.s_boxesLevels = null;
         GameLevelConstants.s_pairsLevels = null;

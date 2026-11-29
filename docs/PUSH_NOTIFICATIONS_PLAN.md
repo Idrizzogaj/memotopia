@@ -1,4 +1,6 @@
-# Push notifications for challenges – plan (2026-10-07, not started)
+# Push notifications for challenges — original plan (2026-10-07)
+
+> Superseded by [the implementation and rollout status](PUSH-IMPLEMENTATION-20261129.md). Provider setup and isolated tests are complete; Google file recovery, deployment and phone delivery remain pending.
 
 **Goal:** when someone challenges you (or answers your challenge) you get a notification on your phone even if the app is closed. Today the only signal is a number on the Challenge icon, so most challenges are noticed late.
 
@@ -40,7 +42,7 @@
 
 ## Risks
 - Unity 2019.3 + current Firebase/APNs plugins: use native APNs registration on iOS to avoid SDK incompatibility.
-- Notifications on TestFlight/development builds use the APNs **sandbox**; production builds use the production endpoint. The server must know which.
+- Development provisioning uses APNs **sandbox**. TestFlight and production provisioning use **production**. See [Apple signing environments](https://developer.apple.com/documentation/bundleresources/entitlements/aps-environment). The server must know which.
 - A user who denies permission still sees the in-app number; nothing breaks.
 
 ## Cost

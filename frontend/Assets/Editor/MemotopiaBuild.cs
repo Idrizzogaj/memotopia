@@ -66,6 +66,15 @@ public class MemotopiaBuild
         if (string.IsNullOrEmpty(privacyGuid)) privacyGuid = project.AddFile("PrivacyInfo.xcprivacy", "PrivacyInfo.xcprivacy");
         project.AddFileToBuild(project.GetUnityMainTargetGuid(), privacyGuid);
         project.AddFileToBuild(project.GetUnityFrameworkTargetGuid(), privacyGuid);
+        project.AddFrameworkToProject(project.GetUnityFrameworkTargetGuid(), "UserNotifications.framework", false);
+        string entitlementsName=project.GetBuildPropertyForAnyConfig(project.GetUnityMainTargetGuid(),"CODE_SIGN_ENTITLEMENTS");
+        if(string.IsNullOrEmpty(entitlementsName))entitlementsName="Memotopia.entitlements";
+        string entitlementsPath=Path.Combine(path,entitlementsName);
+        var entitlements=new PlistDocument();if(File.Exists(entitlementsPath))entitlements.ReadFromFile(entitlementsPath);
+        entitlements.root.SetString("aps-environment","development");
+        entitlements.WriteToFile(entitlementsPath);
+        project.SetBuildProperty(project.GetUnityMainTargetGuid(),"CODE_SIGN_ENTITLEMENTS",entitlementsName);
+        project.AddCapability(project.GetUnityMainTargetGuid(),PBXCapabilityType.PushNotifications,entitlementsName);
         project.WriteToFile(projectPath);
 
         // The app only uses standard (exempt) encryption: HTTPS and receipt signature checks. This key answers the

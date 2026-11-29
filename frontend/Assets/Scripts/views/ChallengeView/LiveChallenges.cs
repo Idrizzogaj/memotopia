@@ -114,7 +114,8 @@ public sealed class LiveChallenges : MonoBehaviour {
   ActionButton(panel.transform,"Friends",new Vector2(.51f,.765f),new Vector2(.94f,.845f),()=>{if(!busy && loaded){settings.friendsVisible=!settings.friendsVisible;Heartbeat(settings.visible);}});
   ChainGame.Label(panel.transform,"Choose who can see you online",new Vector2(.06f,.725f),new Vector2(.94f,.76f),22,Muted);
   notice=ChainGame.Label(panel.transform,"",new Vector2(.06f,.025f),new Vector2(.94f,.065f),20,Muted);
-  content=SprintUi.Scroll(panel.transform,"Players",new Vector2(.06f,.085f),new Vector2(.94f,.715f)).content;Render();pollAt=0;
+  ActionButton(panel.transform,"Notifications",new Vector2(.06f,.655f),new Vector2(.94f,.715f),()=>PushNotifications.Instance.Open(Root()));
+  content=SprintUi.Scroll(panel.transform,"Players",new Vector2(.06f,.085f),new Vector2(.94f,.64f)).content;Render();pollAt=0;
  }
  private void Render(){
   if(content==null)return;var scroll=content.GetComponentInParent<ScrollRect>();float position=content.childCount==0?1:scroll.verticalNormalizedPosition;

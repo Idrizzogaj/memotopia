@@ -17,6 +17,7 @@ import { SocialService } from './social.service';
 import { SocialController } from './social.controller';
 import { SprintService } from './sprint.service';
 import { SprintController } from './sprint.controller';
+import { PushModule } from '~modules/push/push.module';
 
 @Module({
     imports: [
@@ -30,6 +31,7 @@ import { SprintController } from './sprint.controller';
             defaultStrategy: 'jwt',
         }),
         AuthModule,
+        PushModule,
         UserModule,
         UserStatisticsModule,
         AchievementsModule,
