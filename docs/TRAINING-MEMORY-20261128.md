@@ -1,4 +1,4 @@
-> Current phone/build/cleanup status: [SAGA-INSTALL-20261129.md](SAGA-INSTALL-20261129.md). Clean 2.2.0/2704 is natively compiled and awaits owner signing/install; server approval for the new Live flow is pending. The verified signed2703 ZIP is retained; older app-directory/install paths below are historical.
+> Current phone/build/cleanup status: [SAGA-INSTALL-20261129.md](SAGA-INSTALL-20261129.md). Owner-signed 2.2.0/2704 is installing over Wi-Fi; completion remains unverified. The reviewed Challenge server is [active and verified](CHALLENGE-SERVER-20261129.md). Earlier signing/approval/install paths below are historical.
 
 > Latest server status: explicitly approved, activated and verified. See [TRAINING-SERVER-20261128.md](TRAINING-SERVER-20261128.md). Earlier pending-approval entries below are historical. Push notifications are a separate follow-up.
 

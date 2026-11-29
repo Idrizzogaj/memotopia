@@ -1,3 +1,5 @@
+> Current activation: explicitly approved by Idriz and deployed/verified on 2026-11-29. See [CHALLENGE-SERVER-20261129.md](CHALLENGE-SERVER-20261129.md). Earlier pending-approval/signing entries below are historical. Owner-signed phone installation is running and remains unverified.
+
 # Challenge / Live review — 2026-11-29
 
 ## Approved behavior

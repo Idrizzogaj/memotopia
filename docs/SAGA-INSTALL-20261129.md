@@ -1,3 +1,5 @@
+> Update 2026-11-29: the owner signed 2704 and its verified signed ZIP/receipt exist. Wi-Fi installation is currently running; completion remains unverified. The owner reported deleting the old phone app. The Challenge server is now active and verified; see [CHALLENGE-SERVER-20261129.md](CHALLENGE-SERVER-20261129.md). Native compile figures below remain valid.
+
 # Saga phone installation — current 2026-11-29
 
 ## Verified 2704 native build
@@ -10,7 +12,7 @@ Actual unsigned app: **113.7 MiB**, with **61.9 MiB** losslessly compressed Unit
 
 ## Owner signing and installation
 
-Server activation of the tested four-file Challenge candidate still awaits the specific owner approval requested on 2026-11-29. Activate that candidate before using version-3 Challenge/Live. Existing Training rewards are already active on the server. Push remains deferred.
+Idriz approved the four-file Challenge activation on 2026-11-29. It is deployed and verified; see [CHALLENGE-SERVER-20261129.md](CHALLENGE-SERVER-20261129.md). Version-3 Challenge/Live can now use the server. Existing Training rewards are already active on the server. Push remains deferred.
 
 The owner signs locally and enters the Mac keychain password directly in Terminal; the agent must not read, print or store it. The existing export and compiled products are reused:
 
