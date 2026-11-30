@@ -14,7 +14,6 @@ public sealed class TrainingMemoryGame : MonoBehaviour
     SagaPairsBoard pairs;
     SagaSortBoard sort;
     ChainState state;
-    Text phase;
     int owner,level;
     float remaining,lastTick,resultReadyAt;
     bool studying,recalling,backgrounded,resultConsumed,resultWaiting;
@@ -72,13 +71,15 @@ public sealed class TrainingMemoryGame : MonoBehaviour
     public void StartLevel(int value){
         ValidateLevel(value);if(overlay==null || owner!=GameManager.AchievementUserId || !Unlocked(value))return;
         ClearRound();if(levels!=null)CardFaces.DestroyGenerated(levels);levels=null;level=value;resultConsumed=false;
-        intro=ChainGame.Panel(overlay.transform,Title+" instructions",new Vector2(.06f,.16f),new Vector2(.94f,.84f),Color.white);
-        intro.GetComponent<Image>().sprite=ContentSelectorBar.Rounded();intro.GetComponent<Image>().type=Image.Type.Sliced;
-        ChainGame.Label(intro.transform,level==21?"MEMORY ATHLETE":Title+" · "+level,new Vector2(.05f,.83f),new Vector2(.95f,.98f),38,Tone).fontStyle=FontStyle.Bold;
-        string rules=kind==Kind.FlashingPairs?"Remember where the matching pictures are.\nThen uncover the identical pairs.":"Remember the pictures in order.\nDrag two pictures to swap their places.\nPress DONE when the whole order is right.";
-        ChainGame.Label(intro.transform,rules+"\n\n"+Count+(kind==Kind.FlashingPairs?" pairs":" pictures")+" · "+StudySeconds+" s to memorize\n60 s to recall · "+StartingHearts+(StartingHearts==1?" heart":" hearts"),new Vector2(.08f,.25f),new Vector2(.92f,.82f),30,ChainGame.Ink);
-        ChainGame.Button(intro.transform,"LEVELS",new Vector2(.08f,.07f),new Vector2(.43f,.22f),ShowLevels);
-        var start=ChainGame.Button(intro.transform,"START",new Vector2(.50f,.07f),new Vector2(.92f,.22f),BeginStudy);start.image.color=Tone;start.GetComponentInChildren<Text>().color=Color.white;
+        intro=ChainGame.Panel(overlay.transform,Title+" start",Vector2.zero,Vector2.one,Color.white);
+        var shown=intro;
+        SprintUi.Back(intro.transform,()=>{if(ReferenceEquals(shown,intro))ShowLevels();});
+        ChainGame.Label(intro.transform,level==21?"MEMORY ATHLETE":"LEVEL "+level,new Vector2(.12f,level==1?.80f:.61f),new Vector2(.88f,level==1?.90f:.73f),42,Tone).fontStyle=FontStyle.Bold;
+        if(level==1){
+            string rules=kind==Kind.FlashingPairs?"Remember where the pictures are.\nThen find the identical pairs.":"Remember the picture order.\nSwap pictures back into place.\nTap DONE when you're ready.";
+            var explanation=ChainGame.Label(intro.transform,rules,new Vector2(.10f,.40f),new Vector2(.90f,.69f),30,ChainGame.Ink);explanation.name="First level instructions";
+        }
+        var start=ChainGame.Button(intro.transform,"START",new Vector2(.28f,level==1?.22f:.40f),new Vector2(.72f,level==1?.32f:.50f),()=>{if(ReferenceEquals(shown,intro))BeginStudy();});start.image.color=Tone;start.GetComponentInChildren<Text>().color=Color.white;
     }
     public void BeginStudy(){
         if(intro==null || overlay==null || owner!=GameManager.AchievementUserId)return;
@@ -94,8 +95,10 @@ public sealed class TrainingMemoryGame : MonoBehaviour
             state=new ChainState(pool.Take(Count).ToArray(),StartingHearts);
             sort=new SagaSortBoard(overlay.transform,state.Sequence,Quit,theme,SubmitSort,CanRecall);
         }
+        // Disable only text rendering once; native clock code may reactivate its caption GameObject.
+        var hiddenCaptions=new[]{"Timer","Lives","Quit"};
+        foreach(var text in BoardRoot.GetComponentsInChildren<Text>(true))if(hiddenCaptions.Contains(text.text.Trim(),StringComparer.OrdinalIgnoreCase))text.enabled=false;
         studying=true;recalling=false;
-        phase=ChainGame.Label(BoardRoot.transform,Title+"\nMEMORIZE",new Vector2(.26f,kind==Kind.Sort?.84f:.94f),new Vector2(.76f,kind==Kind.Sort?.89f:.99f),24,Tone);phase.raycastTarget=false;phase.fontStyle=FontStyle.Bold;
         // Resource/board creation must not consume the short study budget.
         remaining=StudySeconds;lastTick=Time.realtimeSinceStartup;ShowClock();ShowHearts();
     }
@@ -114,7 +117,7 @@ public sealed class TrainingMemoryGame : MonoBehaviour
         if(overlay==null)return;if(owner!=GameManager.AchievementUserId){Close();return;}
         if(backgrounded || quitDialog!=null || BoardRoot==null || state==null || state.Finished || (!studying && !recalling))return;
         elapsed=Mathf.Max(0,elapsed);remaining=Mathf.Max(0,remaining-elapsed);ShowClock();
-        if(studying && remaining<=0){studying=false;recalling=true;remaining=RecallSeconds;if(pairs!=null)pairs.BeginRecall(false);else sort.BeginRecall();phase.text=Title+"\nRECALL";ShowClock();return;}
+        if(studying && remaining<=0){studying=false;recalling=true;remaining=RecallSeconds;if(pairs!=null)pairs.BeginRecall(false);else sort.BeginRecall();ShowClock();return;}
         if(recalling && remaining<=0){state.Expire();Finish();return;}
         if(recalling){if(pairs!=null)pairs.Tick(elapsed);else sort.Tick(elapsed);}
     }
@@ -148,7 +151,7 @@ public sealed class TrainingMemoryGame : MonoBehaviour
         var content=quitDialog.transform.GetChild(0);var no=content.GetChild(2).GetComponent<Button>();var yes=content.GetChild(3).GetComponent<Button>();no.onClick=new Button.ButtonClickedEvent();yes.onClick=new Button.ButtonClickedEvent();no.onClick.AddListener(()=>{CardFaces.DestroyGenerated(quitDialog);quitDialog=null;lastTick=Time.realtimeSinceStartup;});yes.onClick.AddListener(ShowLevels);
     }
     void ClearRound(){
-        studying=recalling=resultWaiting=false;state=null;phase=null;faces=null;resultActions=null;
+        studying=recalling=resultWaiting=false;state=null;faces=null;resultActions=null;
         if(pairs!=null)pairs.Destroy();pairs=null;if(sort!=null)sort.Destroy();sort=null;
         foreach(var obj in new[]{intro,result,quitDialog})if(obj!=null){obj.SetActive(false);CardFaces.DestroyGenerated(obj);}intro=result=quitDialog=null;CardFaces.EndSession();
     }

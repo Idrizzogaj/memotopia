@@ -1,0 +1,11 @@
+# SORT and Flashing Pairs minimal start UI — 2026-11-30
+
+Idriz requested less text, first-level instructions only, START as the only main action and the existing top back arrow. He also said the Mac is not on the network: this work and validation were performed on Windows only.
+
+Each game now shows a short explanation only on level1. Levels2–20 and Memory Athlete show only their level/mode heading, START and the existing cloned arrow. The former introductory LEVELS button and repeated picture/time/heart specification text are removed. Back returns to level selection without starting a clock; stale callbacks from an old start screen cannot start a newly selected level.
+
+The added game/phase labels such as SORT MEMORIZE/RECALL and FLASHING PAIRS MEMORIZE/RECALL are removed. Redundant native Timer/Lives/Quit captions are hidden by disabling their Text renderer once, rather than toggling GameObjects every frame. The numeric countdown, hearts, original back artwork, SORT position numbers and DONE remain visible and functional. Result screens retain their useful result/navigation controls. Gameplay timing, difficulty, heart counts, rewards and server state are not changed.
+
+Verification passed: C# compilation using legacy iOS symbols, Unity2022 editor compilation, phone/tablet start-screen captures, level1-only explanations across all20levels plus Athlete, exact existing back artwork, top-back navigation, START/stale-callback guards and visible study/recall timers without extra labels. Full TrainingMemoryValidation and native Play-mode pointer/drag/drop tests passed, including actual3-second study, unscaled timers, matching, hearts, manual result/replay/next-level navigation, SORT DONE and account isolation. Captures were inspected.
+
+Delivery: committed/pushed only to codex/saga. The installed phone remains2.2.0/2026112704. Neither this UI patch nor the normal-size/retained-pair patch350d3e1 has been built for the phone yet. No Mac/server call or phone build was attempted while the Mac was unavailable. When the owner returns, ask “Ska jag bygga?” before a new build; retain semantic version2.2.0 and minimally increment the counter to2026112705 if approved. Build a clean candidate from66f0f97 containing both350d3e1 and this patch, excluding deferred push. Keep the verified signed2704 backup before generated-build cleanup.

@@ -32,7 +32,11 @@ public sealed class TrainingMemoryPlayDriver : MonoBehaviour
         root.GetComponent<CanvasScaler>().uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;root.GetComponent<CanvasScaler>().referenceResolution=new Vector2(800,1734);
         var host=ChainGame.Panel(root.transform,"Training host",Vector2.zero,Vector2.one,Color.white).GetComponent<RectTransform>();var events=new GameObject("Training events",typeof(EventSystem),typeof(StandaloneInputModule)).GetComponent<EventSystem>();var pointer=new PointerEventData(events);
         Time.timeScale=0; // The requested study/recall budgets are real active time.
-        var game=FlashingPairsGame.Open(host);game.StartLevel(1);game.BeginStudy();
+        var game=FlashingPairsGame.Open(host);game.StartLevel(1);
+        var firstIntro=(GameObject)Get(game,"intro");var back=firstIntro.transform.Find("Original back").GetComponent<Button>();back.OnPointerClick(pointer);yield return null;
+        Check(Get(game,"levels")!=null && Get(game,"state")==null,"Native top back returns without starting a round.");game.StartLevel(1);
+        var startPage=(GameObject)Get(game,"intro");Check(startPage.GetComponentsInChildren<Button>().Count()==2,"Only back and START before play.");
+        startPage.GetComponentsInChildren<Button>().Single(b=>b.GetComponentsInChildren<Text>().Any(t=>t.text=="START")).OnPointerClick(pointer);
         var board=(SagaPairsBoard)Get(game,"pairs");var state=(ChainState)Get(game,"state");var cards=board.Root.GetComponentsInChildren<Button>().Where(b=>b.name.StartsWith("Saga pair ")).ToArray();
         cards[0].OnPointerClick(pointer);Check(state.Position==0,"Study taps cannot uncover/score cards.");
         float studyStart=Time.realtimeSinceStartup;yield return new WaitForSecondsRealtime(2.7f);
