@@ -1,3 +1,5 @@
+> Current delivery status 2026-11-30: **2.2.0 / 2026112705 compiled successfully; owner signing and phone installation are still pending.** It contains the normal-size, retained Flashing Pairs pictures and minimal SORT/Flashing Pairs start screens. The last verified installed phone build is 2704. See [SAGA-INSTALL-20261130.md](SAGA-INSTALL-20261130.md). Earlier delivery entries below are historical.
+
 > Current delivery status2026-11-29: **2.2.0/2026112704 is installed, its exact version verified on the owner iPhone, and launch succeeded.** After the owner confirmed a phone reboot/unlock, the signed-app transfer completed in7.664seconds. The Challenge server is active and verified. Earlier failed/pending entries below are historical; a real two-phone Live match remains to be tested by the owner.
 
 # Saga phone installation — current 2026-11-29
