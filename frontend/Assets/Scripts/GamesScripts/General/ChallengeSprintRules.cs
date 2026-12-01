@@ -5,10 +5,11 @@ using System.Linq;
 // Versioned independently of legacy timed challenges and training levels.
 public static class ChallengeSprintRules {
  public const int Version=1,DurationMs=90000;
- public static readonly string[] Games={"Pairs","Boxes","Flash","Chain"};
+ public static readonly string[] Games={"Pairs","Boxes","Flash","Chain","Says"};
  public static int StageSize(string game,int stage){
   if(stage<0 || !Games.Contains(game))throw new ArgumentException("Invalid sprint stage");
   if(game=="Pairs")return stage==0?3:stage==1?5:stage+5;
+  if(game=="Says")return Math.Min(2+stage,40); // a stage is one sequence: its length in taps
   return new[]{5,7,9,12,15,18,20}[Math.Min(stage,6)];
  }
  public static int KindCount(int tier){

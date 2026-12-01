@@ -20,14 +20,19 @@ Memory is played with pictures only. Focus gets its own rainbow colours. Fewer w
 | Badges | The newer Focus badges moved onto the thin white hexagon plate of the original badges | `Resources/Achievements/Extra/focus-*.png`, `tools/ui-refresh/restyle_badges.py` |
 | Pictures | The newer Major System pictures got the same soft card with pale glow as the original ones and slightly flatter colours | `Resources/MajorSystem/*.png`, `tools/ui-refresh/restyle_major.py` |
 
+## Also in this branch
+- **Says in Challenges** (client + server). A Says round is one 90-second sprint: stages are sequences of 2, 3, 4 ... taps, the sequences come from the shared leg seed so both players see the same ones, a wrong tap counts as an error and replays the sequence. Client: `ChallengeSprintRules.cs`, `SprintRuntime.cs` (`OpenSays`), `SaysGame.cs` (`OpenSprint`, `NextSprintStage`), `SprintAPI.cs`, `SprintLobby.cs`, `TrainingHubLayout.cs`. Server: `backend/src/modules/challenge/sprint-rules.ts` (`gamesFor`, Says stage size), `sprint.service.ts`, `sprint.controller.ts`, entity field `says`. Says is only offered in battles created with `says:true` (the new app sets it), so old apps keep their four games. **The server must be deployed before the app is released**, otherwise creating a battle with Says is rejected.
+- Settings choices are soft pills (purple when chosen) instead of "[x]" text; statistics cards use the new icons and colours.
+- Focus: wrong answers cost 1 point in all four games, "Score · best N" in the header, "Score to beat" on the ready card (same rules as commit 75bd1fa on `codex/focus-2.1.0`).
+
 ## Behaviour changes (not only visual)
 - The "chips" bar (Images / Help / Words / Numbers / Random / Deck) no longer shows on the Training screen.
 - In the challenge menu only the pictures tier (tier 6, Easy) can be started. The server and the tier rules are untouched.
 - The first-play guide is skipped when a game is started above level 1.
 
 ## Not done in this branch
-- Says as a challenge game (needs server change, see the notes in the chat; not started).
-- Game boards of the original Memory games (scenes) are untouched.
+- Game boards of the original Memory games (scenes: Pairs, Boxes, Flash) are untouched.
+- Android-only staging files are not part of the branch (see `tools/android-staging-overrides/`).
 
 ## How to build / test
 Unity code must compile on 2019.3 (iOS) and 2022.3 (Android). `tools/ui-refresh/sync-to-ui-build.ps1 -Compile` copies the changed files to the

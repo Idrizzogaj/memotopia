@@ -197,7 +197,7 @@ public sealed class SprintLobby : MonoBehaviour {
      Consent(detailScroll.content,"No",()=>LiveChallenges.Current.Respond(battle,false));
     }else SprintUi.Note(detailScroll.content,"Invitation sent · Waiting for acceptance");
    }else if(battle.chooser==user){
-    var games=ChallengeSprintRules.Games.Where(g=>!battle.legs.Any(l=>l.game==g)).ToArray();GameChoices(detailScroll.content,games,game=>{if(creating)return;creating=true;api.Request<SprintBattleView>("/"+battle.id+"/game",JsonUtility.ToJson(new SprintChoose{game=game}),updated=>{creating=false;ShowBattle(updated);},error=>{creating=false;Message(error);});});
+    var games=ChallengeSprintRules.Games.Where(g=>(battle.says || g!="Says") && !battle.legs.Any(l=>l.game==g)).ToArray();GameChoices(detailScroll.content,games,game=>{if(creating)return;creating=true;api.Request<SprintBattleView>("/"+battle.id+"/game",JsonUtility.ToJson(new SprintChoose{game=game}),updated=>{creating=false;ShowBattle(updated);},error=>{creating=false;Message(error);});});
    }else if(Actionable(battle))GameChoices(detailScroll.content,new[]{battle.legs.Last().game},game=>{if(SprintRuntime.Active || !CanStart())return;SprintRuntime.Begin(battle,null);});
    else SprintUi.Note(detailScroll.content,"Waiting for your opponent");
    if(battle.invitation!="pending" || user==battle.ownerId)Consent(detailScroll.content,battle.invitation=="pending"?"Withdraw":"Give up",()=>ConfirmGiveUp(battle));

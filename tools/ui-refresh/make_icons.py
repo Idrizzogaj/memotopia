@@ -57,24 +57,24 @@ def text(d, s, cx, cy, size, fill):
 # ---------- Memory ----------
 def pairs(accent):
     im = canvas(); d = ImageDraw.Draw(im)
-    rr(d, (24, 170, 232, 392), 50, WHITE)
-    rr(d, (280, 170, 488, 392), 50, WHITE)
+    rr(d, (12, 160, 238, 426), 56, WHITE)
+    rr(d, (274, 160, 500, 426), 56, WHITE)
     # cat silhouette (left card)
-    cx, cy = 128, 292
-    circle(d, cx, cy, 52, accent)
-    d.polygon([(px(cx - 50), px(cy - 24)), (px(cx - 44), px(cy - 82)), (px(cx - 6), px(cy - 46))], fill=accent)
-    d.polygon([(px(cx + 50), px(cy - 24)), (px(cx + 44), px(cy - 82)), (px(cx + 6), px(cy - 46))], fill=accent)
+    cx, cy = 125, 308
+    circle(d, cx, cy, 66, accent)
+    d.polygon([(px(cx - 64), px(cy - 30)), (px(cx - 56), px(cy - 104)), (px(cx - 8), px(cy - 58))], fill=accent)
+    d.polygon([(px(cx + 64), px(cy - 30)), (px(cx + 56), px(cy - 104)), (px(cx + 8), px(cy - 58))], fill=accent)
     # fish silhouette (right card)
-    fx, fy = 372, 286
-    d.ellipse([px(fx - 58), px(fy - 34), px(fx + 38), px(fy + 34)], fill=accent)
-    d.polygon([(px(fx + 24), px(fy)), (px(fx + 70), px(fy - 40)), (px(fx + 70), px(fy + 40))], fill=accent)
-    circle(d, fx - 30, fy - 8, 7, WHITE)
+    fx, fy = 380, 300
+    d.ellipse([px(fx - 74), px(fy - 44), px(fx + 48), px(fy + 44)], fill=accent)
+    d.polygon([(px(fx + 30), px(fy)), (px(fx + 88), px(fy - 52)), (px(fx + 88), px(fy + 52))], fill=accent)
+    circle(d, fx - 38, fy - 10, 9, WHITE)
     # link between them
-    line(d, [(128, 172), (150, 120), (226, 100)], 14, WHITE)
-    line(d, [(384, 172), (362, 120), (286, 100)], 14, WHITE)
+    line(d, [(125, 162), (150, 112), (226, 90)], 16, WHITE)
+    line(d, [(387, 162), (362, 112), (286, 90)], 16, WHITE)
     pk = (255, 110, 150, 255)
-    circle(d, 240, 84, 24, pk); circle(d, 272, 84, 24, pk)
-    d.polygon([(px(218), px(96)), (px(294), px(96)), (px(256), px(140))], fill=pk)
+    circle(d, 238, 70, 28, pk); circle(d, 274, 70, 28, pk)
+    d.polygon([(px(212), px(84)), (px(300), px(84)), (px(256), px(132))], fill=pk)
     return im
 
 def boxes(accent):

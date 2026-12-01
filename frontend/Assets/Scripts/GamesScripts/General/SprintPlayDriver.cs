@@ -50,14 +50,14 @@ public sealed class SprintPlayDriver : MonoBehaviour {
  }
  private IEnumerator Cases(){
   ContentCases();
-  foreach(var game in SessionState.GetBool("SprintLiveOnly",false)?new string[0]:ChallengeSprintRules.Games){
+  foreach(var game in SessionState.GetBool("SprintLiveOnly",false)?new string[0]:SessionState.GetBool("SprintSaysOnly",false)?new[]{"Says"}:ChallengeSprintRules.Games){
    now=0;battle=new SprintBattleView{id=1,version=1,ownerId=1999999963,recipientId=2,mode="single",tier=18,legs=new[]{new SprintLegView{game=game,seed=12345}}};
    SprintRuntime.Begin(battle,null);yield return Wait(()=>SprintRuntime.Current!=null && SprintRuntime.Current.Ready,game+" intro");
    Check(SprintRuntime.Current.ClockText=="90","Intro must be outside play time");
    yield return null;yield return null;
    var reactions=SprintRuntime.Current.GetComponentInChildren<SprintReactions>();var reactionBar=(RectTransform)reactions.transform.Find("Six reactions");
    Check(reactionBar.gameObject.activeSelf && reactions.GetComponentsInChildren<Image>().Count(i=>i.name.StartsWith("Emoji ") && i.gameObject.activeInHierarchy)==6,"Six persistent reaction icons during "+game);
-   if(game!="Flash"){
+   if(game!="Flash" && game!="Says"){
     var nextButton=FindObjectsOfType<Button>().Where(b=>!b.transform.IsChildOf(reactions.transform) && (b.name.ToLowerInvariant().Contains("next")||b.name.ToLowerInvariant().Contains("recall"))).OrderBy(b=>b.transform.position.y).FirstOrDefault();
     Check(nextButton!=null,"Original study control for reaction placement");var corners=new Vector3[4];((RectTransform)nextButton.transform).GetWorldCorners(corners);var canvas=nextButton.GetComponentInParent<Canvas>().rootCanvas;float nextBottom=RectTransformUtility.WorldToScreenPoint(canvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas.worldCamera,corners[0]).y;reactionBar.GetWorldCorners(corners);Check(corners[1].y<nextBottom,"Compact reaction dock below original Next/Recall in "+game);
    }
@@ -83,13 +83,20 @@ public sealed class SprintPlayDriver : MonoBehaviour {
     var wrongData=new PointerEventData(EventSystem.current);items[0].OnBeginDrag(wrongData);wrongCell.OnDrop(wrongData);items[0].OnEndDrag(wrongData);
     Check(SprintRuntime.Current.State.Correct==0 && SprintRuntime.Current.State.Errors==1,"Prefix collision is an error, never progress");wrongCell.name=cellName;items[0].name=itemName;
     foreach(var item in items){now+=500;var target=FindObjectsOfType<DragAndDropCell>().First(c=>c.name==item.name+" Number");var data=new PointerEventData(EventSystem.current);item.OnBeginDrag(data);target.OnDrop(data);item.OnEndDrag(data);yield return new WaitForSecondsRealtime(.1f);}
+   }else if(game=="Says"){
+    var says=FindObjectOfType<SaysGame>();Check(says!=null,"Says sprint game");
+    yield return Wait(()=>(bool)Field(says,"input"),"Says recall");
+    var sequence=(int[])Field(says,"sequence");Check(sequence.Length==2,"Says starts with a 2-tap sequence");
+    now+=300;says.Choose((sequence[0]+1)%10);Check(SprintRuntime.Current.State.Errors==1 && SprintRuntime.Current.State.Correct==0,"Says wrong tap is an error, not progress");
+    yield return Wait(()=>(bool)Field(says,"watching"),"Says replays after an error");yield return Wait(()=>(bool)Field(says,"input"),"Says recall after the replay");
+    foreach(int digit in sequence){now+=400;Check(says.Choose(digit),"Says correct tap");yield return null;}
    }else{
     var manager=FindObjectOfType<ChainGame>();Check(manager!=null,"Original Chain");for(int i=0;i<5;i++)manager.NextCard();
     var state=(ChainState)Field(manager,"state");Check(state.Sequence.Length==5,"Chain starts5");foreach(int id in state.Sequence){now+=500;manager.Choose(id);}
    }
    yield return Wait(()=>SprintRuntime.Current.State.Stage==1 && SprintRuntime.Current.Ready,game+" warm reset");
    yield return null;yield return null;
-   Check(SprintRuntime.Current.Size==(game=="Pairs"?5:7),"Next stage size");
+   Check(SprintRuntime.Current.Size==(game=="Pairs"?5:game=="Says"?3:7),"Next stage size");
    Check(SprintRuntime.Current.State.Result().roundMs.Length==1,"Round duration retained");
    var runtime=SprintRuntime.Current;runtime.Quit();Check(!runtime.Ready,"Quit blocks input");int correct=runtime.State.Correct;runtime.Solve("behind dialog");Check(runtime.State.Correct==correct,"No solving behind quit dialog");
    var dialog=(GameObject)Field(runtime,"quitDialog");dialog.transform.GetChild(0).GetChild(2).GetComponent<Button>().onClick.Invoke();yield return null;Check(runtime.Ready,"NO returns to game");
@@ -104,6 +111,7 @@ public sealed class SprintPlayDriver : MonoBehaviour {
    SprintRuntime.Current.Close();yield return null;yield return null;
    for(int t=0;t<oldTimers.Length;t++)Check(oldTimers[t].text==timerValues[t],"Training timer must stay frozen after Challenge close");
   }
+  if(SessionState.GetBool("SprintSaysOnly",false)){Exit(0,"SAYS_SPRINT_VALIDATION_PASSED");yield break;}
   if(SessionState.GetBool("SprintLiveOnly",false)){
   resultAttempts=2;
   if(SceneManager.GetActiveScene().name!="GameMenu")SceneManager.LoadSceneAsync("GameMenu");
@@ -145,6 +153,6 @@ public sealed class SprintPlayDriver : MonoBehaviour {
    for(int i=0;i<canvases.Length;i++){canvases[i].renderMode=modes[i];canvases[i].worldCamera=cameras[i];rects[i].position=positions[i];rects[i].localScale=scales[i];rects[i].sizeDelta=sizes[i];if(scalers[i]!=null)scalers[i].enabled=enabled[i];}for(int i=0;i<transforms.Length;i++)transforms[i].gameObject.layer=layers[i];DestroyImmediate(camera.gameObject);Canvas.ForceUpdateCanvases();
   }
  }
- private void Exit(int code,string message){if(exiting)return;exiting=true;PlayerPrefs.DeleteKey("memory.settings.v1.1999999963.practice");SessionState.SetBool("SprintLiveOnly",false);SessionState.SetBool("SprintPlayRunning",false);PlayerPrefs.SetString("token",SessionState.GetString("SprintPlayPriorToken",""));PlayerPrefs.Save();Application.logMessageReceived-=Log;SceneManager.sceneLoaded-=SceneLoaded;SprintAPI.EditorTransport=null;SprintRuntime.EditorNow=null;EditorApplication.ExecuteMenuItem("SprintReview/Restore");Debug.Log(message);EditorApplication.Exit(code);}
+ private void Exit(int code,string message){if(exiting)return;exiting=true;PlayerPrefs.DeleteKey("memory.settings.v1.1999999963.practice");SessionState.SetBool("SprintLiveOnly",false);SessionState.SetBool("SprintSaysOnly",false);SessionState.SetBool("SprintPlayRunning",false);PlayerPrefs.SetString("token",SessionState.GetString("SprintPlayPriorToken",""));PlayerPrefs.Save();Application.logMessageReceived-=Log;SceneManager.sceneLoaded-=SceneLoaded;SprintAPI.EditorTransport=null;SprintRuntime.EditorNow=null;EditorApplication.ExecuteMenuItem("SprintReview/Restore");Debug.Log(message);EditorApplication.Exit(code);}
 }
 #endif

@@ -482,7 +482,7 @@ public class ChallengeNavigation : MonoBehaviour
     }
 
     public void ChooseGameAndLevel(string game,int tier) {
-        if(game!="Pairs" && game!="Boxes" && game!="Flash" && game!="Chain")return;
+        if(game!="Pairs" && game!="Boxes" && game!="Flash" && game!="Chain" && game!="Says")return;
         if(tier!=6 && tier!=12 && tier!=18 && tier!=MemoryAthlete.Level)return;
         if(tier==MemoryAthlete.Level && !MemoryAthlete.Unlocked){ShowAthleteToast(MemoryAthlete.LockedHint);return;}
         if(UserConstants.s_challengeUser==null)return;

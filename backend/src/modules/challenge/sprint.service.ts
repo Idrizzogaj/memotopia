@@ -6,7 +6,7 @@ import { SprintBattle, SprintLeg } from '~common/db/entities/sprint-battle.entit
 import { User } from '~common/db/entities/user.entity';
 import { GameLevel } from '~common/db/entities/game-level.entity';
 import { SocialService } from './social.service';
-import { SprintResult, compareSprint, validateResult, sprintGames } from './sprint-rules';
+import { SprintResult, compareSprint, validateResult, sprintGames, gamesFor } from './sprint-rules';
 
 @Injectable()
 export class SprintService {
@@ -18,8 +18,8 @@ export class SprintService {
         if (!battle) throw new NotFoundException();
         if (battle.ownerId !== user && battle.recipientId !== user) throw new ForbiddenException();
     }
-    async create(user: number, body: { recipientId: number; game: string; tier: number; mode: string; version?:number; live?:boolean }): Promise<SprintBattle> {
-        if (!body || (body.version!==undefined && body.version!==2) || (body.live!==undefined && typeof body.live!=='boolean') || !Number.isInteger(body.recipientId) || body.recipientId === user || !sprintGames.includes(body.game) || ![6,12,18,21].includes(body.tier) || !['single','match'].includes(body.mode)) throw new BadRequestException();
+    async create(user: number, body: { recipientId: number; game: string; tier: number; mode: string; version?:number; live?:boolean; says?:boolean }): Promise<SprintBattle> {
+        if (!body || (body.version!==undefined && body.version!==2) || (body.live!==undefined && typeof body.live!=='boolean') || !Number.isInteger(body.recipientId) || body.recipientId === user || !gamesFor({says:body.says===true}).includes(body.game) || ![6,12,18,21].includes(body.tier) || !['single','match'].includes(body.mode)) throw new BadRequestException();
         if(body.version!==2)throw new ConflictException('Update Memotopia to send invitations');
         const opponent=await this.connection.getRepository(User).findOne(body.recipientId);
         const owner=await this.connection.getRepository(User).findOne(user);
@@ -27,7 +27,7 @@ export class SprintService {
         if(body.tier===21 && !await this.connection.getRepository(GameLevel).findOne({where:{user:{id:user},level:20,stars:MoreThan(0)}}))throw new ForbiddenException('Clear level20 to unlock Memory Athlete');
         const battle = new SprintBattle();battle.ownerId=user;battle.recipientId=body.recipientId;
         battle.ownerName=owner.username;battle.recipientName=opponent.username;
-        battle.state={version:1,mode:body.mode as 'single'|'match',tier:body.tier,legs:[this.leg(body.game,user)],chooser:null,winner:null,done:false};
+        battle.state={version:1,mode:body.mode as 'single'|'match',tier:body.tier,legs:[this.leg(body.game,user)],chooser:null,winner:null,done:false};if(body.says===true)battle.state.says=true;
         return this.connection.transaction(async manager=>{
             await this.social.lock(manager,user,body.recipientId);await this.social.allowed(manager,user,body.recipientId);
             // Per sender and per pair limits are protected by the same database locks as blocking.
@@ -81,7 +81,7 @@ export class SprintService {
             this.accepted(battle);
             const last=battle.state.legs[battle.state.legs.length-1];
             if(battle.state.chooser===null && last.game===game && last.pacer===user)return;
-            if(battle.state.done || battle.state.chooser!==user || !sprintGames.includes(game) || battle.state.legs.some(l=>l.game===game))throw new ConflictException('Not an available game choice');
+            if(battle.state.done || battle.state.chooser!==user || !gamesFor(battle.state).includes(game) || battle.state.legs.some(l=>l.game===game))throw new ConflictException('Not an available game choice');
             battle.state.legs.push(this.leg(game,user));battle.state.chooser=null;
         });
     }
@@ -127,7 +127,7 @@ export class SprintService {
             if(ownerPoints>=2 || recipientPoints>=2 || state.legs.length===3){state.done=true;state.winner=ownerPoints>recipientPoints?battle.ownerId:recipientPoints>ownerPoints?battle.recipientId:0;return;}
             const played=Array.from(new Set(state.legs.map(l=>l.game)));
             if(played.length===1){state.chooser=battle.recipientId;return;}
-            const remaining=sprintGames.filter(game=>!played.includes(game));
+            const remaining=gamesFor(state).filter(game=>!played.includes(game));
             state.legs.push(this.leg(remaining[randomBytes(4).readUInt32LE(0)%remaining.length],battle.ownerId));
         });
     }

@@ -67,7 +67,6 @@ public class MemorySettingsPanel : MonoBehaviour
         var creator=Button(content,"Meet the creator · More from Zogaj",()=>CreatorPage.Open(GetComponent<MenuNavigation>()),86);
         creator.image.color=new Color32(253,191,80,255);
         var practice=Button(content,(MemorySettings.Practice?"[x] ":"[ ] ")+"Practice",()=>{MemorySettings.Practice=!MemorySettings.Practice;Rebuild();},86);
-        practice.image.color=MemorySettings.Practice?(Color)new Color32(254,191,75,255):(Color)new Color32(238,234,255,255);
         Label(content,"Practice counts time upwards and saves Level + Time. No achievements. Challenges always stay timed.",28,110);
         Label(content,"Major System",40,62);
         Button(content,(MemorySettings.Digits==2?"[x] ":"[ ] ")+"2 numbers (00-99)",()=>SetDigits(2),82);
@@ -124,13 +123,17 @@ public class MemorySettingsPanel : MonoBehaviour
         var t=go.GetComponent<Text>();t.font=font;t.text=value;t.fontSize=size;t.color=new Color32(43,43,58,255);t.alignment=TextAnchor.MiddleLeft;t.raycastTarget=false;
         go.GetComponent<LayoutElement>().preferredHeight=height;return t;
     }
+    // Choices are shown as soft pills: the chosen one is filled purple with white type (the "[x] " prefix in the caller's text marks it).
     private Button Button(Transform parent,string value,UnityEngine.Events.UnityAction action,float height)
     {
-        var go=new GameObject(value,typeof(RectTransform),typeof(Image),typeof(Button),typeof(LayoutElement));go.transform.SetParent(parent,false);
-        go.GetComponent<Image>().color=new Color32(238,234,255,255);go.GetComponent<LayoutElement>().preferredHeight=height;
+        bool selected=value.StartsWith("[x] "),toggle=selected||value.StartsWith("[ ] ");
+        string shown=toggle?value.Substring(4):value;
+        var go=new GameObject(shown,typeof(RectTransform),typeof(Image),typeof(Button),typeof(LayoutElement));go.transform.SetParent(parent,false);
+        var image=go.GetComponent<Image>();image.sprite=UiArt.Soft();image.type=Image.Type.Sliced;image.pixelsPerUnitMultiplier=2.6f;
+        image.color=selected?new Color32(123,31,255,255):new Color32(238,234,255,255);go.GetComponent<LayoutElement>().preferredHeight=height;
         var b=go.GetComponent<Button>();b.onClick.AddListener(action);
-        var t=Label(go.transform,value,32,height); Stretch(t.rectTransform); t.rectTransform.offsetMin=new Vector2(18,4);t.rectTransform.offsetMax=new Vector2(-18,-4);
-        t.resizeTextForBestFit=true;t.resizeTextMinSize=24;t.resizeTextMaxSize=32;
+        var t=Label(go.transform,shown,32,height); Stretch(t.rectTransform); t.rectTransform.offsetMin=new Vector2(22,4);t.rectTransform.offsetMax=new Vector2(-22,-4);
+        t.resizeTextForBestFit=true;t.resizeTextMinSize=24;t.resizeTextMaxSize=32;t.alignment=toggle?TextAnchor.MiddleLeft:TextAnchor.MiddleCenter;if(selected)t.color=Color.white;
         return b;
     }
     private static void Stretch(RectTransform r) { r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero; }

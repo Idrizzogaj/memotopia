@@ -4,10 +4,10 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.Networking;
 [Serializable] public class SprintLegView {public string game;public int seed,pacer;public long ownerStart,recipientStart,liveStart;public int ownerUnits,recipientUnits;public bool ownerPlayed,recipientPlayed;public SprintResult ownerResult,recipientResult;public int winner;}
-[Serializable] public class SprintBattleView {public int id,ownerId,recipientId,version,tier,chooser,winner,forfeitedId;public long serverTime;public string mode,ownerName,recipientName,invitation,endReason;[NonSerialized]public long roundTripMs;public bool done,live;public SprintLegView[] legs;}
+[Serializable] public class SprintBattleView {public int id,ownerId,recipientId,version,tier,chooser,winner,forfeitedId;public long serverTime;public string mode,ownerName,recipientName,invitation,endReason;[NonSerialized]public long roundTripMs;public bool done,live,says;public SprintLegView[] legs;}
 [Serializable] public class SprintFailure {public string message;}
 [Serializable] public class SprintBattleList {public SprintBattleView[] battles;}
-[Serializable] public class SprintCreate {public int recipientId,tier,version=2;public bool live;public string game,mode;}
+[Serializable] public class SprintCreate {public int recipientId,tier,version=2;public bool live,says=true;public string game,mode;}
 [Serializable] public class SprintSubmit {public int legIndex;public SprintResult result;}
 [Serializable] public class SprintChoose {public string game;}
 [Serializable] public class SprintCancel {public string reason;}

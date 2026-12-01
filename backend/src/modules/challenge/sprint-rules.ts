@@ -1,12 +1,14 @@
 // Sprint v1 wire contract. Keep parity with ChallengeSprintRules.cs.
-export const sprintGames = ['Pairs', 'Boxes', 'Flash', 'Chain'];
+export const sprintGames = ['Pairs', 'Boxes', 'Flash', 'Chain', 'Says'];
+// Says is only offered in battles that were created by a client that can play it (body.says).
+export function gamesFor(state: { says?: boolean }): string[] { return state && state.says ? sprintGames : sprintGames.filter(g => g !== 'Says'); }
 export interface SprintResult {
     completed: number; correct: number; turns: number; errors: number;
     roundMs: number[]; trace: { ms: number; units: number }[];
 }
 export function stageSize(game: string, stage: number): number {
     if (!sprintGames.includes(game) || !Number.isInteger(stage) || stage < 0 || stage > 1000) throw new Error('Invalid stage');
-    return game === 'Pairs' ? stage === 0 ? 3 : stage === 1 ? 5 : stage + 5 : [5, 7, 9, 12, 15, 18, 20][Math.min(stage, 6)];
+    return game === 'Pairs' ? stage === 0 ? 3 : stage === 1 ? 5 : stage + 5 : game === 'Says' ? Math.min(2 + stage, 40) : [5, 7, 9, 12, 15, 18, 20][Math.min(stage, 6)];
 }
 export function units(game: string, completed: number, correct: number): number {
     let total = correct; for (let i = 0; i < completed; i++) total += stageSize(game, i); return total;

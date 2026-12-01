@@ -43,18 +43,20 @@ public static class StatisticsCards
         Canvas.ForceUpdateCanvases(); responsive.Refresh();
         return root.transform;
     }
-    public static GameObject Card(Transform parent, string title, Color tone, int kind = -1)
+    public static GameObject Card(Transform parent, string title, Color tone, int kind = -1, bool focus = false)
     {
         var card = ChainGame.Panel(parent, title, Vector2.zero, Vector2.one, tone);
         card.GetComponent<Image>().raycastTarget = false;
-        SprintUi.Edges(card.GetComponent<Image>());
+        {var soft = card.GetComponent<Image>(); soft.sprite = UiArt.Soft(); soft.type = Image.Type.Sliced; soft.pixelsPerUnitMultiplier = 2.6f;}
         Label(card.transform, title.ToUpperInvariant(), new Vector2(.06f, .77f), new Vector2(.69f, .96f), 30, Color.white);
         if (kind >= 0)
         {
             var icon = (RectTransform)ChainGame.Panel(card.transform, "Existing game symbol", new Vector2(.83f, .85f), new Vector2(.83f, .85f), Color.clear).transform;
-            icon.GetComponent<Image>().raycastTarget = false; icon.sizeDelta = new Vector2(50, 50);
+            icon.GetComponent<Image>().raycastTarget = false; icon.sizeDelta = new Vector2(66, 66);
             Canvas.ForceUpdateCanvases();
-            if (kind < 4) TrainingGameSymbol.Draw(icon, kind, Color.white);
+            string key = focus ? (kind < 4 ? new[] { "focus_math", "focus_boxes", "focus_flash", "focus_chain" }[kind] : null) : (kind < 5 ? new[] { "memory_pairs", "memory_boxes", "memory_flash", "memory_chain", "memory_says" }[kind] : null);
+            if (key != null && UiArt.Icon(key) != null) UiArt.IconImage(icon, key, Vector2.zero, Vector2.one);
+            else if (kind < 4) TrainingGameSymbol.Draw(icon, kind, Color.white);
             else
             {
                 var image = ChainGame.Panel(icon, "Existing elephant", Vector2.zero, Vector2.one, Color.white).GetComponent<Image>();

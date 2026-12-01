@@ -48,7 +48,7 @@ public static class MemoryStatisticsPanel
         var grid = StatisticsCards.Grid(root.transform, "Game records");
         for (int i = 0; i < data.Length; i++)
         {
-            var r = data[i]; var card = StatisticsCards.Card(grid, r.game, TrainingHubLayout.MemoryTone, i).transform;
+            var r = data[i]; var card = StatisticsCards.Card(grid, r.game, i < 5 ? TrainingHubLayout.GameTone(i) : TrainingHubLayout.MemoryTone, i).transform;
             StatisticsCards.Label(card, r.known && r.highest > 0 ? "L" + r.highest : "—", new Vector2(.05f, .39f), new Vector2(.53f, .77f), 65, Color.white);
             StatisticsCards.Label(card, "HIGHEST", new Vector2(.05f, .29f), new Vector2(.53f, .41f), 19, Color.white);
             StatisticsCards.Label(card, r.known ? r.stars + "/60" : "—", new Vector2(.58f, .42f), new Vector2(.95f, .71f), 42, Color.white);

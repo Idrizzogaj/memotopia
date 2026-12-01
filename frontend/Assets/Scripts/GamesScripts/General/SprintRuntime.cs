@@ -49,7 +49,7 @@ public sealed class SprintRuntime : MonoBehaviour {
   var root=new GameObject("Sprint HUD",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));root.transform.SetParent(transform,false);
   hud=root.GetComponent<Canvas>();hud.renderMode=RenderMode.ScreenSpaceOverlay;hud.sortingOrder=100;
   var scaler=root.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(800,1400);
-  timer=ChainGame.Label(root.transform,"90",new Vector2(.43f,.91f),new Vector2(.57f,.96f),38,ChainGame.Ink);timer.gameObject.SetActive(Game=="Chain");
+  timer=ChainGame.Label(root.transform,"90",new Vector2(.43f,.91f),new Vector2(.57f,.96f),38,ChainGame.Ink);timer.gameObject.SetActive(Game=="Chain" || Game=="Says");
   status=ChainGame.Label(root.transform,"",new Vector2(.1f,.86f),new Vector2(.9f,.90f),22,ChainGame.Ink);
   cue=ChainGame.Label(root.transform,"",new Vector2(.05f,.40f),new Vector2(.95f,.63f),72,ChainGame.Ink);cue.fontStyle=FontStyle.Bold;
   var track=ChainGame.Panel(root.transform,"Opponent pace",new Vector2(.18f,.90f),new Vector2(.82f,.908f),new Color(.8f,.8f,.8f));
@@ -70,6 +70,7 @@ public sealed class SprintRuntime : MonoBehaviour {
   if(!Active || ending)return;
   transition=false;
   if(Game=="Chain"){StartCoroutine(OpenChain());return;}
+  if(Game=="Says"){StartCoroutine(OpenSays());return;}
   // Capture the actual scene before Start initialises the first round. Inactive parent
   // prevents the stored template's behaviours from running or subscribing to events.
   var roots=scene.GetRootGameObjects();stageRoot=new GameObject("Sprint original scene roots");
@@ -82,10 +83,15 @@ public sealed class SprintRuntime : MonoBehaviour {
   menu.GoToTraining();ChainGame.Attach((RectTransform)menu.trainingScreen.transform);
   chainGame=menu.trainingScreen.GetComponentInChildren<ChainGame>(true);chainGame.Open();chainGame.StartLevel(20);
  }
+ private SaysGame saysGame;
+ private IEnumerator OpenSays(){
+  yield return null;var menu=FindObjectOfType<MenuNavigation>();if(menu==null){Fail("Could not open Says");yield break;}
+  menu.GoToTraining();saysGame=SaysGame.OpenSprint((RectTransform)menu.trainingScreen.transform);
+ }
  private void LoadGame(){
   ChallengeConstants.s_isChallenge=true;LevelScript._selectedLevel=Battle.tier;
   Random=new SprintRandom(StageSeed);solved.Clear();
-  SceneManager.LoadSceneAsync(Game=="Chain"?"GameMenu":Game+"Scene");
+  SceneManager.LoadSceneAsync(Game=="Chain" || Game=="Says"?"GameMenu":Game+"Scene");
  }
  public IEnumerator Intro(){
   if(State!=null)yield break;
@@ -132,6 +138,7 @@ public sealed class SprintRuntime : MonoBehaviour {
   yield return null;if(ending || !State.Tick(Now))yield break;
   Random=new SprintRandom(StageSeed);solved.Clear();
   if(Game=="Chain"){transition=false;chainGame.StartLevel(20);yield break;}
+  if(Game=="Says"){transition=false;saysGame.NextSprintStage();yield break;}
   stageRoot.SetActive(false);Destroy(stageRoot);
   var next=Instantiate(stageTemplate,templateHolder.transform,false);next.SetActive(false);next.transform.SetParent(null,true);
   SceneManager.MoveGameObjectToScene(next,SceneManager.GetActiveScene());stageRoot=next;transition=false;next.SetActive(true);

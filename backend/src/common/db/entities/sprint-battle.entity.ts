@@ -9,7 +9,7 @@ export interface SprintLeg {
 export interface SprintBattleState {
     reactions?: {sender:number;key:string;at:number}[];
     endReason?:string; forfeitedId?:number;
-    invitation?: 'pending'|'accepted'|'declined'|'expired'|'blocked'|'withdrawn'; invitationExpires?:number; live?:boolean;
+    invitation?: 'pending'|'accepted'|'declined'|'expired'|'blocked'|'withdrawn'; invitationExpires?:number; live?:boolean; says?:boolean;
     version: number; mode: 'single' | 'match'; tier: number; legs: SprintLeg[];
     chooser: number | null; winner: number | null; done: boolean;
 }
