@@ -69,9 +69,11 @@ public static class FlowValidation
         Debug.Log("Unity Pro available: " + UnityEditorInternal.InternalEditorUtility.HasPro());
     }
 
-    public static void Review()
+    public static void Review() { Validate(); ReviewOnly(); }
+
+    // Only the screenshots (menu, levels, Pairs, Boxes, Flash, result, side menu, account, payment), without the checks.
+    public static void ReviewOnly()
     {
-        Validate();
         Directory.CreateDirectory("../docs/game-flow/review");
         foreach (string scene in new[] { "GameMenu", "LevelsScene", "PairsScene", "BoxesScene", "FlashScene" })
         {
@@ -128,6 +130,7 @@ public static class FlowValidation
                 Invoke(UnityEngine.Object.FindObjectOfType<LevelScript>(), "Start");
                 UnityEngine.Object.DestroyImmediate(loading);
             }
+            if (scene == "GameMenu") HomeStyle.Apply(UnityEngine.Object.FindObjectOfType<MenuNavigation>());
             if (scene == "GameMenu")
             {
                 var home = area.Content.Find("Home");

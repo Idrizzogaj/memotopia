@@ -95,4 +95,19 @@ public static class UiRefreshPreview {
   panel.Open(); shoot("settings-deck");
   Debug.Log("UI_REFRESH_PREVIEW_DONE");
  }
+
+ // Lists the objects of the Home and Account screens (name, image, text, size) so they can be restyled from code.
+ public static void DumpHome() {
+  EditorSceneManager.OpenScene("Assets/_Scenes/GameMenu.unity");
+  var sb = new System.Text.StringBuilder();
+  var nav = Object.FindObjectOfType<MenuNavigation>();
+  foreach (var root in new[] { nav.accountScreen.transform, Resources.FindObjectsOfTypeAll<RectTransform>().First(r => r.gameObject.scene.IsValid() && r.name == "Home") })
+   foreach (var t in root.GetComponentsInChildren<RectTransform>(true)) {
+    int depth = 0; for (Transform p = t; p != root; p = p.parent) depth++;
+    var img = t.GetComponent<Image>(); var txt = t.GetComponent<Text>();
+    sb.AppendLine(new string(' ', depth * 2) + t.name + " [" + (int)t.rect.width + "x" + (int)t.rect.height + "]" + (img != null ? " img=" + (img.sprite != null ? img.sprite.name : "none") + "/" + img.type : "") + (txt != null ? " text='" + txt.text.Replace("\n", "|") + "' " + txt.font.name + " " + txt.fontSize : "") + (t.GetComponent<Button>() != null ? " BUTTON" : ""));
+   }
+  File.WriteAllText(Out + "home-dump.txt", sb.ToString());
+  Debug.Log("UI_REFRESH_PREVIEW_DONE");
+ }
 }

@@ -81,6 +81,7 @@ public class MenuNavigation : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        HomeStyle.Apply(this);
         // For Ipad
         if ((int)(Math.Round((float)Screen.width / (float)Screen.height * 4)) == 3)
         {
