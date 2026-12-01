@@ -238,6 +238,27 @@ def set_lock(accent):
     circle(d, 256, 318, 30, accent); rr(d, (240, 330, 272, 396), 14, accent)
     return im
 
+def flame(accent):
+    im = canvas(); d = ImageDraw.Draw(im)
+    def drop(cx, cy, r, tip, fill):
+        circle(d, cx, cy, r, fill)
+        # a tip that leans a little to the right, joined to the circle by two curved sides
+        import math as m
+        left = (cx - r * 0.93, cy - r * 0.36); right = (cx + r * 0.93, cy - r * 0.36)
+        pts = [left]
+        for t in range(1, 10):
+            u = t / 10.0
+            pts.append((left[0] + (tip[0] - left[0]) * u + 10 * m.sin(m.pi * u) * -1, left[1] + (tip[1] - left[1]) * u))
+        pts.append(tip)
+        for t in range(9, 0, -1):
+            u = t / 10.0
+            pts.append((right[0] + (tip[0] - right[0]) * u + 22 * m.sin(m.pi * u), right[1] + (tip[1] - right[1]) * u))
+        pts.append(right)
+        d.polygon([(px(x), px(y)) for x, y in pts], fill=fill)
+    drop(256, 330, 150, (292, 36), (255, 138, 36, 255))
+    drop(256, 372, 78, (276, 214), (255, 214, 64, 255))
+    return im
+
 ICONS = {
     # name: (drawer, accent)
     'memory_pairs': (pairs, (28, 168, 205, 255)),
@@ -257,6 +278,7 @@ ICONS = {
     'set_deck': (set_deck, (190, 25, 55, 255)),
     'set_practice': (set_practice, (106, 28, 225, 255)),
     'set_lock': (set_lock, (150, 150, 165, 255)),
+    'streak_flame': (flame, (255, 138, 36, 255)),
 }
 
 if __name__ == '__main__':

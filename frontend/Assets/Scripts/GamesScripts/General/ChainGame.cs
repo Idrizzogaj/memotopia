@@ -300,6 +300,7 @@ public sealed class ChainGame : GamesScript
     }
     private void UpdateProgress() {if(originalGame!=null)originalGame.Hearts(SprintRuntime.Active?0:state.Hearts);}
     private void EndRound() {
+        DailyStreak.Record();
         var practice=PracticeSession.Get(this);if(practice!=null)practice.Stop();
         if(SprintRuntime.Active)return;
         ClearOriginalGame();safe.gameObject.SetActive(true);

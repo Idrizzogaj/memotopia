@@ -126,6 +126,7 @@ public class GamesScript : MonoBehaviour
 
     public void ActivateLosePanel(GameObject LosePanel, string gameScene)
     {
+        DailyStreak.Record();
         GameObject LosePanelCopy = Instantiate(LosePanel) as GameObject;
 
         LosePanelCopy.transform.GetChild(0).transform.GetChild(2).GetComponent<Button>().onClick.AddListener(() =>
@@ -145,6 +146,7 @@ public class GamesScript : MonoBehaviour
 
     public void ActivateWinPanel(string score, int nrStars, GameObject WinPanel, string gameScene, string game)
     {
+        DailyStreak.Record();
         GameObject WinPanelCopy = Instantiate(WinPanel) as GameObject;
 
         WinPanelCopy.transform.GetChild(0).transform.GetChild(0).transform.GetChild(0).GetComponent<Text>().text = MemoryAthlete.IsRound ? "MEMORY ATHLETE" : "LEVEL " + LevelScript._selectedLevel;

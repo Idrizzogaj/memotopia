@@ -82,6 +82,7 @@ public class MenuNavigation : MonoBehaviour
     void Start()
     {
         HomeStyle.Apply(this);
+        DailyStreak.AttachHome(this);
         StartCoroutine(Onboarding.Delayed(this));
         // For Ipad
         if ((int)(Math.Round((float)Screen.width / (float)Screen.height * 4)) == 3)

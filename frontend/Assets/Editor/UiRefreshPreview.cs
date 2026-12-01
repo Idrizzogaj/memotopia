@@ -209,4 +209,67 @@ public static class UiRefreshPreview {
   for (int step = 0; step < steps; step++) { var tour = Onboarding.Run(menu, name, step); Capture("tour-" + name + "-" + (step + 1), 945, 2048); Object.DestroyImmediate(tour); }
   screen.SetActive(false);
  }
+
+ // Renders Home with the streak card, and the "Your day" sheet, for a new player and for one on a 6-day streak.
+ public static void RunStreak() {
+  Assets.Script.Constants.UserConstants.s_user = new Assets.Script.Models.User { id = 1999999966 };
+  EditorSceneManager.OpenScene("Assets/_Scenes/GameMenu.unity");
+  var canvas = Resources.FindObjectsOfTypeAll<Canvas>().First(c => c.gameObject.scene.IsValid() && c.name == "Canvas");
+  var area = canvas.gameObject.AddComponent<MobileSafeArea>(); area.Apply(new Rect(0, 102, 1179, 2277), 1179, 2556);
+  foreach (var tutorial in canvas.GetComponentsInChildren<TutorialController>(true)) tutorial.DisableTutorialObjects(true);
+  var menu = Object.FindObjectOfType<MenuNavigation>();
+  HomeStyle.Apply(menu);
+  var home = area.Content.Find("Home");
+  foreach (Transform child in area.Content) child.gameObject.SetActive(child == home);
+  FlowValidation.Save(canvas, "streak-0");
+  DailyStreak.AttachHome(menu);
+  FlowValidation.Save(canvas, "streak-home-new");
+  var overlay = DailyStreakSheet(menu); FlowValidation.Save(canvas, "streak-sheet-new"); Object.DestroyImmediate(overlay);
+  string prefix = "streak.v1.1999999966.";
+  int today = DailyStreak.Today();
+  PlayerPrefs.SetInt(prefix + "last", today); PlayerPrefs.SetInt(prefix + "count", 6); PlayerPrefs.SetInt(prefix + "best", 9); PlayerPrefs.SetInt(prefix + "mask", 0x7F & ~(1 << 3)); PlayerPrefs.SetInt(prefix + "rounds", 2); PlayerPrefs.SetInt(prefix + "rest", 1);
+  var card = home.Find("Streak card"); foreach (var mb in card.GetComponents<MonoBehaviour>()) if (mb.GetType().Name == "StreakCard") mb.GetType().GetMethod("Build").Invoke(mb, null);
+  FlowValidation.Save(canvas, "streak-home-six");
+  overlay = DailyStreakSheet(menu); FlowValidation.Save(canvas, "streak-sheet-six"); Object.DestroyImmediate(overlay);
+  PlayerPrefs.DeleteKey(prefix + "last"); PlayerPrefs.DeleteKey(prefix + "count"); PlayerPrefs.DeleteKey(prefix + "best"); PlayerPrefs.DeleteKey(prefix + "mask"); PlayerPrefs.DeleteKey(prefix + "rounds"); PlayerPrefs.DeleteKey(prefix + "rest");
+  Debug.Log("UI_REFRESH_PREVIEW_DONE");
+ }
+ static GameObject DailyStreakSheet(MenuNavigation menu) {
+  DailyStreak.OpenSheet(menu);
+  var root = menu.homeScreen.GetComponentInParent<Canvas>().rootCanvas.transform;
+  return root.GetChild(root.childCount - 1).gameObject;
+ }
+
+ // Renders the login screen with "Try a game first", the guest game, and the result card.
+ public static void RunGuest() {
+  EditorSceneManager.OpenScene("Assets/_Scenes/LoginScene.unity");
+  var canvas = Resources.FindObjectsOfTypeAll<Canvas>().First(c => c.gameObject.scene.IsValid() && c.isRootCanvas);
+  var area = canvas.gameObject.GetComponent<MobileSafeArea>();
+  FlowValidation.Save(canvas, "guest-0");
+  GuestDemo.Attach(canvas);
+  FlowValidation.Save(canvas, "guest-login");
+  typeof(GuestDemo).GetMethod("Start", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
+  FlowValidation.Save(canvas, "guest-ready");
+  var game = Object.FindObjectsOfType<FocusGame>().First();
+  game.Begin();
+  FlowValidation.Save(canvas, "guest-play");
+  GuestDemo.Result(14, 9, 1);
+  FlowValidation.Save(canvas, "guest-result");
+  Debug.Log("UI_REFRESH_PREVIEW_DONE");
+ }
+
+ public static void DumpLogin() {
+  EditorSceneManager.OpenScene("Assets/_Scenes/LoginScene.unity");
+  var all = Resources.FindObjectsOfTypeAll<Canvas>().Where(c => c.gameObject.scene.IsValid() && c.isRootCanvas).ToArray();
+  var sb = new System.Text.StringBuilder(); foreach (var c0 in all) sb.AppendLine("CANVAS " + c0.name + " auth=" + (c0.GetComponentInChildren<AuthView>(true) != null));
+  var canvas = all.First(c => c.name == "Canvas");
+  foreach (var t in canvas.GetComponentsInChildren<RectTransform>(true)) {
+   int depth = 0; for (Transform p = t; p != canvas.transform; p = p.parent) depth++;
+   if (depth > 4) continue;
+   var txt = t.GetComponent<Text>(); var tmp = t.GetComponent<TMPro.TMP_Text>();
+   sb.AppendLine(new string(' ', depth * 2) + t.name + (t.gameObject.activeSelf ? "" : " (inactive)") + " anchors " + t.anchorMin + "-" + t.anchorMax + " pos " + t.anchoredPosition + " size " + t.sizeDelta + (txt != null ? " text='" + txt.text + "'" : "") + (tmp != null ? " tmp='" + tmp.text + "'" : "") + (t.GetComponent<Button>() != null ? " BUTTON" : ""));
+  }
+  File.WriteAllText(Out + "login-dump.txt", sb.ToString());
+  Debug.Log("UI_REFRESH_PREVIEW_DONE");
+ }
 }
