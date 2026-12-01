@@ -150,7 +150,7 @@ public sealed class FocusGame : MonoBehaviour {
   var catcher=body.GetComponent<FocusWallTarget>()??body.AddComponent<FocusWallTarget>();catcher.Tap=TapBoxArea;
   for(int a=0;a<spec[0];a++){
    var arena=new Arena{Target=spec[2]};arenas.Add(arena);Vector2 centre=spec[0]==1?new Vector2(.5f,.52f):a==2?new Vector2(.5f,.19f):new Vector2(a==0?.25f:.75f,spec[0]==3?.70f:.52f);
-   var box=ChainGame.Panel(body.transform,"Box "+(a+1),centre,centre,new Color32(249,252,252,255));{var boxImage=box.GetComponent<Image>();boxImage.sprite=UiArt.Soft();boxImage.type=Image.Type.Sliced;boxImage.pixelsPerUnitMultiplier=2.6f;box.AddComponent<Mask>().showMaskGraphic=true;}((RectTransform)box.transform).sizeDelta=new Vector2(side,side);arena.Box=(RectTransform)box.transform;
+   var box=ChainGame.Panel(body.transform,"Box "+(a+1),centre,centre,WallColour);{var boxImage=box.GetComponent<Image>();boxImage.sprite=UiArt.Soft();boxImage.type=Image.Type.Sliced;boxImage.pixelsPerUnitMultiplier=2.6f;box.AddComponent<Mask>().showMaskGraphic=true;}((RectTransform)box.transform).sizeDelta=new Vector2(side,side);arena.Box=(RectTransform)box.transform;
    for(int s=0;s<4;s++){
     int wall=s;Vector2 min=s==0?new Vector2(0,.95f):s==1?new Vector2(.95f,0):Vector2.zero,max=s==0?Vector2.one:s==1?Vector2.one:s==2?new Vector2(1,.05f):new Vector2(.05f,1);
     var visible=ChainGame.Panel(box.transform,"Wall "+s,min,max,WallColour).GetComponent<Image>();visible.raycastTarget=false;arena.Walls[s]=visible;

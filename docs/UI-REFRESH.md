@@ -37,7 +37,7 @@ Memory is played with pictures only. Focus gets its own rainbow colours. Fewer w
 ## How to build / test
 Unity code must compile on 2019.3 (iOS) and 2022.3 (Android). `tools/ui-refresh/sync-to-ui-build.ps1 -Compile` copies the changed files to the
 separate project copy `C:\Users\IdrZog_MEM\MemotopiaUiBuild\Project` (made from the Android staging project) and compiles it with Unity 2022.
-Builds follow `docs/HANDOFF-20261105.md`.
+Builds follow `docs/HANDOFF-20261105.md`. Screenshots of the new look (rendered in the editor) are in `docs/ui-refresh-preview/`.
 
 ## Merging with other work
 Code files touched are listed in the table; most edits are single lines (font, sprite) so conflicts should be small. The art and the three scripts in

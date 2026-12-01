@@ -20,7 +20,7 @@ public static class TrainingHubLayout
         float side=Mathf.Min((width-gap)/2f,(top-screen.rect.yMin-240f-(memoryRows+1)*gap)/(memoryRows+2));
         float start=top-70f;
         Header(screen,"Memory",top,width);
-        for(int i=0;i<memory.Count;i++) Tile(memory[i],i,false,screen,side,gap,start);
+        for(int i=0;i<memory.Count;i++) Tile(memory[i],i,false,screen,side,gap,start,i==memory.Count-1 && memory.Count%2==1);
         if(!ShowFocus)return;
         float focusTop=start-memoryRows*(side+gap)-12f;
         Header(screen,"FOCUS",focusTop,width);
@@ -44,9 +44,9 @@ public static class TrainingHubLayout
         Place((RectTransform)go.transform,screen,0,top,width,44);
         ChainGame.Label(go.transform,caption.ToUpperInvariant(),Vector2.zero,Vector2.one,30,Color.white).fontStyle=FontStyle.Bold;
     }
-    private static void Tile(RectTransform tile,int index,bool focus,RectTransform screen,float side,float gap,float top) {
+    private static void Tile(RectTransform tile,int index,bool focus,RectTransform screen,float side,float gap,float top,bool alone=false) {
         foreach(var old in tile.GetComponentsInChildren<Graphic>(true))if(old.transform!=tile)old.enabled=false;
-        Place(tile,screen,(index%2==0?-1:1)*(side+gap)/2,top-(index/2)*(side+gap),side,side);
+        Place(tile,screen,alone?0f:(index%2==0?-1:1)*(side+gap)/2,top-(index/2)*(side+gap),side,side);
         var back=tile.GetComponent<Image>();back.enabled=true;back.sprite=UiArt.Soft();back.type=Image.Type.Sliced;back.color=focus?FocusTones[index]:GameTones[index];back.canvasRenderer.SetColor(Color.white);var selectable=tile.GetComponent<Button>();if(focus && selectable!=null){var colors=selectable.colors;colors.disabledColor=Color.white;selectable.colors=colors;selectable.transition=Selectable.Transition.None;}
         var border=tile.GetComponent<Outline>();if(border==null)border=tile.gameObject.AddComponent<Outline>();border.effectColor=Color.clear;border.effectDistance=new Vector2(2,-2);
         DrawTileContents(tile,index,focus);
