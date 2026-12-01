@@ -57,32 +57,29 @@ def text(d, s, cx, cy, size, fill):
 # ---------- Memory ----------
 def pairs(accent):
     im = canvas(); d = ImageDraw.Draw(im)
-    rr(d, (12, 160, 238, 426), 56, WHITE)
-    rr(d, (274, 160, 500, 426), 56, WHITE)
+    rr(d, (12, 140, 238, 400), 56, WHITE)
+    rr(d, (274, 140, 500, 400), 56, WHITE)
     # cat silhouette (left card)
-    cx, cy = 125, 308
+    cx, cy = 125, 288
     circle(d, cx, cy, 66, accent)
     d.polygon([(px(cx - 64), px(cy - 30)), (px(cx - 56), px(cy - 104)), (px(cx - 8), px(cy - 58))], fill=accent)
     d.polygon([(px(cx + 64), px(cy - 30)), (px(cx + 56), px(cy - 104)), (px(cx + 8), px(cy - 58))], fill=accent)
     # fish silhouette (right card)
-    fx, fy = 380, 300
+    fx, fy = 380, 280
     d.ellipse([px(fx - 74), px(fy - 44), px(fx + 48), px(fy + 44)], fill=accent)
     d.polygon([(px(fx + 30), px(fy)), (px(fx + 88), px(fy - 52)), (px(fx + 88), px(fy + 52))], fill=accent)
     circle(d, fx - 38, fy - 10, 9, WHITE)
-    # link between them
-    line(d, [(125, 162), (150, 112), (226, 90)], 16, WHITE)
-    line(d, [(387, 162), (362, 112), (286, 90)], 16, WHITE)
+    # one heart between them is the whole connection
     pk = (255, 110, 150, 255)
-    circle(d, 238, 70, 28, pk); circle(d, 274, 70, 28, pk)
-    d.polygon([(px(212), px(84)), (px(300), px(84)), (px(256), px(132))], fill=pk)
+    circle(d, 241, 420, 30, pk); circle(d, 271, 420, 30, pk)
+    d.polygon([(px(215), px(432)), (px(297), px(432)), (px(256), px(478))], fill=pk)
     return im
 
 def boxes(accent):
     im = canvas(); d = ImageDraw.Draw(im)
     def crate(x, y, w, h):
-        rr(d, (x, y, x + w, y + h), 26, WHITE)
-        rr(d, (x + 16, y + 16, x + w - 16, y + h - 16), 14, None, accent, 8)
-        line(d, [(x + 22, y + h / 2), (x + w - 22, y + h / 2)], 8, accent)
+        rr(d, (x, y, x + w, y + h), 34, WHITE)
+        rr(d, (x + w * 0.28, y + h * 0.42, x + w * 0.72, y + h * 0.58), 8, accent)
     crate(28, 290, 220, 170)
     crate(264, 290, 220, 170)
     crate(146, 84, 220, 190)
@@ -96,30 +93,25 @@ def flash(accent):
     d.line(p + [p[0]], fill=WHITE, width=px(26), joint='curve')
     for x, y in p:
         d.ellipse([x - px(13), y - px(13), x + px(13), y + px(13)], fill=WHITE)
-    for sx, sy, r in ((98, 120, 16), (420, 330, 12), (410, 110, 10)):
-        d.polygon([(px(sx), px(sy - r * 1.6)), (px(sx + r * .5), px(sy - r * .5)), (px(sx + r * 1.6), px(sy)), (px(sx + r * .5), px(sy + r * .5)), (px(sx), px(sy + r * 1.6)), (px(sx - r * .5), px(sy + r * .5)), (px(sx - r * 1.6), px(sy)), (px(sx - r * .5), px(sy - r * .5))], fill=WHITE)
     return im
 
 def chain(accent):
     im = canvas(); d = ImageDraw.Draw(im)
-    n = 6
+    n = 5
     pts = []
     for i in range(n):
         t = i / (n - 1)
-        x = 84 + t * 344
-        y = 430 - t * 348 + math.sin(t * math.pi * 2) * 46
+        x = 88 + t * 336
+        y = 424 - t * 338 + math.sin(t * math.pi * 2) * 40
         pts.append((x, y))
     for i, (x, y) in enumerate(pts):
-        if i < n - 1:
-            nx, ny = pts[i + 1]
-        else:
-            nx, ny = x + (x - pts[i - 1][0]), y + (y - pts[i - 1][1])
+        nx, ny = (pts[i + 1] if i < n - 1 else (x + (x - pts[i - 1][0]), y + (y - pts[i - 1][1])))
         ang = math.degrees(math.atan2(ny - y, nx - x))
         link = Image.new('RGBA', (W, W), (0, 0, 0, 0)); ld = ImageDraw.Draw(link)
         if i % 2 == 0:
-            ld.rounded_rectangle([px(x - 66), px(y - 42), px(x + 66), px(y + 42)], px(42), outline=WHITE, width=px(24))
+            ld.rounded_rectangle([px(x - 70), px(y - 46), px(x + 70), px(y + 46)], px(46), outline=WHITE, width=px(28))
         else:
-            ld.rounded_rectangle([px(x - 46), px(y - 24), px(x + 46), px(y + 24)], px(24), fill=WHITE)
+            ld.rounded_rectangle([px(x - 50), px(y - 26), px(x + 50), px(y + 26)], px(26), fill=WHITE)
         link = link.rotate(-ang, center=(px(x), px(y)), resample=Image.BICUBIC)
         im.alpha_composite(link)
     return im
@@ -152,10 +144,7 @@ def focus_boxes(accent):
     im = canvas(); d = ImageDraw.Draw(im)
     rr(d, (50, 80, 462, 432), 64, WHITE)
     rr(d, (84, 114, 428, 398), 44, accent)
-    # trail and ball
-    for i, (x, y, r, a) in enumerate(((156, 336, 12, 90), (196, 296, 17, 140), (240, 250, 23, 200))):
-        circle(d, x, y, r, (255, 255, 255, a))
-    circle(d, 312, 190, 52, WHITE)
+    circle(d, 300, 220, 52, WHITE)
     return im
 
 def focus_flash(accent):
@@ -169,12 +158,12 @@ def focus_flash(accent):
 
 def focus_chain(accent):
     im = canvas(); d = ImageDraw.Draw(im)
-    pts = [(98, 380), (214, 214), (336, 330), (418, 120)]
-    line(d, pts, 18, (255, 255, 255, 190))
+    pts = [(110, 370), (256, 190), (402, 330)]
+    line(d, pts, 20, (255, 255, 255, 200))
     for k, (x, y) in enumerate(pts):
-        circle(d, x, y, 62, WHITE)
-        circle(d, x, y, 46, accent if k % 2 == 0 else (255, 255, 255, 255))
-        text(d, str(k + 1), x, y + 2, 66, WHITE if k % 2 == 0 else accent)
+        circle(d, x, y, 76, WHITE)
+        circle(d, x, y, 56, accent if k % 2 == 0 else (255, 255, 255, 255))
+        text(d, str(k + 1), x, y + 2, 80, WHITE if k % 2 == 0 else accent)
     return im
 
 def help_icon(accent):
