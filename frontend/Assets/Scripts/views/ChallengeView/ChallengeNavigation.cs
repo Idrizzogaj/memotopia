@@ -376,6 +376,7 @@ public class ChallengeNavigation : MonoBehaviour
         challengeHistoryScreen.SetActive(false);
         challengeLevelScreen.SetActive(false);
         challengeGameScreen.SetActive(true);
+        Onboarding.OnScreen("challenge");
     }
 
     // ---- Memory Athlete: a fourth tier under Easy / Medium / Hard, unlocked by clearing all 20 levels of one game.

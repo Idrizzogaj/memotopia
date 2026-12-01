@@ -3,39 +3,75 @@ using UnityEngine;
 using UnityEngine.UI;
 using Assets.Script.Constants;
 
-// The first-run tour: a short, step by step walk through Home. Each step dims the screen, lights up one part of Home and
-// explains it in one or two lines. It shows once per account and can be started again from Settings.
+// The first-run tours: short, step by step walks through Home and through each main screen. Every step dims the screen,
+// lights up one part and explains it in a line or two. Each tour shows once per account, the first time that screen
+// opens, and can all be shown again from Settings ("Show me around").
 public static class Onboarding
 {
     class Step { public string Title, Body, Target; public Step(string title, string body, string target) { Title = title; Body = body; Target = target; } }
+    class Tour { public string Name; public Step[] Steps; public System.Func<MenuNavigation, Transform> Root; }
 
-    static readonly Step[] Steps =
+    static readonly Tour[] Tours =
     {
-        new Step("Welcome to Memotopia", "Your world of brain training, made by world-champion memory coach Idriz Zogaj. Let us take a quick look around.", null),
-        new Step("Train", "Practise your memory with five games: Pairs, Boxes, Flash, Chain and Says. Four fast Focus games train your attention. Every game has 20 levels.", "Training"),
-        new Step("Challenge friends", "Pick a friend and a game, play your round and send it on. Or play live when you are both online.", "Challenge"),
-        new Step("Learn the technique", "Short lessons on the Major System and memory palaces. Reading a tip can unlock new things in the games.", "Tips"),
-        new Step("Watch and learn", "Video lessons from Idriz, your memory coach.", "Videos"),
-        new Step("Follow your progress", "See your level, your XP, your badges and how you are improving.", "Statistics"),
-        new Step("Your menu", "Open the menu for your account, Premium and inviting friends. In Settings you choose whether to train with pictures, words, numbers or The Deck.", "OpenMenuBtn"),
-        new Step("You are ready", "Start with Training. You can take this tour again any time from Settings.", null),
+        new Tour { Name = "home", Root = m => m.homeScreen.transform, Steps = new[] {
+            new Step("Welcome to Memotopia", "Your world of brain training, made by world-champion memory coach Idriz Zogaj. Let us take a quick look around.", null),
+            new Step("Train", "Practise your memory with five games: Pairs, Boxes, Flash, Chain and Says. Four fast Focus games train your attention. Every game has 20 levels.", "Training"),
+            new Step("Challenge friends", "Pick a friend and a game, play your round and send it on. Or play live when you are both online.", "Challenge"),
+            new Step("Learn the technique", "Short lessons on the Major System and memory palaces. Reading a tip can unlock new things in the games.", "Tips"),
+            new Step("Watch and learn", "Video lessons from Idriz, your memory coach.", "Videos"),
+            new Step("Follow your progress", "See your level, your XP, your badges and how you are improving.", "Statistics"),
+            new Step("Your menu", "Open the menu for your account, Premium and inviting friends. In Settings you choose whether to train with pictures, words, numbers or The Deck.", "OpenMenuBtn"),
+            new Step("You are ready", "Start with Training. You can take this tour again any time from Settings.", null) } },
+        new Tour { Name = "training", Root = m => m.trainingScreen.transform, Steps = new[] {
+            new Step("Training", "Two kinds of games. Memory games train what you can remember. Focus games train how fast you think and react.", null),
+            new Step("Memory games", "Pairs, Boxes, Flash, Chain and Says. Every game has 20 levels, and you earn stars on each one.", "Pairs Btn"),
+            new Step("Focus games", "Math, Boxes, Flash and Chain. Each round is 90 seconds, and a wrong answer costs a point.", "Focus PAIRS"),
+            new Step("Pictures, words or cards", "Want to train with words, numbers or The Deck? Choose in Settings, in the menu on Home. Challenges always use pictures.", null),
+            new Step("Go on, press a game", "Every game explains itself the first time you play it.", null) } },
+        new Tour { Name = "challenge", Root = m => m.GetComponent<ChallengeNavigation>().challengeGameScreen.transform, Steps = new[] {
+            new Step("Challenge a friend", "Play against your friends. You play your part and send it on, then they play theirs.", null),
+            new Step("Choose a game", "Tap a game to start. Challenges are played with pictures.", "Paris"),
+            new Step("Pick someone", "Next you pick a friend, play your round and it is sent on. Your friend answers with Yes or No.", null),
+            new Step("Play live", "Both online? Play live. In the last 10 seconds the screen pulses green if you are ahead and red if you are behind.", null),
+            new Step("Who wins?", "The most correct answers wins, and the fastest time breaks a tie. Finished matches are removed after a week.", null) } },
+        new Tour { Name = "statistics", Root = m => m.statisticsScreen.transform, Steps = new[] {
+            new Step("Your progress", "Your level and your XP. You earn XP in every game, and the level goes up as you play.", "CirclesPanel"),
+            new Step("Global score", "See how you rank among the best players in the world.", "GlobalScoreButton"),
+            new Step("Achievements", "Badges for levels, games and special goals, such as Memory Athlete.", "AchievementsButton"),
+            new Step("Your challenges", "How many challenges you have played, won and lost.", "ChallengeStatsPanel"),
+            new Step("Time and stars", "How long you have trained and how many stars you have collected.", "LastTwoPanels") } },
     };
 
-    static string Key { get { return "tour.v1." + (UserConstants.s_user == null ? 0 : UserConstants.s_user.ID); } }
-    public static bool Seen { get { try { return PlayerPrefs.GetInt(Key, 0) == 1; } catch (System.Exception) { return true; } } }
-    static void MarkSeen() { try { PlayerPrefs.SetInt(Key, 1); PlayerPrefs.Save(); } catch (System.Exception) { } }
+    static Tour Find(string name) { foreach (var t in Tours) if (t.Name == name) return t; return null; }
+    static string Key(string name) { return "tour." + name + ".v1." + (UserConstants.s_user == null ? 0 : UserConstants.s_user.ID); }
+    public static bool Seen(string name) { try { return PlayerPrefs.GetInt(Key(name), 0) == 1; } catch (System.Exception) { return true; } }
+    static void MarkSeen(string name) { try { PlayerPrefs.SetInt(Key(name), 1); PlayerPrefs.Save(); } catch (System.Exception) { } }
 
-    // Called from the menu: waits a moment for Home to settle, then shows the tour to a new account.
-    public static IEnumerator Delayed(MenuNavigation menu)
+    // "Show me around" in Settings: every screen explains itself again the next time it is opened.
+    public static void ResetAll() { try { foreach (var t in Tours) PlayerPrefs.DeleteKey(Key(t.Name)); PlayerPrefs.Save(); } catch (System.Exception) { } }
+
+    // Waits a moment for the screen to settle, then shows its tour if this account has not seen it.
+    public static IEnumerator Delayed(MenuNavigation menu, string name = "home", float wait = 1.2f)
     {
-        yield return new WaitForSecondsRealtime(1.2f);
-        if (menu == null || menu.homeScreen == null || !menu.homeScreen.activeInHierarchy || UserConstants.s_user == null || Seen) yield break;
-        Run(menu, 0);
+        yield return new WaitForSecondsRealtime(wait);
+        var tour = Find(name);
+        if (menu == null || tour == null || UserConstants.s_user == null || Seen(name) || GameObject.Find("App tour") != null) yield break;
+        var root = tour.Root(menu);
+        if (root == null || !root.gameObject.activeInHierarchy) yield break;
+        Run(menu, name, 0);
     }
 
-    public static GameObject Run(MenuNavigation menu, int first)
+    // Called when a screen opens.
+    public static void OnScreen(string name)
     {
-        var canvas = menu.homeScreen.GetComponentInParent<Canvas>().rootCanvas;
+        var menu = Object.FindObjectOfType<MenuNavigation>();
+        if (menu != null && !Seen(name)) menu.StartCoroutine(Delayed(menu, name, name == "challenge" ? 1f : 1.4f));
+    }
+
+    public static GameObject Run(MenuNavigation menu, string name, int first)
+    {
+        var tour = Find(name); var steps = tour.Steps; var root = tour.Root(menu);
+        var canvas = root.GetComponentInParent<Canvas>().rootCanvas;
         var overlay = new GameObject("App tour", typeof(RectTransform));
         overlay.transform.SetParent(canvas.transform, false);
         var rect = (RectTransform)overlay.transform; rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one; rect.offsetMin = rect.offsetMax = Vector2.zero;
@@ -45,30 +81,30 @@ public static class Onboarding
         show = () =>
         {
             for (int i = overlay.transform.childCount - 1; i >= 0; i--) { var old = overlay.transform.GetChild(i).gameObject; old.SetActive(false); Object.Destroy(old); }
-            Draw(menu, overlay, Steps[index], index, Steps.Length,
-                () => { if (index < Steps.Length - 1) { index++; show(); } else { MarkSeen(); Object.Destroy(overlay); } },
+            Draw(root, overlay, steps[index], index, steps.Length,
+                () => { if (index < steps.Length - 1) { index++; show(); } else { MarkSeen(name); Object.Destroy(overlay); } },
                 () => { index--; show(); },
-                () => { MarkSeen(); Object.Destroy(overlay); });
+                () => { MarkSeen(name); Object.Destroy(overlay); });
         };
         show();
         return overlay;
     }
 
-    static RectTransform FindTarget(MenuNavigation menu, string name)
+    static RectTransform FindTarget(Transform root, string name)
     {
         if (name == null) return null;
-        foreach (var t in menu.homeScreen.GetComponentsInChildren<RectTransform>(false)) if (t.name == name) return t;
+        foreach (var t in root.GetComponentsInChildren<RectTransform>(false)) if (t.name == name) return t;
         return null;
     }
 
-    static void Draw(MenuNavigation menu, GameObject overlay, Step step, int index, int count, UnityEngine.Events.UnityAction next, UnityEngine.Events.UnityAction back, UnityEngine.Events.UnityAction skip)
+    static void Draw(Transform root, GameObject overlay, Step step, int index, int count, UnityEngine.Events.UnityAction next, UnityEngine.Events.UnityAction back, UnityEngine.Events.UnityAction skip)
     {
         var host = (RectTransform)overlay.transform;
         Canvas.ForceUpdateCanvases();
         Rect full = host.rect;
-        var target = FindTarget(menu, step.Target);
+        var target = FindTarget(root, step.Target);
         Color dim = new Color(.09f, .05f, .2f, .78f);
-        bool lower = false;
+        bool targetInUpperHalf = false;
         if (target == null) Block(host, full.xMin, full.yMin, full.xMax, full.yMax, dim);
         else
         {
@@ -83,21 +119,20 @@ public static class Onboarding
             var rr = (RectTransform)ring.transform; rr.anchorMin = rr.anchorMax = new Vector2(.5f, .5f); rr.pivot = Vector2.zero; rr.anchoredPosition = new Vector2(x0, y0); rr.sizeDelta = new Vector2(x1 - x0, y1 - y0);
             var ri = ring.GetComponent<Image>(); ri.sprite = UiArt.Soft(); ri.type = Image.Type.Sliced; ri.pixelsPerUnitMultiplier = 2f; ri.color = new Color(1f, 1f, 1f, 0f); ri.raycastTarget = false;
             var outline = ring.AddComponent<Outline>(); outline.effectColor = new Color(1f, 1f, 1f, .95f); outline.effectDistance = new Vector2(4f, 4f);
-            lower = (y0 + y1) / 2f > full.center.y;   // target in the upper half: card at the bottom
+            targetInUpperHalf = (y0 + y1) / 2f > full.center.y;   // then the card sits at the bottom
         }
-        bool top = target != null && !lower;
         // the card
         float cardH = 0.31f;
-        float yMin = target == null ? .33f : (lower ? .04f : .60f);
+        float yMin = target == null ? .33f : (targetInUpperHalf ? .04f : .60f);
         var card = ChainGame.Panel(host, "Card", new Vector2(.05f, yMin), new Vector2(.95f, yMin + cardH - (target == null ? .02f : 0f)), Color.white);
         var cardImage = card.GetComponent<Image>(); cardImage.sprite = UiArt.Soft(); cardImage.type = Image.Type.Sliced; cardImage.pixelsPerUnitMultiplier = 2.2f;
-        top = false;
         var title = ChainGame.Label(card.transform, step.Title, new Vector2(.06f, .72f), new Vector2(.94f, .94f), 46, new Color32(43, 43, 58, 255)); title.fontStyle = FontStyle.Bold; title.alignment = TextAnchor.MiddleLeft;
         var body = ChainGame.Label(card.transform, step.Body, new Vector2(.06f, .38f), new Vector2(.94f, .72f), 30, new Color32(90, 88, 110, 255)); body.alignment = TextAnchor.UpperLeft; body.resizeTextMinSize = 20;
         // step dots
         for (int i = 0; i < count; i++)
         {
-            var dot = ChainGame.Panel(card.transform, "Dot", new Vector2(.06f + i * .035f, .26f), new Vector2(.06f + i * .035f + .02f, .26f), i == index ? new Color32(123, 31, 255, 255) : new Color32(214, 208, 236, 255));
+            float x = .06f + i * .035f;
+            var dot = ChainGame.Panel(card.transform, "Dot", new Vector2(x, .26f), new Vector2(x + .02f, .26f), i == index ? new Color32(123, 31, 255, 255) : new Color32(214, 208, 236, 255));
             var dr = (RectTransform)dot.transform; dr.sizeDelta = new Vector2(16, 16); dr.pivot = new Vector2(0f, .5f); var di = dot.GetComponent<Image>(); di.sprite = UiArt.Soft(); di.type = Image.Type.Sliced; di.pixelsPerUnitMultiplier = 1f; di.raycastTarget = false;
         }
         bool last = index == count - 1;

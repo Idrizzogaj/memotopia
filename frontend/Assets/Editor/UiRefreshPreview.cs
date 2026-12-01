@@ -124,10 +124,65 @@ public static class UiRefreshPreview {
   foreach (Transform child in area.Content) child.gameObject.SetActive(child == home);
   FlowValidation.Save(canvas, "tour-0");
   for (int step = 0; step < 8; step++) {
-   var tour = Onboarding.Run(menu, step);
+   var tour = Onboarding.Run(menu, "home", step);
    FlowValidation.Save(canvas, "tour-" + (step + 1));
    Object.DestroyImmediate(tour);
   }
+  Debug.Log("UI_REFRESH_PREVIEW_DONE");
+ }
+
+ // Lists the objects of Training, Challenge and Statistics (depth <= 3) so the tour can point at them.
+ public static void DumpScreens() {
+  Assets.Script.Constants.UserConstants.s_user = new Assets.Script.Models.User { id = 1999999966 };
+  EditorSceneManager.OpenScene("Assets/_Scenes/GameMenu.unity");
+  var menu = Object.FindObjectOfType<MenuNavigation>();
+  var challenge = Resources.FindObjectsOfTypeAll<ChallengeNavigation>().FirstOrDefault(n => n.gameObject.scene.IsValid());
+  Stage(945, 2048);
+  var training = (RectTransform)menu.trainingScreen.transform;
+  training.SetParent(rect, false); training.anchorMin = Vector2.zero; training.anchorMax = Vector2.one; training.offsetMin = training.offsetMax = Vector2.zero; training.gameObject.SetActive(true);
+  var host = new GameObject("ContentSelectorBar", typeof(RectTransform)); host.transform.SetParent(training, false);
+  var bar = host.AddComponent<ContentSelectorBar>();
+  var build = (System.Collections.IEnumerator)typeof(ContentSelectorBar).GetMethod("Build", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(bar, new object[] { training });
+  while (build.MoveNext()) { }
+  if (challenge != null) TrainingHubLayout.ApplyChallenge(challenge);
+  var sb = new System.Text.StringBuilder();
+  foreach (var root in new Transform[] { training, challenge != null ? challenge.challengeGameScreen.transform : null, menu.statisticsScreen.transform }) {
+   if (root == null) continue;
+   sb.AppendLine("=== " + root.name);
+   foreach (var t in root.GetComponentsInChildren<RectTransform>(false)) {
+    int depth = 0; for (Transform p = t; p != root; p = p.parent) depth++;
+    if (depth > 3) continue;
+    var txt = t.GetComponent<Text>();
+    sb.AppendLine(new string(' ', depth * 2) + t.name + " [" + (int)t.rect.width + "x" + (int)t.rect.height + "]" + (txt != null ? " text='" + txt.text.Replace("\n", "|") + "'" : "") + (t.GetComponent<Button>() != null ? " BUTTON" : ""));
+   }
+  }
+  File.WriteAllText(Out + "screens-dump.txt", sb.ToString());
+  Debug.Log("UI_REFRESH_PREVIEW_DONE");
+ }
+
+ // Renders the tours of Training, Challenge and Statistics, every step.
+ public static void RunScreenTours() {
+  Assets.Script.Constants.UserConstants.s_user = new Assets.Script.Models.User { id = 1999999966 };
+  EditorSceneManager.OpenScene("Assets/_Scenes/GameMenu.unity");
+  var menu = Object.FindObjectOfType<MenuNavigation>();
+  var challenge = Resources.FindObjectsOfTypeAll<ChallengeNavigation>().FirstOrDefault(n => n.gameObject.scene.IsValid());
+  Stage(945, 2048);
+  var training = (RectTransform)menu.trainingScreen.transform;
+  training.SetParent(rect, false); training.anchorMin = Vector2.zero; training.anchorMax = Vector2.one; training.offsetMin = training.offsetMax = Vector2.zero; training.gameObject.SetActive(true);
+  var host = new GameObject("ContentSelectorBar", typeof(RectTransform)); host.transform.SetParent(training, false);
+  var bar = host.AddComponent<ContentSelectorBar>();
+  var build = (System.Collections.IEnumerator)typeof(ContentSelectorBar).GetMethod("Build", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(bar, new object[] { training });
+  while (build.MoveNext()) { }
+  for (int step = 0; step < 5; step++) { var tour = Onboarding.Run(menu, "training", step); Capture("tour-training-" + (step + 1), 945, 2048); Object.DestroyImmediate(tour); }
+  training.gameObject.SetActive(false);
+  TrainingHubLayout.ApplyChallenge(challenge);
+  var screen = (RectTransform)challenge.challengeGameScreen.transform;
+  screen.SetParent(rect, false); screen.anchorMin = Vector2.zero; screen.anchorMax = Vector2.one; screen.offsetMin = screen.offsetMax = Vector2.zero; screen.gameObject.SetActive(true);
+  for (int step = 0; step < 5; step++) { var tour = Onboarding.Run(menu, "challenge", step); Capture("tour-challenge-" + (step + 1), 945, 2048); Object.DestroyImmediate(tour); }
+  screen.gameObject.SetActive(false);
+  var stats = (RectTransform)menu.statisticsScreen.transform;
+  stats.SetParent(rect, false); stats.anchorMin = Vector2.zero; stats.anchorMax = Vector2.one; stats.offsetMin = stats.offsetMax = Vector2.zero; stats.gameObject.SetActive(true);
+  for (int step = 0; step < 5; step++) { var tour = Onboarding.Run(menu, "statistics", step); Capture("tour-statistics-" + (step + 1), 945, 2048); Object.DestroyImmediate(tour); }
   Debug.Log("UI_REFRESH_PREVIEW_DONE");
  }
 }

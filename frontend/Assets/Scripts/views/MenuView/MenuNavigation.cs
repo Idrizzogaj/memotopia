@@ -161,6 +161,7 @@ public class MenuNavigation : MonoBehaviour
         trainingScreen.SetActive(true);
         // what the cards show (Images / Help / Words / Numbers / Random): one choice for all games
         ContentSelectorBar.AttachToTraining(this);
+        Onboarding.OnScreen("training");
     }
 
     public void GoToStatistics()
@@ -170,6 +171,7 @@ public class MenuNavigation : MonoBehaviour
         statisticsView.ApplyGameStatistics();
         statisticsView.CallLevelsAvg();
         statisticsView.TimePlayed();
+        Onboarding.OnScreen("statistics");
     }
 
     public void GoAchievements()
