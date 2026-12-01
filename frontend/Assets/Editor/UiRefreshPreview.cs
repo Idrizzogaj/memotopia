@@ -110,4 +110,24 @@ public static class UiRefreshPreview {
   File.WriteAllText(Out + "home-dump.txt", sb.ToString());
   Debug.Log("UI_REFRESH_PREVIEW_DONE");
  }
+
+ // Renders every step of the first-run tour over Home.
+ public static void RunTour() {
+  Assets.Script.Constants.UserConstants.s_user = new Assets.Script.Models.User { id = 1999999966 };
+  EditorSceneManager.OpenScene("Assets/_Scenes/GameMenu.unity");
+  var canvas = Resources.FindObjectsOfTypeAll<Canvas>().First(c => c.gameObject.scene.IsValid() && c.name == "Canvas");
+  var area = canvas.gameObject.AddComponent<MobileSafeArea>(); area.Apply(new Rect(0, 102, 1179, 2277), 1179, 2556);
+  foreach (var tutorial in canvas.GetComponentsInChildren<TutorialController>(true)) tutorial.DisableTutorialObjects(true);
+  var menu = Object.FindObjectOfType<MenuNavigation>();
+  HomeStyle.Apply(menu);
+  var home = area.Content.Find("Home");
+  foreach (Transform child in area.Content) child.gameObject.SetActive(child == home);
+  FlowValidation.Save(canvas, "tour-0");
+  for (int step = 0; step < 8; step++) {
+   var tour = Onboarding.Run(menu, step);
+   FlowValidation.Save(canvas, "tour-" + (step + 1));
+   Object.DestroyImmediate(tour);
+  }
+  Debug.Log("UI_REFRESH_PREVIEW_DONE");
+ }
 }

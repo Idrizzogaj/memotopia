@@ -82,6 +82,7 @@ public class MenuNavigation : MonoBehaviour
     void Start()
     {
         HomeStyle.Apply(this);
+        StartCoroutine(Onboarding.Delayed(this));
         // For Ipad
         if ((int)(Math.Round((float)Screen.width / (float)Screen.height * 4)) == 3)
         {
@@ -448,6 +449,7 @@ public class MenuNavigation : MonoBehaviour
         Screen.orientation = ScreenOrientation.LandscapeLeft;
         videoPlayer.source = VideoSource.Url;
         videoPlayer.url = url;
+        VideoAudio.Prepare();
         video.SetActive(true);
         videoPlayer.Play();
     }
@@ -457,6 +459,7 @@ public class MenuNavigation : MonoBehaviour
         Screen.orientation = ScreenOrientation.LandscapeLeft;
         HookVideoEnd("video-intro");
         videoPlayer.url = "https://www.memotopia.com/video/1_Introduction.mp4";
+        VideoAudio.Prepare();
         video.SetActive(true);
     }
 
@@ -468,6 +471,7 @@ public class MenuNavigation : MonoBehaviour
 
             HookVideoEnd("video-link");
             videoPlayer.url = "https://www.memotopia.com/video/2_Link_Method.mp4";
+            VideoAudio.Prepare();
             video.SetActive(true);
         }
         else
@@ -482,6 +486,7 @@ public class MenuNavigation : MonoBehaviour
 
             HookVideoEnd("video-associations");
             videoPlayer.url = "https://www.memotopia.com/video/3_Associations.mp4";
+            VideoAudio.Prepare();
             video.SetActive(true);
         }
         else
@@ -496,6 +501,7 @@ public class MenuNavigation : MonoBehaviour
 
             HookVideoEnd("video-palace");
             videoPlayer.url = "https://www.memotopia.com/video/4_MemoryPalace.mp4";
+            VideoAudio.Prepare();
             video.SetActive(true);
         }
         else

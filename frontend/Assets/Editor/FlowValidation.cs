@@ -184,7 +184,7 @@ public static class FlowValidation
         }
     }
 
-    private static void Save(Canvas canvas, string name, int height = 1734)
+    public static void Save(Canvas canvas, string name, int height = 1734)
     {
         var scaler = canvas.GetComponent<CanvasScaler>(); if (scaler != null) scaler.enabled = false;
         canvas.renderMode = RenderMode.WorldSpace;

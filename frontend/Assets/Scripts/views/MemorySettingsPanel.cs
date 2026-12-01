@@ -98,6 +98,7 @@ public class MemorySettingsPanel : MonoBehaviour
         if (hint != null) Note(hint);
 
         Heading("More", null);
+        Bar("Show me around", "The app tour, step by step", new Color32(214, 238, 247, 255), () => { overlay.SetActive(false); Onboarding.Run(GetComponent<MenuNavigation>(), 0); });
         Bar("Meet the creator", "More from Zogaj", new Color32(253, 191, 80, 255), () => CreatorPage.Open(GetComponent<MenuNavigation>()));
         Bar("Open-source credits", "Licences of the words and cards", new Color32(226, 220, 250, 255), Credits);
         Canvas.ForceUpdateCanvases();
