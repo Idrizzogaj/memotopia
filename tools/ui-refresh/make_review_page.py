@@ -18,6 +18,8 @@ G = [
  ('Tour: Tips (new)', [('Intro', S+'tour-tips-1.png', ''), ('Free tips', S+'tour-tips-2.png', ''), ('Major System', S+'tour-tips-3.png', ''), ('Premium tips', S+'tour-tips-4.png', '')]),
  ('Tour: Videos (new; the video list is hidden behind the player in this render)', [('Intro', S+'tour-videos-1.png', ''), ('Start here', S+'tour-videos-2.png', ''), ('More lessons', S+'tour-videos-3.png', '')]),
  ('Tour: Settings (new)', [('Intro', S+'tour-settings-1.png', ''), ('Train with', S+'tour-settings-2.png', ''), ('Words, numbers, mix', S+'tour-settings-3.png', ''), ('Major System', S+'tour-settings-4.png', ''), ('More below', S+'tour-settings-5.png', '')]),
+ ('Daily streak (new): the card at the bottom of Home and the Your day sheet', [('Home, new player', S+'streak-home-new.png', ''), ('Home, 6-day streak', S+'streak-home-six.png', ''), ('Your day, new player', S+'streak-sheet-new.png', ''), ('Your day, 6-day streak', S+'streak-sheet-six.png', 'Daily goal, rest days, coach tip and a Challenge a friend button')]),
+ ('Try a game first (new): on the login page, no account needed', [('Login page button', S+'guest-login.png', 'The login form itself is drawn at runtime and is not in this render'), ('Ready', S+'guest-ready.png', ''), ('Playing', S+'guest-play.png', ''), ('After the round', S+'guest-result.png', '')]),
  ('Focus: Math', [('Before start', R+'focus-math-ready.png', 'NEW'), ('Playing', R+'focus-math-play.png', '')]),
  ('Focus: Boxes', [('Before start', R+'focus-boxes-ready.png', 'NEW'), ('Playing', R+'focus-boxes-play.png', '')]),
  ('Focus: Flash', [('Before start', R+'focus-flash-ready.png', 'NEW'), ('Playing', R+'focus-flash-play.png', '')]),
