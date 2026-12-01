@@ -16,9 +16,9 @@ public static class Onboarding
         new Tour { Name = "home", Root = m => m.homeScreen.transform, Steps = new[] {
             new Step("Welcome to Memotopia", "Your world of brain training, made by world-champion memory coach Idriz Zogaj. Let us take a quick look around.", null),
             new Step("Train", "Practise your memory with five games: Pairs, Boxes, Flash, Chain and Says. Four fast Focus games train your attention. Every game has 20 levels.", "Training"),
-            new Step("Challenge friends", "Pick a friend and a game, play your round and send it on. Or play live when you are both online.", "Challenge"),
-            new Step("Learn the technique", "Short lessons on the Major System and memory palaces. Reading a tip can unlock new things in the games.", "Tips"),
-            new Step("Watch and learn", "Video lessons from Idriz, your memory coach.", "Videos"),
+            new Step("Challenge friends", "Pick a friend and a game, play your round and send it on. Or play live when you are both online. Free accounts can start 3 challenges a day.", "Challenge"),
+            new Step("Learn the technique", "Short lessons on the Major System and memory palaces. Reading a tip can unlock new things in the games. Some tips are Premium.", "Tips"),
+            new Step("Watch and learn", "Video lessons from Idriz, your memory coach. The introduction is free, and some parts may be behind a subscription.", "Videos"),
             new Step("Follow your progress", "See your level, your XP, your badges and how you are improving.", "Statistics"),
             new Step("Your menu", "Open the menu for your account, Premium and inviting friends. In Settings you choose whether to train with pictures, words, numbers or The Deck.", "OpenMenuBtn"),
             new Step("You are ready", "Start with Training. You can take this tour again any time from Settings.", null) } },
@@ -33,6 +33,7 @@ public static class Onboarding
             new Step("Choose a game", "Tap a game to start. Challenges are played with pictures.", "Paris"),
             new Step("Pick someone", "Next you pick a friend, play your round and it is sent on. Your friend answers with Yes or No.", null),
             new Step("Play live", "Both online? Play live. In the last 10 seconds the screen pulses green if you are ahead and red if you are behind.", null),
+            new Step("Free and Premium", "Free accounts can start 3 challenges a day. Premium gives you unlimited challenges.", null),
             new Step("Who wins?", "The most correct answers wins, and the fastest time breaks a tie. Finished matches are removed after a week.", null) } },
         new Tour { Name = "statistics", Root = m => m.statisticsScreen.transform, Steps = new[] {
             new Step("Your progress", "Your level and your XP. You earn XP in every game, and the level goes up as you play.", "CirclesPanel"),
@@ -40,7 +41,24 @@ public static class Onboarding
             new Step("Achievements", "Badges for levels, games and special goals, such as Memory Athlete.", "AchievementsButton"),
             new Step("Your challenges", "How many challenges you have played, won and lost.", "ChallengeStatsPanel"),
             new Step("Time and stars", "How long you have trained and how many stars you have collected.", "LastTwoPanels") } },
+        new Tour { Name = "tips", Root = m => m.tipsScreen.transform, Steps = new[] {
+            new Step("Tips", "Short lessons from Idriz on how memory works and how to train it.", null),
+            new Step("Free tips", "The Link Method and the Fun Image are free to read.", "LinkMethod"),
+            new Step("Start with the Major System", "It turns numbers into pictures. Read it to earn a badge and unlock Help in the games.", "MajorSystem"),
+            new Step("Premium tips", "Some parts may be behind a subscription. Tips such as Memory Palace, Senses and Emotion are Premium.", null) } },
+        new Tour { Name = "videos", Root = m => m.videoScreen.transform, Steps = new[] {
+            new Step("Videos", "Video lessons from Idriz. The video turns sideways, so you can watch in landscape.", null),
+            new Step("Start here", "The introduction is free to watch.", "IntroVideo"),
+            new Step("More lessons", "Some parts may be behind a subscription. The longer lessons are Premium, and the short game guides are free.", null) } },
+        new Tour { Name = "settings", Root = m => SettingsRoot(), Steps = new[] {
+            new Step("Settings", "Make Memotopia yours. Everything here is saved on your account.", null),
+            new Step("Train with", "Pick pictures, words, numbers, a mix or the whole deck of cards. This is only for training. Challenges always use pictures.", "Pictures"),
+            new Step("Words, numbers and mix", "They unlock with the Memory Athlete badge: clear level 20 in Pairs, Flash or Boxes.", "Words"),
+            new Step("Major System", "Choose how many digits one picture, word or number stands for.", "2 digits"),
+            new Step("More below", "Further down: switches for Help, Numbers on pictures, Word codes and Practice. Practice counts time upwards, with no achievements. And Show me around plays these tours again.", null) } },
     };
+
+    static Transform SettingsRoot() { var go = GameObject.Find("MemorySettings"); return go == null ? null : go.transform; }
 
     static Tour Find(string name) { foreach (var t in Tours) if (t.Name == name) return t; return null; }
     static string Key(string name) { return "tour." + name + ".v1." + (UserConstants.s_user == null ? 0 : UserConstants.s_user.ID); }
@@ -56,7 +74,8 @@ public static class Onboarding
         yield return new WaitForSecondsRealtime(wait);
         var tour = Find(name);
         if (menu == null || tour == null || UserConstants.s_user == null || Seen(name) || GameObject.Find("App tour") != null) yield break;
-        var root = tour.Root(menu);
+        Transform root = null;
+        try { root = tour.Root(menu); } catch (System.Exception) { }
         if (root == null || !root.gameObject.activeInHierarchy) yield break;
         Run(menu, name, 0);
     }

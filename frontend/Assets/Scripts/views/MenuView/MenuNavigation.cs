@@ -333,6 +333,7 @@ public class MenuNavigation : MonoBehaviour
 
         // free Major System tip + "I have read this" boxes (earns the tip badges)
         TipsEnhancer.Ensure(this);
+        Onboarding.OnScreen("tips");
     }
 
     public void GoToLinkMethodScreen()
@@ -420,6 +421,7 @@ public class MenuNavigation : MonoBehaviour
     public void GoToVideosScreen()
     {
         VideosEnhancer.Ensure(this);
+        Onboarding.OnScreen("videos");
         if (UserConstants.s_user.paymentStatus == PaymentStatus.s_none)
         {
             Color c = memoryPalaceBtn.GetComponent<Image>().color;

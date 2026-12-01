@@ -146,7 +146,7 @@ public static class UiRefreshPreview {
   while (build.MoveNext()) { }
   if (challenge != null) TrainingHubLayout.ApplyChallenge(challenge);
   var sb = new System.Text.StringBuilder();
-  foreach (var root in new Transform[] { training, challenge != null ? challenge.challengeGameScreen.transform : null, menu.statisticsScreen.transform }) {
+  foreach (var root in new Transform[] { menu.tipsScreen.transform, menu.videoScreen.transform }) {
    if (root == null) continue;
    sb.AppendLine("=== " + root.name);
    foreach (var t in root.GetComponentsInChildren<RectTransform>(false)) {
@@ -156,7 +156,7 @@ public static class UiRefreshPreview {
     sb.AppendLine(new string(' ', depth * 2) + t.name + " [" + (int)t.rect.width + "x" + (int)t.rect.height + "]" + (txt != null ? " text='" + txt.text.Replace("\n", "|") + "'" : "") + (t.GetComponent<Button>() != null ? " BUTTON" : ""));
    }
   }
-  File.WriteAllText(Out + "screens-dump.txt", sb.ToString());
+  File.WriteAllText(Out + "screens-dump2.txt", sb.ToString());
   Debug.Log("UI_REFRESH_PREVIEW_DONE");
  }
 
@@ -184,5 +184,29 @@ public static class UiRefreshPreview {
   stats.SetParent(rect, false); stats.anchorMin = Vector2.zero; stats.anchorMax = Vector2.one; stats.offsetMin = stats.offsetMax = Vector2.zero; stats.gameObject.SetActive(true);
   for (int step = 0; step < 5; step++) { var tour = Onboarding.Run(menu, "statistics", step); Capture("tour-statistics-" + (step + 1), 945, 2048); Object.DestroyImmediate(tour); }
   Debug.Log("UI_REFRESH_PREVIEW_DONE");
+ }
+
+ // Renders the tours of Tips, Videos and Settings.
+ public static void RunMoreTours() {
+  Assets.Script.Constants.UserConstants.s_user = new Assets.Script.Models.User { id = 1999999966 };
+  EditorSceneManager.OpenScene("Assets/_Scenes/GameMenu.unity");
+  var menu = Object.FindObjectOfType<MenuNavigation>();
+  Stage(945, 2048);
+  TipsEnhancer.Ensure(menu); VideosEnhancer.Ensure(menu);
+  Show(menu.tipsScreen, "tips", 4);
+  Show(menu.videoScreen, "videos", 3);
+  MemorySettingsPanel.Ensure(menu);
+  menu.GetComponent<MemorySettingsPanel>().Open();
+  var overlay = GameObject.Find("MemorySettings"); overlay.transform.SetParent(rect, false);
+  for (int step = 0; step < 5; step++) { var tour = Onboarding.Run(menu, "settings", step); Capture("tour-settings-" + (step + 1), 945, 2048); Object.DestroyImmediate(tour); }
+  Debug.Log("UI_REFRESH_PREVIEW_DONE");
+ }
+ static void Show(GameObject screen, string name, int steps) {
+  var menu = Object.FindObjectOfType<MenuNavigation>();
+  var t = (RectTransform)screen.transform;
+  t.SetParent(rect, false); t.anchorMin = Vector2.zero; t.anchorMax = Vector2.one; t.offsetMin = t.offsetMax = Vector2.zero; screen.SetActive(true);
+  Canvas.ForceUpdateCanvases();
+  for (int step = 0; step < steps; step++) { var tour = Onboarding.Run(menu, name, step); Capture("tour-" + name + "-" + (step + 1), 945, 2048); Object.DestroyImmediate(tour); }
+  screen.SetActive(false);
  }
 }

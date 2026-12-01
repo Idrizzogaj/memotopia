@@ -50,6 +50,7 @@ public class MemorySettingsPanel : MonoBehaviour
         var layout = content.GetComponent<VerticalLayoutGroup>(); layout.spacing = 16; layout.padding = new RectOffset(4, 4, 8, 40);
         hint = null;
         Rebuild();
+        Onboarding.OnScreen("settings");
     }
 
     private void Rebuild()
