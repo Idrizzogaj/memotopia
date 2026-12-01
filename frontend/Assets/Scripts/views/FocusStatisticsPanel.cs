@@ -13,7 +13,7 @@ public static class FocusStatisticsPanel {
   var data=FocusStats.Read(GameManager.AchievementUserId);var totals=Block(root.transform,"Totals",86,Color.white);string[] summary={data.games.Sum(g=>g.sessions)+"\nSessions",data.games.Sum(g=>g.finished)+"\nFinished",Mathf.FloorToInt(data.games.Sum(g=>g.seconds)/60)+" min\nPlayed"};for(int i=0;i<3;i++)Label(totals.transform,summary[i],new Vector2(i/3f,0),new Vector2((i+1)/3f,1),25,Teal);
   var gridObject=StatisticsCards.Grid(root.transform,"Game records");
   for(int kind=0;kind<4;kind++){
-   var record=data.games[kind];var card=StatisticsCards.Card(gridObject,FocusRules.Names[kind],Teal,kind);
+   var record=data.games[kind];var card=StatisticsCards.Card(gridObject,FocusRules.Display[kind],Teal,kind);
    Label(card.transform,record.hasBest?record.bestScore.ToString():"—",new Vector2(.05f,.39f),new Vector2(.53f,.77f),65,Color.white);Label(card.transform,"BEST SCORE",new Vector2(.05f,.29f),new Vector2(.53f,.41f),19,Color.white);
    Label(card.transform,record.highest>0?"L"+record.highest:"—",new Vector2(.58f,.42f),new Vector2(.95f,.71f),42,Color.white);Label(card.transform,"HIGHEST",new Vector2(.54f,.29f),new Vector2(.98f,.41f),19,Color.white);
    Label(card.transform,record.hasBest?"Start L"+record.bestStart+" · "+FocusStats.Accuracy(record.bestCorrect,record.bestErrors):"Finish 90s to set a record",new Vector2(.04f,.15f),new Vector2(.96f,.28f),19,Color.white);

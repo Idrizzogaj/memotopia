@@ -26,9 +26,9 @@ public static class TipsEnhancer
         get
         {
 #if UNITY_2022_2_OR_NEWER
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            return UiArt.Font;
 #else
-            return Resources.GetBuiltinResource<Font>("Arial.ttf");
+            return UiArt.Font;
 #endif
         }
     }
@@ -589,9 +589,9 @@ public static class BadgePopup
     public static void ShowFor(MonoBehaviour from, string key)
     {
 #if UNITY_2022_2_OR_NEWER
-        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        Font font = UiArt.Font;
 #else
-        Font font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        Font font = UiArt.Font;
 #endif
         Show(from, key, font);
     }

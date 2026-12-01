@@ -49,9 +49,9 @@ public class ContentSelectorBar : MonoBehaviour
         yield return null; // let the canvas scaler settle first
         Canvas.ForceUpdateCanvases();
 #if UNITY_2022_2_OR_NEWER
-        font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        font = UiArt.Font;
 #else
-        font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        font = UiArt.Font;
 #endif
         ChainGame.Attach(screen);
         var tiles = new List<RectTransform>();
@@ -108,6 +108,8 @@ public class ContentSelectorBar : MonoBehaviour
         transform.SetAsLastSibling();
 
         Refresh();
+        // The picture-type chips now live in Settings; Memory is played with pictures only.
+        gameObject.SetActive(false);
     }
 
     private static float TopOf(RectTransform t, RectTransform screen, Vector3[] corners)

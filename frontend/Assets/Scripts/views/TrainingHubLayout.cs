@@ -17,8 +17,8 @@ public static class TrainingHubLayout
         if(!memory.Contains(says))memory.Add(says);
         float width=screen.rect.width*.90f, gap=width*.04f;
         int memoryRows=Mathf.CeilToInt(memory.Count/2f);
-        float side=Mathf.Min((width-gap)/2f,(top-screen.rect.yMin-390f-(memoryRows+1)*gap)/(memoryRows+2));
-        float start=top-238f;
+        float side=Mathf.Min((width-gap)/2f,(top-screen.rect.yMin-240f-(memoryRows+1)*gap)/(memoryRows+2));
+        float start=top-70f;
         Header(screen,"Memory",top,width);
         for(int i=0;i<memory.Count;i++) Tile(memory[i],i,false,screen,side,gap,start);
         if(!ShowFocus)return;
@@ -31,31 +31,36 @@ public static class TrainingHubLayout
         }
     }
     private static readonly string[] Names={"PAIRS","BOXES","FLASH","CHAIN","SAYS"};
+    private static readonly string[] FocusNames={"MATH","BOXES","FLASH","CHAIN"};
+    private static readonly string[] IconKeys={"pairs","boxes","flash","chain","says"};
+    // Focus runs through the rainbow in order, one soft shade per game (Memory keeps its own colours).
+    private static readonly Color[] FocusTones={new Color32(255,107,107,255),new Color32(255,159,67,255),new Color32(91,209,107,255),new Color32(77,140,255,255)};
+    private static readonly Color FocusHeaderTone=new Color32(88,92,214,255);
     private static readonly Color[] GameTones={new Color32(36,189,224,255),new Color32(234,24,100,255),new Color32(254,191,75,255),new Color32(0,150,160,255) /* Chain: same colour as ChainGame.Theme */,new Color32(106,28,225,255)};
     public static readonly Color MemoryTone=new Color32(106,28,225,255), FocusTone=new Color32(0,112,122,255);
     private static void Header(RectTransform screen,string caption,float top,float width) {
-        var go=ChainGame.Panel(screen,caption+" section",Vector2.zero,Vector2.one,caption=="FOCUS"?FocusTone:MemoryTone);
+        var go=ChainGame.Panel(screen,caption+" section",Vector2.zero,Vector2.one,caption=="FOCUS"?FocusHeaderTone:MemoryTone);var pill=go.GetComponent<Image>();pill.sprite=ContentSelectorBar.Rounded();pill.type=Image.Type.Sliced;
         Place((RectTransform)go.transform,screen,0,top,width,44);
         ChainGame.Label(go.transform,caption.ToUpperInvariant(),Vector2.zero,Vector2.one,30,Color.white).fontStyle=FontStyle.Bold;
     }
     private static void Tile(RectTransform tile,int index,bool focus,RectTransform screen,float side,float gap,float top) {
         foreach(var old in tile.GetComponentsInChildren<Graphic>(true))if(old.transform!=tile)old.enabled=false;
         Place(tile,screen,(index%2==0?-1:1)*(side+gap)/2,top-(index/2)*(side+gap),side,side);
-        var back=tile.GetComponent<Image>();back.enabled=true;back.sprite=ContentSelectorBar.Rounded();back.type=Image.Type.Sliced;back.color=focus?FocusTone:GameTones[index];back.canvasRenderer.SetColor(Color.white);var selectable=tile.GetComponent<Button>();if(focus && selectable!=null){var colors=selectable.colors;colors.disabledColor=Color.white;selectable.colors=colors;selectable.transition=Selectable.Transition.None;}
+        var back=tile.GetComponent<Image>();back.enabled=true;back.sprite=UiArt.Soft();back.type=Image.Type.Sliced;back.color=focus?FocusTones[index]:GameTones[index];back.canvasRenderer.SetColor(Color.white);var selectable=tile.GetComponent<Button>();if(focus && selectable!=null){var colors=selectable.colors;colors.disabledColor=Color.white;selectable.colors=colors;selectable.transition=Selectable.Transition.None;}
         var border=tile.GetComponent<Outline>();if(border==null)border=tile.gameObject.AddComponent<Outline>();border.effectColor=Color.clear;border.effectDistance=new Vector2(2,-2);
         DrawTileContents(tile,index,focus);
+        UiArt.AddShadow(tile);
     }
     private static void DrawTileContents(RectTransform tile,int index,bool focus){
-        var art=new GameObject("Flat game symbol",typeof(RectTransform));art.transform.SetParent(tile,false);var ar=(RectTransform)art.transform;ar.anchorMin=new Vector2(.22f,.35f);ar.anchorMax=new Vector2(.78f,.87f);ar.offsetMin=ar.offsetMax=Vector2.zero;
-        Canvas.ForceUpdateCanvases();if(index==4){var image=ChainGame.Panel(art.transform,"Existing elephant",Vector2.zero,Vector2.one,Color.white).GetComponent<Image>();image.sprite=Resources.Load<Sprite>("GamesResources/Loading/Untitled-3-01");image.preserveAspect=true;image.raycastTarget=false;}else TrainingGameSymbol.Draw((RectTransform)art.transform,index,Color.white,false);
-        var label=ChainGame.Label(tile,Names[index],new Vector2(.05f,.10f),new Vector2(.95f,.32f),46,Color.white);label.fontStyle=FontStyle.Bold;
-        if(focus)ChainGame.Label(tile,"90 s",new Vector2(.04f,.02f),new Vector2(.96f,.12f),20,Color.white);
+        UiArt.IconImage(tile,(focus?"focus_":"memory_")+(focus?new[]{"math","boxes","flash","chain"}[index]:IconKeys[index]),new Vector2(.10f,.28f),new Vector2(.90f,.94f));
+        var label=ChainGame.Label(tile,focus?FocusNames[index]:Names[index],new Vector2(.05f,.05f),new Vector2(.95f,.27f),44,Color.white);label.fontStyle=FontStyle.Bold;
+        if(focus){var time=ChainGame.Label(tile,"90 s",new Vector2(.60f,.84f),new Vector2(.96f,.97f),22,new Color(1,1,1,.9f));time.alignment=TextAnchor.MiddleRight;}
     }
     // Match choices reuse exactly the Memory tiles' symbols, type and colours.
     public static Button GameButton(Transform parent,string game,Vector2 min,Vector2 max,UnityEngine.Events.UnityAction action){
         int index=System.Array.IndexOf(new[]{"Pairs","Boxes","Flash","Chain"},game);
         if(index<0)throw new System.ArgumentException("Unknown game", "game");
-        var go=ChainGame.Panel(parent,game,min,max,GameTones[index]);SprintUi.Edges(go.GetComponent<Image>());
+        var go=ChainGame.Panel(parent,game,min,max,GameTones[index]);{var soft=go.GetComponent<Image>();soft.sprite=UiArt.Soft();soft.type=Image.Type.Sliced;soft.pixelsPerUnitMultiplier=2.4f;}
         var button=go.AddComponent<Button>();button.transition=Selectable.Transition.None;button.onClick.AddListener(action);
         Canvas.ForceUpdateCanvases();DrawTileContents((RectTransform)go.transform,index,false);return button;
     }
@@ -67,7 +72,7 @@ public static class TrainingHubLayout
         for(int i=0;i<images.Length;i++) {
             var back=images[i];if(back==null || back.transform.Find("Approved game icon")!=null)continue;
             foreach(var old in back.GetComponentsInChildren<Graphic>(true))if(old!=back)old.enabled=false;
-            back.sprite=ContentSelectorBar.Rounded();back.type=Image.Type.Sliced;back.color=GameTones[i];
+            back.sprite=UiArt.Soft();back.type=Image.Type.Sliced;back.color=GameTones[i];
             // The old full-card Button must not get a last-sibling TouchTarget over the tier buttons.
             var parentButton=back.GetComponent<Button>();
             if(parentButton!=null){
@@ -76,23 +81,19 @@ public static class TrainingHubLayout
             }
             var tile=back.rectTransform;
             Canvas.ForceUpdateCanvases();
-            float height=Mathf.Min(tile.rect.height*.62f,tile.rect.width*.27f);
+            // Pictures only: one tap on the whole card starts the Easy (pictures) challenge. The other tiers return later, step by step.
+            float height=Mathf.Min(tile.rect.height*.86f,tile.rect.width*.36f);
             var art=new GameObject("Approved game icon",typeof(RectTransform));var ar=(RectTransform)art.transform;ar.SetParent(tile,false);
-            ar.anchorMin=ar.anchorMax=new Vector2(.77f,.53f);ar.sizeDelta=new Vector2(height*.56f/.52f,height);
-            TrainingGameSymbol.Draw(ar,i,Color.white);
-            var text=ChainGame.Label(tile,Names[i],new Vector2(.07f,.34f),new Vector2(.59f,.66f),60,Color.white);
+            ar.anchorMin=ar.anchorMax=new Vector2(.76f,.5f);ar.sizeDelta=new Vector2(height,height);
+            UiArt.IconImage(ar,"memory_"+IconKeys[i],Vector2.zero,Vector2.one);
+            var text=ChainGame.Label(tile,Names[i],new Vector2(.07f,.28f),new Vector2(.56f,.72f),64,Color.white);
             text.fontStyle=FontStyle.Bold;text.alignment=TextAnchor.MiddleLeft;
             string game=new[]{"Pairs","Boxes","Flash","Chain"}[i];
-            Corner(tile,navigation,game,"Easy",6,new Vector2(.58f,.72f),new Vector2(.97f,.98f));
-            Corner(tile,navigation,game,"Medium",12,new Vector2(.56f,.02f),new Vector2(.97f,.28f));
-            Corner(tile,navigation,game,"Hard",18,new Vector2(.03f,.02f),new Vector2(.42f,.28f));
-            var athlete=Corner(tile,navigation,game,"",MemoryAthlete.Level,new Vector2(.03f,.72f),new Vector2(.30f,.98f));
-            var logo=ChainGame.Panel(athlete.transform,"Existing elephant logo",new Vector2(.15f,.1f),new Vector2(.85f,.9f),Color.white).GetComponent<Image>();
-            logo.sprite=Resources.Load<Sprite>("GamesResources/Loading/Untitled-3-01");logo.preserveAspect=true;logo.raycastTarget=false;logo.color=i==2?Color.black:Color.white;
+            var tap=back.GetComponent<Button>()??back.gameObject.AddComponent<Button>();tap.enabled=true;tap.transition=Selectable.Transition.None;tap.targetGraphic=back;tap.onClick=new Button.ButtonClickedEvent();tap.onClick.AddListener(()=>navigation.ChooseGameAndLevel(game,6));back.raycastTarget=true;
         }
-        for(int i=0;i<images.Length;i++){var r=images[i].rectTransform;r.anchorMin=new Vector2(.05f,.64f-i*.20f);r.anchorMax=new Vector2(.95f,.82f-i*.20f);r.offsetMin=r.offsetMax=Vector2.zero;}
+        for(int i=0;i<images.Length;i++){var r=images[i].rectTransform;r.anchorMin=new Vector2(.06f,.64f-i*.20f);r.anchorMax=new Vector2(.94f,.81f-i*.20f);r.offsetMin=r.offsetMax=Vector2.zero;if(images[i].transform.parent.Find(images[i].name+" shadow")==null)UiArt.AddShadow(r,.22f,8,7);}
         SprintLobby.Attach(navigation);
-        foreach(var text in navigation.challengeGameScreen.GetComponentsInChildren<Text>(true))if(text.text=="Choose game")text.text="Choose game and level";
+        foreach(var text in navigation.challengeGameScreen.GetComponentsInChildren<Text>(true))if(text.text=="Choose game"||text.text=="Choose game and level")text.text="Choose game";
     }
 
     private static Button Corner(RectTransform tile,ChallengeNavigation navigation,string game,string caption,int level,Vector2 min,Vector2 max){

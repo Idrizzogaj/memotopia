@@ -6,6 +6,7 @@ using UnityEngine;
 // User's handwritten Focus specification; shared by native UI and editor checks.
 public static class FocusRules {
  public static readonly string[] Names={"Pairs","Boxes","Flash","Chain"};
+ public static readonly string[] Display={"Math","Boxes","Flash","Chain"}; // Names stays as the storage key; Pairs is shown as Math
  public static float FlashSeconds(int count){return count<=3?1:count<7?2:3;}
  public static int Maximum(int kind){return new[]{8,9,12,13}[kind];}
  public static int NumberCount(int kind,int level){

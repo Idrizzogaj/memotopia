@@ -8,6 +8,9 @@ using UnityEngine.UI;
 // Native Focus training with account-scoped device records and standard achievement sync.
 public sealed class FocusGame : MonoBehaviour {
  public static readonly Color Teal=new Color32(0,112,122,255),Green=new Color32(22,131,84,255),Red=new Color32(206,56,88,255);
+ // Each Focus game has its own soft rainbow shade (red, orange, green, blue); Deep() is the same hue for text on white.
+ public static readonly Color[] Tones={new Color32(255,107,107,255),new Color32(255,159,67,255),new Color32(91,209,107,255),new Color32(77,140,255,255)};
+ public static Color Deep(int game){var c=Tones[game];return new Color(c.r*.62f,c.g*.62f,c.b*.62f,1f);}
  readonly System.Random random=new System.Random();readonly List<string> earned=new List<string>();
  GameObject overlay,body,popup;Text clock,levelText,scoreText,message,rule,answerText,questionText,roundText;Button start,minus,plus,help;
  int owner,runOwner,flashPart;string runId;int kind,level,startLevel=1,score,correct,errors,streak,cursor,questionIndex,priorFrameRate;float remaining=90,last,messageUntil;PracticeSession practiceRun;bool practice,playing,transition,flashWatching;float flashRemaining;string answer="";
@@ -16,10 +19,10 @@ public sealed class FocusGame : MonoBehaviour {
  sealed class Arena {public int Target;public RectTransform Box;public List<NativeBall> Balls=new List<NativeBall>();public Image[] Walls=new Image[4];public Text Count;}
  public static FocusGame Open(RectTransform parent,int kind){var game=parent.GetComponent<FocusGame>()??parent.gameObject.AddComponent<FocusGame>();game.Show(kind);return game;}
  Text Label(Transform parent,string value,Vector2 min,Vector2 max,int size,Color color){var text=ChainGame.Label(parent,value,min,max,size,color);text.fontStyle=FontStyle.Bold;text.raycastTarget=false;return text;}
- Button Button(Transform parent,string caption,Vector2 min,Vector2 max,UnityEngine.Events.UnityAction click){var button=SprintUi.Button(parent,caption,min,max,click);button.image.color=new Color32(254,191,75,255);return button;}
+ Button Button(Transform parent,string caption,Vector2 min,Vector2 max,UnityEngine.Events.UnityAction click){var button=SprintUi.Button(parent,caption,min,max,click);button.image.color=new Color32(254,191,75,255);button.image.sprite=UiArt.Soft();button.image.type=Image.Type.Sliced;button.image.pixelsPerUnitMultiplier=2.4f;return button;}
  void Show(int index){
   if(SprintRuntime.Active)return;Close();Assets.Script.Constants.ChallengeConstants.s_isChallenge=false;owner=GameManager.AchievementUserId;priorFrameRate=Application.targetFrameRate;Application.targetFrameRate=60;kind=index;practice=MemorySettings.Practice;startLevel=level=1;flashPart=0;score=correct=errors=streak=0;remaining=90;
-  overlay=ChainGame.Panel(transform,"Native Focus "+FocusRules.Names[kind],Vector2.zero,Vector2.one,Teal);
+  overlay=ChainGame.Panel(transform,"Native Focus "+FocusRules.Names[kind],Vector2.zero,Vector2.one,Tones[kind]);
   // Reuse the actual Flash header frame, not a lookalike drawn for Focus.
   var template=Resources.Load<GameObject>("Prefabs/ExactFlashChainRecall");var source=template.GetComponentsInChildren<RectTransform>(true).First(t=>t.name=="Exact recall header");
   var header=UnityEngine.Object.Instantiate(source,overlay.transform,false);header.gameObject.SetActive(true);header.name="Original Focus header";header.anchorMin=new Vector2(.13f,.82f);header.anchorMax=new Vector2(.94f,.96f);header.offsetMin=header.offsetMax=Vector2.zero;header.localScale=Vector3.one;
@@ -27,21 +30,23 @@ public sealed class FocusGame : MonoBehaviour {
   foreach(var graphic in header.GetComponentsInChildren<Graphic>(true))graphic.enabled=graphic==frame;
   if(frame.transform!=header){frame.rectTransform.SetParent(header,false);frame.rectTransform.anchorMin=Vector2.zero;frame.rectTransform.anchorMax=Vector2.one;frame.rectTransform.offsetMin=frame.rectTransform.offsetMax=Vector2.zero;}
   frame.preserveAspect=false;frame.material=null;frame.color=Color.white;
-  Label(header,FocusRules.Names[kind].ToUpperInvariant(),new Vector2(.05f,.69f),new Vector2(.95f,.88f),42,Teal);
-  Label(header,"Timer",new Vector2(.02f,.42f),new Vector2(.32f,.59f),23,Color.gray);clock=Label(header,"90",new Vector2(.02f,.12f),new Vector2(.32f,.44f),44,Teal);
-  Label(header,"Level",new Vector2(.35f,.42f),new Vector2(.65f,.59f),23,Color.gray);levelText=Label(header,"1",new Vector2(.35f,.12f),new Vector2(.65f,.44f),44,Teal);
-  Label(header,"Score",new Vector2(.68f,.42f),new Vector2(.98f,.59f),23,Color.gray);scoreText=Label(header,"0",new Vector2(.68f,.12f),new Vector2(.98f,.44f),44,Teal);
+  Label(header,FocusRules.Display[kind].ToUpperInvariant(),new Vector2(.05f,.69f),new Vector2(.95f,.88f),42,Deep(kind));
+  Label(header,"Timer",new Vector2(.02f,.42f),new Vector2(.32f,.59f),23,Color.gray);clock=Label(header,"90",new Vector2(.02f,.12f),new Vector2(.32f,.44f),44,Deep(kind));
+  Label(header,"Level",new Vector2(.35f,.42f),new Vector2(.65f,.59f),23,Color.gray);levelText=Label(header,"1",new Vector2(.35f,.12f),new Vector2(.65f,.44f),44,Deep(kind));
+  Label(header,"Score",new Vector2(.68f,.42f),new Vector2(.98f,.59f),23,Color.gray);scoreText=Label(header,"0",new Vector2(.68f,.12f),new Vector2(.98f,.44f),44,Deep(kind));
   var back=SprintUi.Back(overlay.transform,Quit);foreach(var image in back.GetComponentsInChildren<Image>(true))image.color=Color.white;
   rule=Label(overlay.transform,"",new Vector2(.04f,.76f),new Vector2(.96f,.82f),24,Color.white);
   minus=Button(overlay.transform,"−",new Vector2(.19f,.70f),new Vector2(.34f,.75f),()=>SelectLevel(-1));plus=Button(overlay.transform,"+",new Vector2(.66f,.70f),new Vector2(.81f,.75f),()=>SelectLevel(1));
   roundText=Label(overlay.transform,"",new Vector2(.35f,.70f),new Vector2(.65f,.75f),25,Color.white);
-  body=ChainGame.Panel(overlay.transform,"Focus board",new Vector2(.06f,.20f),new Vector2(.94f,.68f),Color.white);SprintUi.Edges(body.GetComponent<Image>());
+  body=ChainGame.Panel(overlay.transform,"Focus board",new Vector2(.06f,.20f),new Vector2(.94f,.68f),Color.white);{var boardImage=body.GetComponent<Image>();boardImage.sprite=UiArt.Soft();boardImage.type=Image.Type.Sliced;boardImage.pixelsPerUnitMultiplier=2.4f;UiArt.AddShadow((RectTransform)body.transform,.25f,8,8);}
   message=Label(overlay.transform,"",new Vector2(.04f,.135f),new Vector2(.96f,.19f),27,Color.white);
-  start=Button(overlay.transform,"START",new Vector2(.27f,.045f),new Vector2(.73f,.115f),Primary);help=Button(overlay.transform,"Help",new Vector2(.78f,.045f),new Vector2(.96f,.115f),()=>FocusHowTo.Open(overlay.transform,owner,kind,null));Prepare();
+  start=Button(overlay.transform,"START",new Vector2(.27f,.045f),new Vector2(.73f,.115f),Primary);help=HelpIcon(()=>FocusHowTo.Open(overlay.transform,owner,kind,null));Prepare();
  }
+ // A small round question mark instead of a HELP button.
+ Button HelpIcon(UnityEngine.Events.UnityAction click){var go=ChainGame.Panel(overlay.transform,"Help",new Vector2(.05f,.047f),new Vector2(.19f,.113f),Color.clear);var button=go.AddComponent<Button>();button.transition=Selectable.Transition.None;button.onClick.AddListener(click);var icon=UiArt.IconImage(go.transform,"help",new Vector2(.12f,0f),new Vector2(.88f,1f));icon.color=new Color(1,1,1,.9f);return button;}
  void SelectLevel(int delta){if(playing)return;startLevel=level=Mathf.Clamp(startLevel+delta,1,FocusRules.Maximum(kind));flashPart=0;Prepare();}
  void Primary(){if(playing&&practice)Finish();else StartWithGuide();}
- public void StartWithGuide(){if(overlay==null||playing)return;if(FocusHowTo.Needed(owner,kind))FocusHowTo.Open(overlay.transform,owner,kind,Begin);else Begin();}
+ public void StartWithGuide(){if(overlay==null||playing)return;if(startLevel==1&&FocusHowTo.Needed(owner,kind))FocusHowTo.Open(overlay.transform,owner,kind,Begin);else Begin();}
  public void Begin(){if(overlay==null)return;SaveRun(false);flashPart=0;runOwner=owner;practice=MemorySettings.Practice;if(practice)earned.Clear();practiceRun=practice?PracticeSession.Begin(this,"Focus."+FocusRules.Names[kind],startLevel,true):null;runId=practice?null:FocusStats.Begin(runOwner,kind,startLevel);StopAllCoroutines();Remove(popup);popup=null;level=startLevel;score=correct=errors=streak=0;remaining=90;playing=true;transition=false;last=Time.realtimeSinceStartup;start.gameObject.SetActive(practice);start.GetComponentInChildren<Text>().text=practice?"Finish":"START";help.gameObject.SetActive(false);minus.interactable=plus.interactable=false;Earn("focus-first");Earn(FocusAchievements.First[kind]);Prepare();Feedback("GO!");}
  void Update(){if(overlay!=null && owner!=GameManager.AchievementUserId){Close();return;}float now=Time.realtimeSinceStartup;if(playing){if(popup==null)Tick(Mathf.Max(0,now-last));else if(practiceRun!=null)practiceRun.Tick(Mathf.Max(0,now-last));}last=now;if(message!=null && now>messageUntil)message.text="";}
  public void Tick(float elapsed){
@@ -54,13 +59,23 @@ public sealed class FocusGame : MonoBehaviour {
   }
   Hud();
  }
- void Hud(){if(clock==null)return;clock.text=practice?PracticeSession.Clock(this):Mathf.CeilToInt(remaining).ToString();clock.color=!practice&&remaining<=10?Red:Teal;levelText.text=level.ToString();scoreText.text=score.ToString();roundText.text=(practice?"Practice · ":"")+"Level "+(playing?level:startLevel)+(kind==2?" · "+(flashPart+1)+"/3":"");}
+ void Hud(){if(clock==null)return;clock.text=practice?PracticeSession.Clock(this):Mathf.CeilToInt(remaining).ToString();clock.color=!practice&&remaining<=10?Red:Deep(kind);levelText.text=level.ToString();scoreText.text=score.ToString();roundText.text=(practice?"Practice · ":"")+"Level "+(playing?level:startLevel)+(kind==2?" · "+(flashPart+1)+"/3":"");}
  void Feedback(string value){if(message!=null)message.text=value;messageUntil=Time.realtimeSinceStartup+1.2f;}
  void Award(bool right){if(right){if(practiceRun!=null)practiceRun.Progress(level);score++;correct++;streak=0;Feedback("+1");}else{errors++;streak++;if(kind==1)score--;Feedback(kind==1?"−1":"Try again");WrongFeedback.Vibrate();}Hud();if(!right&&kind==1&&score<=-10&&playing){lostFocus=true;Finish();lostFocus=false;}}
  bool lostFocus;
  void Prepare(){
   transition=false;flashWatching=false;arenas.Clear();for(int i=body.transform.childCount-1;i>=0;i--)Remove(body.transform.GetChild(i).gameObject);Hud();
-  if(kind==0){MathBoard();return;}if(kind==1){BoxesBoard();return;}NumbersBoard();
+  if(kind==0)MathBoard();else if(kind==1)BoxesBoard();else NumbersBoard();
+  if(!playing)ReadyCard();
+ }
+ // Before START the board shows what the game is about, in a picture and one line, plus the score to beat.
+ static readonly string[] Hints={"Solve as many sums as you can","Tap the wall before the ball hits it","Watch the numbers, then tap in order","Green goes up, red goes down"};
+ void ReadyCard(){
+  var card=ChainGame.Panel(body.transform,"Ready card",Vector2.zero,Vector2.one,new Color(1,1,1,.97f));var back=card.GetComponent<Image>();back.sprite=UiArt.Soft();back.type=Image.Type.Sliced;back.pixelsPerUnitMultiplier=2.4f;back.raycastTarget=false;
+  var tile=ChainGame.Panel(card.transform,"Game tile",new Vector2(.30f,.44f),new Vector2(.70f,.92f),Tones[kind]);var tileImage=tile.GetComponent<Image>();tileImage.sprite=UiArt.Soft();tileImage.type=Image.Type.Sliced;tileImage.pixelsPerUnitMultiplier=2.4f;tileImage.raycastTarget=false;
+  UiArt.IconImage(tile.transform,"focus_"+new[]{"math","boxes","flash","chain"}[kind],new Vector2(.06f,.06f),new Vector2(.94f,.94f));
+  var hint=Label(card.transform,Hints[kind],new Vector2(.06f,.26f),new Vector2(.94f,.42f),32,Deep(kind));hint.fontStyle=FontStyle.Bold;
+  if(best>=0)Label(card.transform,"Score to beat: "+best,new Vector2(.10f,.10f),new Vector2(.90f,.22f),28,Deep(kind));else Label(card.transform,"Press START",new Vector2(.10f,.10f),new Vector2(.90f,.22f),28,Deep(kind));
  }
  void NextLevel(){if(transition)return;transition=true;Feedback(kind==2 && flashPart<2?"Round complete!":"Level complete!");StartCoroutine(Advance());}
  IEnumerator Advance(){yield return new WaitForSecondsRealtime(.4f);if(!playing)yield break;if(kind==2 && flashPart<2){flashPart++;Prepare();yield break;}flashPart=0;int before=level;level=Mathf.Min(level+1,FocusRules.Maximum(kind));if(practiceRun!=null)practiceRun.Progress(level);Earn(FocusAchievements.Reached(kind,startLevel,before,level));Prepare();}
@@ -82,8 +97,8 @@ public sealed class FocusGame : MonoBehaviour {
   circle=Sprite.Create(texture,new Rect(0,0,size,size),new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect);circle.hideFlags=HideFlags.HideAndDontSave;return circle;
  }}
  public static Button NumberToken(Transform parent,int key,Vector2 centre,float diameter,bool circle){
-  Color colour=key>1000?Red:Green;var go=ChainGame.Panel(parent,"Token "+key,centre,centre,colour);var rect=(RectTransform)go.transform;rect.sizeDelta=new Vector2(diameter,diameter);var image=go.GetComponent<Image>();image.sprite=circle?Circle:ContentSelectorBar.Rounded();image.type=circle?Image.Type.Simple:Image.Type.Sliced;image.pixelsPerUnitMultiplier=4;
-  var inner=ChainGame.Panel(go.transform,"White centre",Vector2.zero,Vector2.one,Color.white).GetComponent<Image>();inner.rectTransform.offsetMin=new Vector2(6,6);inner.rectTransform.offsetMax=new Vector2(-6,-6);inner.sprite=image.sprite;inner.type=image.type;inner.pixelsPerUnitMultiplier=4;inner.raycastTarget=false;
+  Color colour=key>1000?Red:Green;var go=ChainGame.Panel(parent,"Token "+key,centre,centre,colour);var rect=(RectTransform)go.transform;rect.sizeDelta=new Vector2(diameter,diameter);var image=go.GetComponent<Image>();image.sprite=circle?Circle:UiArt.Soft();image.type=circle?Image.Type.Simple:Image.Type.Sliced;image.pixelsPerUnitMultiplier=2.4f;
+  var inner=ChainGame.Panel(go.transform,"White centre",Vector2.zero,Vector2.one,Color.white).GetComponent<Image>();inner.rectTransform.offsetMin=new Vector2(6,6);inner.rectTransform.offsetMax=new Vector2(-6,-6);inner.sprite=image.sprite;inner.type=image.type;inner.pixelsPerUnitMultiplier=2.4f;inner.raycastTarget=false;
   var text=ChainGame.Label(go.transform,(key%1000).ToString(),Vector2.zero,Vector2.one,Mathf.RoundToInt(diameter*.42f),colour);text.fontStyle=FontStyle.Bold;text.raycastTarget=false;var button=go.AddComponent<Button>();button.transition=Selectable.Transition.None;return button;
  }
  Button Token(int key,Vector2 centre,float diameter,bool circle){var button=NumberToken(body.transform,key,centre,diameter,circle);var text=button.GetComponentInChildren<Text>();button.onClick.AddListener(()=>Choose(key,button,text));return button;}
@@ -130,7 +145,7 @@ public sealed class FocusGame : MonoBehaviour {
   var catcher=body.GetComponent<FocusWallTarget>()??body.AddComponent<FocusWallTarget>();catcher.Tap=TapBoxArea;
   for(int a=0;a<spec[0];a++){
    var arena=new Arena{Target=spec[2]};arenas.Add(arena);Vector2 centre=spec[0]==1?new Vector2(.5f,.52f):a==2?new Vector2(.5f,.19f):new Vector2(a==0?.25f:.75f,spec[0]==3?.70f:.52f);
-   var box=ChainGame.Panel(body.transform,"Box "+(a+1),centre,centre,new Color32(249,252,252,255));((RectTransform)box.transform).sizeDelta=new Vector2(side,side);arena.Box=(RectTransform)box.transform;
+   var box=ChainGame.Panel(body.transform,"Box "+(a+1),centre,centre,new Color32(249,252,252,255));{var boxImage=box.GetComponent<Image>();boxImage.sprite=UiArt.Soft();boxImage.type=Image.Type.Sliced;boxImage.pixelsPerUnitMultiplier=2.6f;box.AddComponent<Mask>().showMaskGraphic=true;}((RectTransform)box.transform).sizeDelta=new Vector2(side,side);arena.Box=(RectTransform)box.transform;
    for(int s=0;s<4;s++){
     int wall=s;Vector2 min=s==0?new Vector2(0,.95f):s==1?new Vector2(.95f,0):Vector2.zero,max=s==0?Vector2.one:s==1?Vector2.one:s==2?new Vector2(1,.05f):new Vector2(.05f,1);
     var visible=ChainGame.Panel(box.transform,"Wall "+s,min,max,new Color32(192,215,217,255)).GetComponent<Image>();visible.raycastTarget=false;arena.Walls[s]=visible;

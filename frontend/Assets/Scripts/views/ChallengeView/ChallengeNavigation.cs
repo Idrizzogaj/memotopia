@@ -446,9 +446,9 @@ public class ChallengeNavigation : MonoBehaviour
             textRect.offsetMin = new Vector2(24f, 8f); textRect.offsetMax = new Vector2(-24f, -8f);
             var text = textObject.GetComponent<Text>();
 #if UNITY_2022_2_OR_NEWER
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.font = UiArt.Font;
 #else
-            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.font = UiArt.Font;
 #endif
             text.alignment = TextAnchor.MiddleCenter;
             text.color = Color.white;

@@ -37,9 +37,9 @@ public class CreatorPage : MonoBehaviour
         if (menu == null || menu.sideMenu == null) return;
         if (overlay != null) { overlay.SetActive(true); overlay.transform.SetAsLastSibling(); return; }
 #if UNITY_2022_2_OR_NEWER
-        font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        font = UiArt.Font;
 #else
-        font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        font = UiArt.Font;
 #endif
         var canvas = menu.sideMenu.GetComponentInParent<Canvas>().rootCanvas;
         overlay = new GameObject("MeetTheCreator", typeof(RectTransform), typeof(Image));

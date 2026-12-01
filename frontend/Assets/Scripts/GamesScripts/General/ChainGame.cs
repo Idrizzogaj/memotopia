@@ -345,9 +345,9 @@ public sealed class ChainGame : GamesScript
     }
     internal static Font Font {get {
 #if UNITY_2022_2_OR_NEWER
-        return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        return UiArt.Font;
 #else
-        return Resources.GetBuiltinResource<Font>("Arial.ttf");
+        return UiArt.Font;
 #endif
     }}
     public static GameObject Panel(Transform parent,string name,Vector2 min,Vector2 max,Color color) {

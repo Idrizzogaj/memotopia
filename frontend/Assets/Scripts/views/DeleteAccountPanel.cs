@@ -27,9 +27,9 @@ public class DeleteAccountPanel : MonoBehaviour
         _userApi = gameObject.GetComponent<UserAPIController>();
         if (_userApi == null) _userApi = gameObject.AddComponent<UserAPIController>();
         #if UNITY_2022_2_OR_NEWER
-        _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        _font = UiArt.Font;
 #else
-        _font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        _font = UiArt.Font;
 #endif
 
         var canvas = accountScreen.GetComponentInParent<Canvas>();

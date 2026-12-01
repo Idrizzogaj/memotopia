@@ -1,0 +1,72 @@
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+
+// Renders the refreshed Training hub, the challenge game picker and the four Focus games to PNG files, so the look can be
+// reviewed without a phone:  Unity -batchmode -executeMethod UiRefreshPreview.Run   (needs graphics, so no -nographics).
+public static class UiRefreshPreview {
+ const string Out = "../UiRefreshReview/";
+ static GameObject root; static Camera cam; static RectTransform rect;
+
+ static void Stage(int w, int h) {
+  if (root != null) Object.DestroyImmediate(root);
+  if (cam != null) Object.DestroyImmediate(cam.gameObject);
+  root = new GameObject("UI refresh preview", typeof(RectTransform), typeof(Canvas));
+  rect = (RectTransform)root.transform; rect.sizeDelta = new Vector2(w, h);
+  var canvas = root.GetComponent<Canvas>(); canvas.renderMode = RenderMode.WorldSpace;
+  cam = new GameObject("Preview camera", typeof(Camera)).GetComponent<Camera>();
+  cam.orthographic = true; cam.orthographicSize = h / 2f; cam.transform.position = new Vector3(0, 0, -20); cam.nearClipPlane = .1f; cam.farClipPlane = 1000;
+  cam.cullingMask = 1 << 30; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.white; canvas.worldCamera = cam;
+ }
+
+ static void Capture(string name, int w, int h) {
+  foreach (var t in root.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 30;
+  foreach (var g in root.GetComponentsInChildren<Graphic>(true)) g.SetAllDirty();
+  Canvas.ForceUpdateCanvases();
+  var target = new RenderTexture(w, h, 24); cam.targetTexture = target; cam.Render();
+  var prior = RenderTexture.active; RenderTexture.active = target;
+  var tex = new Texture2D(w, h, TextureFormat.RGBA32, false); tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply();
+  Directory.CreateDirectory(Out); File.WriteAllBytes(Out + name + ".png", tex.EncodeToPNG());
+  cam.targetTexture = null; RenderTexture.active = prior; Object.DestroyImmediate(tex); Object.DestroyImmediate(target);
+  Debug.Log("UI_REFRESH_SAVED " + name);
+ }
+
+ public static void Run() {
+  Assets.Script.Constants.UserConstants.s_user = new Assets.Script.Models.User { id = 1999999966 };
+  // 1) The Training hub (Memory + Focus) and the challenge game picker, on the real menu scene.
+  EditorSceneManager.OpenScene("Assets/_Scenes/GameMenu.unity");
+  var menu = Object.FindObjectOfType<MenuNavigation>();
+  var challenge = Resources.FindObjectsOfTypeAll<ChallengeNavigation>().FirstOrDefault(n => n.gameObject.scene.IsValid());
+  Stage(945, 2048);
+  var training = (RectTransform)menu.trainingScreen.transform;
+  training.SetParent(rect, false); training.anchorMin = Vector2.zero; training.anchorMax = Vector2.one; training.offsetMin = training.offsetMax = Vector2.zero; training.gameObject.SetActive(true);
+  var host = new GameObject("ContentSelectorBar", typeof(RectTransform)); host.transform.SetParent(training, false);
+  var bar = host.AddComponent<ContentSelectorBar>();
+  var build = (System.Collections.IEnumerator)typeof(ContentSelectorBar).GetMethod("Build", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(bar, new object[] { training });
+  while (build.MoveNext()) { }
+  Capture("hub-phone", 945, 2048);
+  training.gameObject.SetActive(false);
+  if (challenge != null) {
+   TrainingHubLayout.ApplyChallenge(challenge);
+   var screen = (RectTransform)challenge.challengeGameScreen.transform;
+   screen.SetParent(rect, false); screen.anchorMin = Vector2.zero; screen.anchorMax = Vector2.one; screen.offsetMin = screen.offsetMax = Vector2.zero; screen.gameObject.SetActive(true);
+   Capture("challenge-phone", 945, 2048);
+  }
+  // 2) The four Focus games, before START and right after it.
+  EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+  string[] names = { "math", "boxes", "flash", "chain" };
+  var flags = BindingFlags.NonPublic | BindingFlags.Instance;
+  for (int kind = 0; kind < 4; kind++) {
+   Stage(800, 1734);
+   var game = FocusGame.Open(rect, kind);
+   Capture("focus-" + names[kind] + "-ready", 800, 1734);
+   game.Begin();
+   Capture("focus-" + names[kind] + "-play", 800, 1734);
+   typeof(FocusGame).GetMethod("Close", BindingFlags.Public | BindingFlags.Instance).Invoke(game, null);
+  }
+  Debug.Log("UI_REFRESH_PREVIEW_DONE");
+ }
+}

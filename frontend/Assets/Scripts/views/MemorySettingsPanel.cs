@@ -35,9 +35,9 @@ public class MemorySettingsPanel : MonoBehaviour
     {
         if (overlay!=null) { overlay.SetActive(true); overlay.transform.SetAsLastSibling(); Rebuild(); return; }
 #if UNITY_2022_2_OR_NEWER
-        font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        font=UiArt.Font;
 #else
-        font=Resources.GetBuiltinResource<Font>("Arial.ttf");
+        font=UiArt.Font;
 #endif
         var canvas=GetComponent<MenuNavigation>().sideMenu.GetComponentInParent<Canvas>().rootCanvas;
         overlay=new GameObject("MemorySettings",typeof(RectTransform),typeof(Image));
