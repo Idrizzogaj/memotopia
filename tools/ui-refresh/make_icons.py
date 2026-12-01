@@ -184,6 +184,57 @@ def help_icon(accent):
     text(d, '?', 256, 262, 330, accent)
     return im
 
+# ---------- Settings ----------
+def set_pictures(accent):
+    im = canvas(); d = ImageDraw.Draw(im)
+    rr(d, (50, 90, 462, 422), 64, WHITE)
+    circle(d, 340, 196, 38, accent)
+    d.polygon([(px(92), px(372)), (px(210), px(210)), (px(300), px(372))], fill=accent)
+    d.polygon([(px(250), px(372)), (px(342), px(268)), (px(420), px(372))], fill=accent)
+    return im
+
+def set_words(accent):
+    im = canvas(); d = ImageDraw.Draw(im)
+    rr(d, (50, 90, 462, 422), 64, WHITE)
+    text(d, 'Aa', 256, 262, 190, accent)
+    return im
+
+def set_numbers(accent):
+    im = canvas(); d = ImageDraw.Draw(im)
+    rr(d, (50, 90, 462, 422), 64, WHITE)
+    text(d, '123', 256, 262, 170, accent)
+    return im
+
+def set_mix(accent):
+    im = canvas(); d = ImageDraw.Draw(im)
+    rr(d, (70, 70, 442, 442), 84, WHITE)
+    for x, y in ((170, 170), (342, 170), (256, 256), (170, 342), (342, 342)):
+        circle(d, x, y, 29, accent)
+    return im
+
+def set_deck(accent):
+    im = canvas(); d = ImageDraw.Draw(im)
+    rr(d, (118, 52, 394, 460), 56, WHITE)
+    circle(d, 226, 232, 36, accent); circle(d, 286, 232, 36, accent)
+    d.polygon([(px(194), px(250)), (px(318), px(250)), (px(256), px(326))], fill=accent)
+    return im
+
+def set_practice(accent):
+    im = canvas(); d = ImageDraw.Draw(im)
+    rr(d, (222, 36, 290, 100), 20, WHITE)
+    circle(d, 256, 288, 188, WHITE)
+    line(d, [(256, 288), (256, 176)], 30, accent)
+    line(d, [(256, 288), (334, 332)], 30, accent)
+    return im
+
+def set_lock(accent):
+    im = canvas(); d = ImageDraw.Draw(im)
+    d.arc([px(150), px(46), px(362), px(300)], 180, 360, fill=WHITE, width=px(46))
+    d.rectangle([px(150), px(173), px(196), px(240)], fill=WHITE); d.rectangle([px(316), px(173), px(362), px(240)], fill=WHITE)
+    rr(d, (110, 220, 402, 456), 56, WHITE)
+    circle(d, 256, 318, 30, accent); rr(d, (240, 330, 272, 396), 14, accent)
+    return im
+
 ICONS = {
     # name: (drawer, accent)
     'memory_pairs': (pairs, (28, 168, 205, 255)),
@@ -196,6 +247,13 @@ ICONS = {
     'focus_flash': (focus_flash, (60, 170, 90, 255)),
     'focus_chain': (focus_chain, (60, 110, 225, 255)),
     'help': (help_icon, (106, 28, 225, 255)),
+    'set_pictures': (set_pictures, (28, 168, 205, 255)),
+    'set_words': (set_words, (214, 24, 90, 255)),
+    'set_numbers': (set_numbers, (240, 138, 40, 255)),
+    'set_mix': (set_mix, (60, 170, 90, 255)),
+    'set_deck': (set_deck, (190, 25, 55, 255)),
+    'set_practice': (set_practice, (106, 28, 225, 255)),
+    'set_lock': (set_lock, (150, 150, 165, 255)),
 }
 
 if __name__ == '__main__':

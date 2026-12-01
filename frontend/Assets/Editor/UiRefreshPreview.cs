@@ -69,4 +69,30 @@ public static class UiRefreshPreview {
   }
   Debug.Log("UI_REFRESH_PREVIEW_DONE");
  }
+
+ // Renders the Settings screen in three states: locked (new player), unlocked with a mix, and The Deck - each at the top and scrolled down.
+ public static void RunSettings() {
+  Assets.Script.Constants.UserConstants.s_user = new Assets.Script.Models.User { id = 1999999966 };
+  EditorSceneManager.OpenScene("Assets/_Scenes/GameMenu.unity");
+  var menu = Object.FindObjectOfType<MenuNavigation>();
+  Stage(945, 2048);
+  MemorySettingsPanel.Ensure(menu);
+  var panel = menu.GetComponent<MemorySettingsPanel>();
+  panel.Open();
+  var overlay = GameObject.Find("MemorySettings");
+  overlay.transform.SetParent(rect, false);
+  var scroll = overlay.GetComponentInChildren<ScrollRect>();
+  System.Action<string> shoot = name => {
+   Canvas.ForceUpdateCanvases(); scroll.content.anchoredPosition = Vector2.zero; Capture(name + "-top", 945, 2048);
+   Canvas.ForceUpdateCanvases(); scroll.content.anchoredPosition = new Vector2(0, Mathf.Max(0, scroll.content.rect.height - scroll.viewport.rect.height)); Capture(name + "-bottom", 945, 2048);
+   scroll.content.anchoredPosition = Vector2.zero;
+  };
+  shoot("settings-new");
+  foreach (var key in new[] { "memory-athlete", "tip-major-system" }) { GameManager.UnlockAchievement(key); GameManager.ConfirmAchievement(key); }
+  CardFaces.Selected = CardFaces.Choice.Images | CardFaces.Choice.Words; MemorySettings.Practice = true;
+  panel.Open(); shoot("settings-athlete");
+  CardFaces.Selected = CardFaces.Choice.Deck; MemorySettings.DeckMode = DeckDisplay.Cards;
+  panel.Open(); shoot("settings-deck");
+  Debug.Log("UI_REFRESH_PREVIEW_DONE");
+ }
 }
