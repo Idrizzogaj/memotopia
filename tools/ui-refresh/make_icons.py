@@ -169,12 +169,15 @@ def focus_flash(accent):
     return im
 
 def focus_chain(accent):
+    # rounded squares, like the number tiles of the Focus Chain game
     im = canvas(); d = ImageDraw.Draw(im)
-    pts = [(110, 370), (256, 190), (402, 330)]
+    pts = [(110, 372), (256, 176), (402, 332)]
     line(d, pts, 20, (255, 255, 255, 200))
     for k, (x, y) in enumerate(pts):
-        circle(d, x, y, 76, WHITE)
-        circle(d, x, y, 56, accent if k % 2 == 0 else (255, 255, 255, 255))
+        h = 76
+        rr(d, (x - h, y - h, x + h, y + h), 36, WHITE)
+        h2 = 54
+        rr(d, (x - h2, y - h2, x + h2, y + h2), 22, accent if k % 2 == 0 else (255, 255, 255, 255))
         text(d, str(k + 1), x, y + 2, 80, WHITE if k % 2 == 0 else accent)
     return im
 
