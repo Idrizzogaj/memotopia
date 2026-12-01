@@ -40,7 +40,7 @@ export class SprintService {
             const recent=await manager.query(`SELECT COUNT(*)::int AS n FROM sprint_battle WHERE "ownerId"=$1 AND "createdAt">now()-interval '1 minute'`,[user]);
             if(Number(recent[0].n)>=5)throw new ConflictException('Please wait before inviting again');
             // Older clients keep their recorded-pace flow. Version2 always requires consent.
-            if(body.version===2){battle.state.version=2;battle.state.invitation='pending';battle.state.invitationExpires=Date.now()+86400000;
+            if(body.version===2){battle.state.version=2;battle.state.invitation='pending';battle.state.invitationExpires=Date.now()+(body.live?86400000:604800000);
                 battle.state.live=!!body.live && await this.social.isOnline(manager,user,body.recipientId) && await this.social.isOnline(manager,body.recipientId,user);
             }
             return manager.getRepository(SprintBattle).save(battle);
@@ -90,7 +90,7 @@ export class SprintService {
         return this.change(user,id,battle=>{
             const leg=battle.state.legs[battle.state.legs.length-1];
             if(battle.state.done || leg.results[user])return;
-            this.accepted(battle);
+            this.accepted(battle,user);
             if(battle.state.done || battle.state.chooser!==null || leg.results[user])throw new ConflictException('Round not playable');
             const pacer=leg.pacer || battle.ownerId;
             if(!battle.state.live && user!==pacer && !leg.results[pacer])throw new ConflictException('Waiting for pace setter');
@@ -111,7 +111,7 @@ export class SprintService {
             // A late receipt must acknowledge an already forfeited match, never trap
             // the other phone in a permanent409/outbox loop or award statistics twice.
             if(state.done && (state.endReason || state.legs.some(l=>!l.results[battle.ownerId] || !l.results[battle.recipientId])))return;
-            this.accepted(battle);
+            this.accepted(battle,user);
             if(leg.results[user]){
                 const fingerprint=(r:SprintResult)=>JSON.stringify([r.completed,r.correct,r.turns,r.errors,r.roundMs,r.trace.map(p=>[p.ms,p.units])]);
                 if(fingerprint(leg.results[user])===fingerprint(result))return;
@@ -150,8 +150,13 @@ export class SprintService {
             battle.state.forfeitedId=battle.state.winner===0?0:battle.state.winner===battle.ownerId?battle.recipientId:battle.ownerId;
         });
     }
-    private accepted(battle:SprintBattle):void {
-        if(battle.state.invitation && battle.state.invitation!=='accepted')throw new ConflictException('Invitation has not been accepted');
+    private accepted(battle:SprintBattle,user?:number):void {
+        const state=battle.state;
+        if(state.invitation && state.invitation!=='accepted'){
+            // The sender plays their own round straight away (recorded pace) while the invitation waits; everything else needs acceptance.
+            if(state.invitation==='pending' && !state.live && !state.done && user!==undefined && user===battle.ownerId)return;
+            throw new ConflictException('Invitation has not been accepted');
+        }
     }
     private async expire():Promise<void>{
         await this.connection.query(`UPDATE sprint_battle SET state=jsonb_set(state,'{reactions}',COALESCE((SELECT jsonb_agg(r) FROM jsonb_array_elements(state->'reactions') r WHERE (r->>'at')::bigint>$1),'[]'::jsonb)) WHERE EXISTS(SELECT 1 FROM jsonb_array_elements(COALESCE(state->'reactions','[]'::jsonb)) r WHERE (r->>'at')::bigint<=$1)`,[Date.now()-600000]);
@@ -159,6 +164,8 @@ export class SprintService {
         await this.connection.query('UPDATE player_social SET "onlineUntil"=0 WHERE "onlineUntil">0 AND "onlineUntil"<$1',[Date.now()]);
         await this.connection.query('DELETE FROM player_friend WHERE NOT accepted AND "requestedAt"<$1',[Date.now()-604800000]);
         await this.connection.query(`DELETE FROM sprint_battle WHERE state->>'invitation' IN ('declined','expired','blocked','withdrawn') AND "updatedAt"<now()-interval '30 days'`);
+        // Matches are kept for one week only.
+        await this.connection.query(`DELETE FROM sprint_battle WHERE "updatedAt"<now()-interval '7 days'`);
     }
     async respond(user:number,id:number,accept:boolean):Promise<SprintBattle>{
         if(typeof accept!=='boolean')throw new BadRequestException();

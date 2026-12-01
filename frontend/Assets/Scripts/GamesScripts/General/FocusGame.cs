@@ -88,7 +88,7 @@ public sealed class FocusGame : MonoBehaviour {
   questionIndex=0;questionText=Label(body.transform,"",new Vector2(.03f,.76f),new Vector2(.97f,.96f),68,ChainGame.Ink);answerText=Label(body.transform,"?",new Vector2(.12f,.62f),new Vector2(.88f,.78f),52,Teal);
   var keys=new[]{"1","2","3","4","5","6","7","8","9","Clear","0","OK"};for(int i=0;i<keys.Length;i++){string key=keys[i];int col=i%3,row=i/3;var button=Button(body.transform,key,new Vector2(.04f+col*.31f,.04f+(3-row)*.14f),new Vector2(.32f+col*.31f,.165f+(3-row)*.14f),()=>MathKey(key));if(key!="OK")button.image.color=new Color32(237,245,245,255);}NewQuestion();
  }
- void NewQuestion(){sum=FocusRules.Question(level,random);answer="";questionText.text=sum.A+" "+sum.Operator+" "+sum.B;answerText.text="?";rule.text="Up to "+sum.Limit+"  ·  "+(questionIndex+1)+" / "+sum.Count;}
+ void NewQuestion(){sum=FocusRules.Question(level,random);answer="";questionText.text=sum.Operator=="%"?sum.B+"% of "+sum.A:sum.A+" "+sum.Operator+" "+sum.B;answerText.text="?";rule.text="Up to "+sum.Limit+"  ·  "+(questionIndex+1)+" / "+sum.Count;}
  public void MathKey(string key){if(!playing || transition)return;
   if(key=="Clear")answer="";
   else if(key=="OK"){int parsed;if(!int.TryParse(answer,out parsed))return;if(parsed==sum.Answer){Award(true);questionIndex++;if(questionIndex>=sum.Count){NextLevel();return;}NewQuestion();}else{Award(false);answer="";}}

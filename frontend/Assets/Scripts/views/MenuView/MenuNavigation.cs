@@ -178,8 +178,7 @@ public class MenuNavigation : MonoBehaviour
     }
     public void GoGlobalScore()
     {
-        statisticsScreen.SetActive(false);
-        globalScoreScreen.SetActive(true);
+        GlobalTop100.Open(this); // the first 100 players, in code; the old scene screen stays as it was
     }
 
     public void GoBackToStatistics()

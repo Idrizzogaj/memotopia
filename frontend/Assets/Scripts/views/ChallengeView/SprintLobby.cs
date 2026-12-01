@@ -33,7 +33,7 @@ public sealed class SprintLobby : MonoBehaviour {
  }
  public void Create(string game,int tier,int opponent){
   if(creating || !CanStart())return;creating=true;
-  api.Request<SprintBattleView>("",JsonUtility.ToJson(new SprintCreate{game=game,tier=tier,recipientId=opponent,mode=match?"match":"single",live=LiveChallenges.IsOnline(opponent)}),battle=>{creating=false;OpenBattle(battle);},error=>{creating=false;Message(error);});
+  api.Request<SprintBattleView>("",JsonUtility.ToJson(new SprintCreate{game=game,tier=tier,recipientId=opponent,mode=match?"match":"single",live=LiveChallenges.IsOnline(opponent)}),battle=>{creating=false;OpenBattle(battle);if(!battle.live && Actionable(battle) && !SprintRuntime.Active && CanStart())SprintRuntime.Begin(battle,null);},error=>{creating=false;Message(error);});
  }
  private void Start(){RetryPending();refreshAt=Time.unscaledTime;if(Latest!=null){var battle=Latest;Latest=null;Open();ShowBattle(battle);}}
  private bool CanStart(){
@@ -104,7 +104,8 @@ public sealed class SprintLobby : MonoBehaviour {
   navigation.challengeAPIController.GetHistory(response=>{if(owner==GameManager.AchievementUserId)history=response.history??new History[0];finish();},error=>finish());
  }
  private bool Actionable(SprintBattleView battle){
-  int user=GameManager.AchievementUserId;if(battle.done)return false;if(battle.invitation=="pending")return battle.recipientId==user;if(battle.chooser==user)return true;if(battle.chooser!=0 || battle.legs==null || battle.legs.Length==0)return false;
+  int user=GameManager.AchievementUserId;if(battle.done)return false;if(battle.invitation=="pending"){if(battle.recipientId==user)return true;var first=battle.legs==null||battle.legs.Length==0?null:battle.legs.Last();return !battle.live && battle.ownerId==user && first!=null && first.ownerResult==null;} // the sender plays first, then sends it on
+  if(battle.chooser==user)return true;if(battle.chooser!=0 || battle.legs==null || battle.legs.Length==0)return false;
   var leg=battle.legs.Last();int pacer=leg.pacer==0?battle.ownerId:leg.pacer;
   bool played=user==battle.ownerId?leg.ownerResult!=null:leg.recipientResult!=null;bool pace=pacer==battle.ownerId?leg.ownerResult!=null:leg.recipientResult!=null;
   return !played && (battle.live || user==pacer || pace);
@@ -195,7 +196,10 @@ public sealed class SprintLobby : MonoBehaviour {
     if(user==battle.recipientId){
      Consent(detailScroll.content,"Yes",()=>LiveChallenges.Current.Respond(battle,true));
      Consent(detailScroll.content,"No",()=>LiveChallenges.Current.Respond(battle,false));
-    }else SprintUi.Note(detailScroll.content,"Invitation sent · Waiting for acceptance");
+    }else{
+     if(Actionable(battle))GameChoices(detailScroll.content,new[]{battle.legs.Last().game},game=>{if(SprintRuntime.Active || !CanStart())return;SprintRuntime.Begin(battle,null);});
+     SprintUi.Note(detailScroll.content,Actionable(battle)?"Play your round now. It is sent when you are done.":"Sent · Waiting for acceptance");
+    }
    }else if(battle.chooser==user){
     var games=ChallengeSprintRules.Games.Where(g=>(battle.says || g!="Says") && !battle.legs.Any(l=>l.game==g)).ToArray();GameChoices(detailScroll.content,games,game=>{if(creating)return;creating=true;api.Request<SprintBattleView>("/"+battle.id+"/game",JsonUtility.ToJson(new SprintChoose{game=game}),updated=>{creating=false;ShowBattle(updated);},error=>{creating=false;Message(error);});});
    }else if(Actionable(battle))GameChoices(detailScroll.content,new[]{battle.legs.Last().game},game=>{if(SprintRuntime.Active || !CanStart())return;SprintRuntime.Begin(battle,null);});

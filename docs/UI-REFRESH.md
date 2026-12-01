@@ -25,6 +25,15 @@ Memory is played with pictures only. Focus gets its own rainbow colours. Fewer w
 - Settings choices are soft pills (purple when chosen) instead of "[x]" text; statistics cards use the new icons and colours.
 - Focus: wrong answers cost 1 point in all four games, "Score · best N" in the header, "Score to beat" on the ready card (same rules as commit 75bd1fa on `codex/focus-2.1.0`).
 
+## Round 2 (owner feedback, same day)
+- **Challenge flow as before:** pick an opponent and a game, the sender plays the round straight away (recorded pace) and sends it on; the opponent still gets Yes/No. Live challenges (opponent online) are unchanged. Server: `accepted(battle,user)` lets the sender start and submit while the invitation is pending (not for live); invitations for non-live battles last 7 days.
+- **Matches older than one week are deleted** (`sprint.service.ts`, `expire()`).
+- **Global score shows the first 100** (`views/GlobalTop100.cs`, opened from `MenuNavigation.GoGlobalScore`), own place marked.
+- **Live challenge:** in the last ten seconds a faint green (ahead) or red (behind) wash breathes every two seconds (`SprintRuntime.cs`, `pulse`).
+- **Math** gets percent questions ("25% of 80") at level 8 (`FocusRules.Question`).
+- **Simpler artwork:** icons have fewer lines (`make_icons.py`), the Major System pictures are flattened to about six colours (`restyle_major.py`, source = released pictures at `fa01557`).
+- Account clean-up of old test accounts is NOT done: `backend/tools/list-accounts.sql` is a read-only listing for the owner to mark which accounts are real.
+
 ## Behaviour changes (not only visual)
 - The "chips" bar (Images / Help / Words / Numbers / Random / Deck) no longer shows on the Training screen.
 - In the challenge menu only the pictures tier (tier 6, Easy) can be started. The server and the tier rules are untouched.

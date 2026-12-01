@@ -134,10 +134,22 @@ def says(accent):
 
 # ---------- Focus ----------
 def math_icon(accent):
+    # the four signs are drawn as shapes (not text) so they sit exactly in the middle of their circles
     im = canvas(); d = ImageDraw.Draw(im)
-    for s, cx, cy, sz in (('+', 150, 160, 190), ('−', 366, 160, 190), ('×', 150, 366, 190), ('÷', 366, 366, 190)):
+    def bar(cx, cy, w, h, ang=0):
+        layer = Image.new('RGBA', (W, W), (0, 0, 0, 0)); ld = ImageDraw.Draw(layer)
+        ld.rounded_rectangle([px(cx - w / 2), px(cy - h / 2), px(cx + w / 2), px(cy + h / 2)], px(h / 2), fill=accent)
+        im.alpha_composite(layer.rotate(ang, center=(px(cx), px(cy)), resample=Image.BICUBIC))
+    for kind, cx, cy in (('+', 150, 160), ('-', 366, 160), ('x', 150, 366), ('/', 366, 366)):
         circle(d, cx, cy, 96, WHITE)
-        text(d, s, cx, cy - 6, sz * .72, accent)
+        if kind == '+':
+            bar(cx, cy, 78, 20); bar(cx, cy, 78, 20, 90)
+        elif kind == '-':
+            bar(cx, cy, 78, 20)
+        elif kind == 'x':
+            bar(cx, cy, 82, 20, 45); bar(cx, cy, 82, 20, -45)
+        else:
+            bar(cx, cy, 78, 20); circle(d, cx, cy - 34, 12, accent); circle(d, cx, cy + 34, 12, accent)
     return im
 
 def focus_boxes(accent):

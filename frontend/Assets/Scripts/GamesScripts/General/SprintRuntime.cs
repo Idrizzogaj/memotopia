@@ -23,6 +23,7 @@ public sealed class SprintRuntime : MonoBehaviour {
  private GameObject stageRoot,stageTemplate,templateHolder;private ChainGame chainGame;
  private int owner;private bool transition,ending,introStarting,paced,cancelling,closed;private SprintAPI api;private GameObject quitDialog;private Button retry;
  private float progressAt;private bool progressBusy;private int liveUnits;
+ private Image pulse; // live rounds: a faint green or red wash in the last ten seconds, breathing every two seconds
  private Button waitingBack;private Canvas hud;private Text timer,cue,status;private Image lead;private RectTransform paceTrack,paceCentre;private bool verticalPace;private GameObject introCover;private float cueUntil;
  private readonly HashSet<string> solved=new HashSet<string>();
  private SprintTrace[] opponent=new SprintTrace[0];private Action<SprintBattleView> finished;
@@ -49,6 +50,7 @@ public sealed class SprintRuntime : MonoBehaviour {
   var root=new GameObject("Sprint HUD",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));root.transform.SetParent(transform,false);
   hud=root.GetComponent<Canvas>();hud.renderMode=RenderMode.ScreenSpaceOverlay;hud.sortingOrder=100;
   var scaler=root.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(800,1400);
+  pulse=ChainGame.Panel(root.transform,"Live pulse",Vector2.zero,Vector2.one,Color.clear).GetComponent<Image>();pulse.raycastTarget=false;pulse.transform.SetAsFirstSibling();
   timer=ChainGame.Label(root.transform,"90",new Vector2(.43f,.91f),new Vector2(.57f,.96f),38,ChainGame.Ink);timer.gameObject.SetActive(Game=="Chain" || Game=="Says");
   status=ChainGame.Label(root.transform,"",new Vector2(.1f,.86f),new Vector2(.9f,.90f),22,ChainGame.Ink);
   cue=ChainGame.Label(root.transform,"",new Vector2(.05f,.40f),new Vector2(.95f,.63f),72,ChainGame.Ink);cue.fontStyle=FontStyle.Bold;
@@ -164,6 +166,7 @@ public sealed class SprintRuntime : MonoBehaviour {
    },error=>{if(this==null || closed)return;progressBusy=false;SetConnecting(true);},3);
   }
   int gap=own-(Battle.live?liveUnits:ChallengeSprintRules.OpponentAt(opponent,90000-remaining));
+  if(pulse!=null){if(Battle.live && remaining>0 && remaining<=10000 && gap!=0){float breath=.5f+.5f*Mathf.Sin(Time.unscaledTime*Mathf.PI);pulse.color=gap>0?new Color(.1f,.75f,.3f,Mathf.Lerp(.05f,.2f,breath)):new Color(.9f,.15f,.2f,Mathf.Lerp(.05f,.2f,breath));}else pulse.color=Color.clear;}
   if(paced || Battle.live){float fraction=Mathf.Clamp(gap/20f,-1,1);lead.rectTransform.anchorMin=verticalPace?new Vector2(0,.5f+Mathf.Min(0,fraction)*.5f):new Vector2(.5f+Mathf.Min(0,fraction)*.5f,0);lead.rectTransform.anchorMax=verticalPace?new Vector2(1,.5f+Mathf.Max(0,fraction)*.5f):new Vector2(.5f+Mathf.Max(0,fraction)*.5f,1);lead.color=Color.Lerp(new Color(.65f,.65f,.65f),gap>=0?new Color(.05f,.7f,.25f):new Color(.9f,.1f,.15f),Mathf.Abs(fraction));status.text=gap==0?"Level":gap>0?"Ahead +"+gap:"Behind "+gap;}
   else status.text="Set the pace!";
   if(State.Finished){if(connecting)Cancel(true);else{ending=true;StartCoroutine(Submit());}}

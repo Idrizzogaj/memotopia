@@ -25,10 +25,11 @@ public static class FocusRules {
  public sealed class Sum {public int A,B,Answer,Count,Limit;public string Operator;}
  public static Sum Question(int level,System.Random random){
   int limit=level<=2?20:level<=4?50:level<=7?100:200;
-  string op=level==1||level==3?"+":level==2||level==4?"−":level==5?"×":level==6?"÷":new[]{"+","−","×","÷"}[random.Next(4)];
+  string op=level==1||level==3?"+":level==2||level==4?"−":level==5?"×":level==6?"÷":level>=8?new[]{"+","−","×","÷","%"}[random.Next(5)]:new[]{"+","−","×","÷"}[random.Next(4)]; // percent joins at the top level
   int a,b,answer;
   if(op=="+"){a=random.Next(1,limit);b=random.Next(1,limit-a+1);answer=a+b;}
   else if(op=="−"){a=random.Next(2,limit+1);b=random.Next(1,a+1);answer=a-b;}
+  else if(op=="%"){int[] steps={10,20,25,50,75};b=steps[random.Next(steps.Length)];int unit=b%25==0?4:b%20==0?5:10;a=unit*random.Next(1,Math.Max(2,limit/unit/2));answer=a*b/100;} // "25% of 80": the answer is always a whole number
   else if(op=="×"){a=random.Next(2,Math.Min(12,limit/2)+1);b=random.Next(2,Math.Min(12,limit/a)+1);answer=a*b;}
   else{b=random.Next(2,13);answer=random.Next(1,limit/b+1);a=b*answer;}
   return new Sum{A=a,B=b,Answer=answer,Count=level<7?5:10,Limit=limit,Operator=op};
