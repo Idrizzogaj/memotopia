@@ -65,17 +65,23 @@ public static class DailyStreak
     }
 
     // One short coach tip a day, the same all day. The tips live in Resources/CoachTips.txt, one per line.
-    public static string TipOfTheDay()
+    public static string TipOfTheDay() { return Tip(false); }
+    // A different tip on every app start (used on the start-up screen).
+    public static string RandomTip() { return Tip(true); }
+
+    static string Tip(bool random)
     {
+        const string fallback = "Turn what you want to remember into a picture.";
         var asset = Resources.Load<TextAsset>("CoachTips");
-        if (asset == null) return "Turn what you want to remember into a picture.";
+        if (asset == null) return fallback;
         var list = new System.Collections.Generic.List<string>();
         foreach (var raw in asset.text.Split('\n'))
         {
             var line = raw.Trim();
             if (line.Length > 3 && char.IsDigit(line[0]) && char.IsDigit(line[1]) && line[2] == ' ') list.Add(line.Substring(3).Trim());
         }
-        return list.Count == 0 ? "Turn what you want to remember into a picture." : list[Today() % list.Count];
+        if (list.Count == 0) return fallback;
+        return list[random ? UnityEngine.Random.Range(0, list.Count) : Today() % list.Count];
     }
 
     // ---------- Home card
