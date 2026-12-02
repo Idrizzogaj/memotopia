@@ -99,7 +99,7 @@ public sealed class SprintRuntime : MonoBehaviour {
   if(State!=null)yield break;
   if(introStarting){while(State==null && !ending)yield return null;yield break;}
   introStarting=true;
-  if(Battle.live)cue.text="Waiting for opponent";
+  if(Battle.live)cue.text="Waiting for your opponent to join...";
   else {cue.text="Neurons on the ready";yield return new WaitForSecondsRealtime(2);}
   bool waiting=true;string failure=null;
   api.Request<SprintBattleView>("/"+Battle.id+"/start","{}",battle=>{Battle=battle;waiting=false;},error=>{failure=error;waiting=false;});
@@ -109,7 +109,7 @@ public sealed class SprintRuntime : MonoBehaviour {
   if(Battle.live){
    // Both originals must be loaded before the server schedules one common deadline.
    while(Battle.legs[LegIndex].liveStart==0){
-    cue.text="Waiting for opponent";yield return new WaitForSecondsRealtime(1);
+    cue.text="Waiting for your opponent to join...";yield return new WaitForSecondsRealtime(1);
     waiting=true;failure=null;api.Request<SprintBattleView>("/"+Battle.id,null,battle=>{Battle=battle;waiting=false;},error=>{failure=error;waiting=false;});
     while(waiting)yield return null;
     if(failure!=null){introStarting=false;Fail(failure);while(State==null && !ending)yield return null;yield break;}

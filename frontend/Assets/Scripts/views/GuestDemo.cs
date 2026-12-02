@@ -94,7 +94,7 @@ public static class GuestDemo
         var dim = ChainGame.Panel(host, "Guest result", Vector2.zero, Vector2.one, new Color(.09f, .05f, .2f, .72f));
         var card = ChainGame.Panel(dim.transform, "Card", new Vector2(.07f, .3f), new Vector2(.93f, .7f), Color.white);
         var ci = card.GetComponent<Image>(); ci.sprite = UiArt.Soft(); ci.type = Image.Type.Sliced; ci.pixelsPerUnitMultiplier = 2.2f;
-        var title = ChainGame.Label(card.transform, "That was fun, right?", new Vector2(.06f, .76f), new Vector2(.94f, .95f), 52, new Color32(43, 43, 58, 255)); title.fontStyle = FontStyle.Bold;
+        var title = ChainGame.Label(card.transform, "That was fun!", new Vector2(.06f, .76f), new Vector2(.94f, .95f), 52, new Color32(43, 43, 58, 255)); title.fontStyle = FontStyle.Bold;
         var scoreLine = ChainGame.Label(card.transform, "Your score: " + score + "   ·   " + correct + " correct", new Vector2(.06f, .62f), new Vector2(.94f, .76f), 34, new Color32(123, 31, 255, 255)); scoreLine.fontStyle = FontStyle.Bold;
         var more = ChainGame.Label(card.transform, "Log in to keep your score, play nine more games, challenge your friends and collect badges.", new Vector2(.08f, .34f), new Vector2(.92f, .62f), 32, new Color32(90, 88, 110, 255)); more.resizeTextMinSize = 20;
         Pill(card.transform, "Log in to play more", new Vector2(.08f, .17f), new Vector2(.92f, .31f), new Color32(123, 31, 255, 255), Color.white, () => End());

@@ -1,0 +1,53 @@
+# Memotopia: guide texts (the walk-throughs shown the first time a page is opened).
+# Edit the text after the dash and send the file back. Source: frontend/Assets/Scripts/views/Onboarding.cs
+
+
+== HOME ==
+1. Welcome to Memotopia - Your world of brain training, made by world-champion memory coach Idriz Zogaj. Let us take a quick look around.
+2. Train - Practise your memory with five games: Pairs, Boxes, Flash, Chain and Says. Four fast Focus games train your attention. Every game has 20 levels.
+3. Challenge friends - Pick a friend and a game, play your round and send it on. Or play live when you are both online. Free accounts can start 3 challenges a day.
+4. Learn the technique - Short lessons on the Major System and memory palaces. Reading a tip can unlock new things in the games. Some tips are Premium.
+5. Watch and learn - Video lessons from Idriz, your memory coach. The introduction is free, and some parts may be behind a subscription.
+6. Follow your progress - See your level, your XP, your badges and how you are improving.
+7. Your menu - Open the menu for your account, Premium and inviting friends. In Settings you choose whether to train with pictures, words, numbers or The Deck.
+8. You are ready - Start with Training. You can take this tour again any time from Settings.
+
+== TRAINING ==
+1. Training - Two kinds of games. Memory games train what you can remember. Focus games train how fast you think and react.
+2. Memory games - Pairs, Boxes, Flash, Chain and Says. Every game has 20 levels, and you earn stars on each one.
+3. Focus games - Math, Boxes, Flash and Chain. Each round is 90 seconds, and a wrong answer costs a point.
+4. Pictures, words or cards - Want to train with words, numbers or The Deck? Choose in Settings, in the menu on Home. Challenges always use pictures.
+5. Go on, press a game - Every game explains itself the first time you play it.
+
+== CHALLENGE ==
+1. Challenge a friend - Play against your friends. You play your part and send it on, then they play theirs.
+2. Choose a game - Tap a game to start. Challenges are played with pictures.
+3. Pick someone - Next you pick a friend, play your round and it is sent on. Your friend answers with Yes or No.
+4. Play live - Both online? Play live. In the last 10 seconds the screen pulses green if you are ahead and red if you are behind.
+5. Free and Premium - Free accounts can start 3 challenges a day. Premium gives you unlimited challenges.
+6. Who wins? - The most correct answers wins, and the fastest time breaks a tie. Finished matches are removed after a week.
+
+== STATISTICS ==
+1. Your progress - Your level and your XP. You earn XP in every game, and the level goes up as you play.
+2. Global score - See how you rank among the best players in the world.
+3. Achievements - Badges for levels, games and special goals, such as Memory Athlete.
+4. Your challenges - How many challenges you have played, won and lost.
+5. Time and stars - How long you have trained and how many stars you have collected.
+
+== TIPS ==
+1. Tips - Short lessons from Idriz on how memory works and how to train it.
+2. Free tips - The Link Method and the Fun Image are free to read.
+3. Start with the Major System - It turns numbers into pictures. Read it to earn a badge and unlock Help in the games.
+4. Premium tips - Some parts may be behind a subscription. Tips such as Memory Palace, Senses and Emotion are Premium.
+
+== VIDEOS ==
+1. Videos - Video lessons from Idriz. The video turns sideways, so you can watch in landscape.
+2. Start here - The introduction is free to watch.
+3. More lessons - Some parts may be behind a subscription. The longer lessons are Premium, and the short game guides are free.
+
+== SETTINGS ==
+1. Settings - Make Memotopia yours. Everything here is saved on your account.
+2. Train with - Pick pictures, words, numbers, a mix or the whole deck of cards. This is only for training. Challenges always use pictures.
+3. Words, numbers and mix - They unlock with the Memory Athlete badge: clear level 20 in Pairs, Flash or Boxes.
+4. Major System - Choose how many digits one picture, word or number stands for.
+5. More below - Further down: switches for Help, Numbers on pictures, Word codes and Practice. Practice counts time upwards, with no achievements. And Show me around plays these tours again.

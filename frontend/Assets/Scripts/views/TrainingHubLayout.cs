@@ -87,7 +87,7 @@ public static class TrainingHubLayout
             var tile=back.rectTransform;
             Canvas.ForceUpdateCanvases();
             // Pictures only: one tap on the whole card starts the Easy (pictures) challenge. The other tiers return later, step by step.
-            float height=Mathf.Min(tile.rect.height*1.08f,tile.rect.width*.46f);
+            float height=Mathf.Min(tile.rect.height*1.25f,tile.rect.width*.46f);
             var art=new GameObject("Approved game icon",typeof(RectTransform));var ar=(RectTransform)art.transform;ar.SetParent(tile,false);
             ar.anchorMin=ar.anchorMax=new Vector2(.73f,.5f);ar.sizeDelta=new Vector2(height,height);
             UiArt.IconImage(ar,"memory_"+IconKeys[i],Vector2.zero,Vector2.one);

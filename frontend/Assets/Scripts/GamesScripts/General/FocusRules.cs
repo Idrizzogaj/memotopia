@@ -8,12 +8,18 @@ public static class FocusRules {
  public static readonly string[] Names={"Pairs","Boxes","Flash","Chain"};
  public static readonly string[] Display={"Math","Boxes","Flash","Chain"}; // Names stays as the storage key; Pairs is shown as Math
  public static float FlashSeconds(int count){return count<=3?1:count<7?2:3;}
- public static int Maximum(int kind){return new[]{8,9,12,13}[kind];}
+ // Focus Flash: one round per level. Green only 3-6, red only 3-6, both 3-5, green 7-9, red 7-9, then both 6-14. Mode: 0 green up, 1 red down, 3 both alternating.
+ public static readonly int[][] FlashPlan=BuildFlashPlan();
+ static int[][] BuildFlashPlan(){var plan=new List<int[]>();
+  void Add(int mode,int from,int to){for(int n=from;n<=to;n++)plan.Add(new[]{mode,n});}
+  Add(0,3,6);Add(1,3,6);Add(3,3,5);Add(0,7,9);Add(1,7,9);Add(3,6,14);return plan.ToArray();}
+ public const int FlashParts=1;
+ public static int Maximum(int kind){return kind==2?FlashPlan.Length:new[]{8,9,12,13}[kind];}
  public static int NumberCount(int kind,int level){
-  if(kind==2)return Mathf.Clamp(level,1,12)+2;
+  if(kind==2)return FlashPlan[Mathf.Clamp(level,1,FlashPlan.Length)-1][1];
   return level<=6?new[]{6,6,12,12,15,15}[level-1]:level<=9?new[]{6,12,15}[level-7]:new[]{6,12,15,15}[Mathf.Min(level-10,3)];
  }
- public static int NumberMode(int kind,int level,int part=0){if(kind==2)return part==0?0:part==1?1:3;return level<=6?(level%2==1?0:1):3;} // from level 7 both colours alternate: green 1, red n, green 2, red n-1, ...
+ public static int NumberMode(int kind,int level,int part=0){if(kind==2)return FlashPlan[Mathf.Clamp(level,1,FlashPlan.Length)-1][0];return level<=6?(level%2==1?0:1):3;} // from level 7 both colours alternate: green 1, red n, green 2, red n-1, ...
  public static int[] Sequence(int kind,int level,int part=0){
   int n=NumberCount(kind,level),mode=NumberMode(kind,level,part);var result=new List<int>();
   if(mode==0)for(int i=1;i<=n;i++)result.Add(i);

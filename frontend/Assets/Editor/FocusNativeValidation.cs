@@ -12,11 +12,12 @@ public static class FocusNativeValidation {
  static void Check(bool okay,string reason){if(!okay)throw new Exception(reason);}
  public static void Review(){
   var random=new System.Random(1107);
-  Check(FocusRules.Maximum(2)==12,"Flash must stop at level12");
-  for(int level=1;level<=12;level++){
-   int n=level+2;var green=FocusRules.Sequence(2,level,0);var red=FocusRules.Sequence(2,level,1);var mixed=FocusRules.Sequence(2,level,2);
-   Check(green.SequenceEqual(Enumerable.Range(1,n)),"Flash green ascending");Check(red.SequenceEqual(Enumerable.Range(1,n).Reverse().Select(v=>1000+v)),"Flash red descending");
-   Check(mixed.SequenceEqual(Enumerable.Range(1,n).SelectMany(v=>new[]{v,1000+n-v+1})),"Flash mixed order");
+  Check(FocusRules.Maximum(2)==26,"Flash must stop at level 26");
+  for(int level=1;level<=26;level++){
+   int n=FocusRules.NumberCount(2,level),mode=FocusRules.NumberMode(2,level);var sequence=FocusRules.Sequence(2,level);
+   if(mode==0)Check(sequence.SequenceEqual(Enumerable.Range(1,n)),"Flash green ascending");
+   else if(mode==1)Check(sequence.SequenceEqual(Enumerable.Range(1,n).Reverse().Select(v=>1000+v)),"Flash red descending");
+   else Check(sequence.SequenceEqual(Enumerable.Range(1,n).SelectMany(v=>new[]{v,1000+n-v+1})),"Flash mixed order");
   }
   for(int level=1;level<=8;level++)for(int i=0;i<250;i++){var sum=FocusRules.Question(level,random);Check(sum.Answer>=0,"Negative answer");Check(sum.Operator!="÷" || sum.A==sum.B*sum.Answer,"Division must be integral");Check(sum.Operator!="×" || sum.A*sum.B<=sum.Limit,"Product exceeds level");Check(sum.Operator!="+" || sum.Answer<=sum.Limit,"Sum exceeds level");}
   for(int kind=2;kind<=3;kind++)for(int level=1;level<=FocusRules.Maximum(kind);level++){var sequence=FocusRules.Sequence(kind,level);Check(sequence.Distinct().Count()==sequence.Length,"Duplicate number/colour target");if(FocusRules.NumberMode(kind,level)==3)Check(sequence[0]==1 && sequence[1]==1000+FocusRules.NumberCount(kind,level),"Alternating stream order");}
@@ -39,7 +40,7 @@ public static class FocusNativeValidation {
     Canvas.ForceUpdateCanvases();Check(root.GetComponentsInChildren<Text>().Any(t=>t.text=="90"||t.text=="89"||t.text=="88"||t.text=="87"||t.text=="86"||t.text=="85"),"Visible native timer missing");
     if(kind==1 || kind==2)Check(root.GetComponentsInChildren<Image>().Where(i=>i.name.StartsWith("Ball ")||i.name.StartsWith("Token ")).All(i=>i.sprite!=null),"Geometric circles must be present on both Unity versions");
     typeof(ChainReuseValidation).GetMethod("Capture",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,new object[]{root,camera,"focus-native-"+FocusRules.Names[kind],945,2048});
-    if(kind==2){Set(game,"level",1);Set(game,"flashPart",0);for(int part=0;part<3;part++){var advance=(IEnumerator)typeof(FocusGame).GetMethod("Advance",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(game,null);Check(advance.MoveNext(),"Flash transition delay");advance.MoveNext();Check((int)Get(game,"level")== (part<2?1:2) && (int)Get(game,"flashPart")== (part<2?part+1:0),"All three parts before advancing level");}}
+    if(kind==2){Set(game,"level",1);Set(game,"flashPart",0);for(int part=0;part<1;part++){var advance=(IEnumerator)typeof(FocusGame).GetMethod("Advance",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(game,null);Check(advance.MoveNext(),"Flash transition delay");advance.MoveNext();Check((int)Get(game,"level")==2 && (int)Get(game,"flashPart")==0,"One round per Flash level");}}
     game.Tick(100);Check(!(bool)Get(game,"playing"),"90second clock must finish");var popup=(GameObject)Get(game,"popup");Check(popup!=null && popup.GetComponentsInChildren<Text>(true).Any(t=>t.text.Contains("Score")),"Native result dialog must display score");game.Close();
    }
    Debug.Log("FOCUS_NATIVE_VALIDATION_PASSED: arithmetic ranges, all number stages, wall anticipation/reflection, real native callbacks,90second end, score popup and four scene captures");

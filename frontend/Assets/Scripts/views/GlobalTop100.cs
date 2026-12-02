@@ -41,7 +41,7 @@ public static class GlobalTop100
         var go = ChainGame.Panel(parent, "Rank " + rank, Vector2.zero, Vector2.one, tone);
         go.GetComponent<Image>().sprite = UiArt.Soft(); go.GetComponent<Image>().type = Image.Type.Sliced; go.GetComponent<Image>().pixelsPerUnitMultiplier = 3f; go.GetComponent<Image>().raycastTarget = false;
         go.AddComponent<LayoutElement>().preferredHeight = 92;
-        Color ink = mine ? new Color32(70, 20, 170, 255) : ChainGame.Ink;
+        Color ink = mine ? (Color)new Color32(70, 20, 170, 255) : ChainGame.Ink;
         var number = ChainGame.Label(go.transform, rank.ToString(), new Vector2(.02f, .1f), new Vector2(.15f, .9f), 38, ink); number.fontStyle = FontStyle.Bold;
         var avatar = ChainGame.Panel(go.transform, "Avatar", new Vector2(.16f, .12f), new Vector2(.27f, .88f), Color.white).GetComponent<Image>();
         avatar.sprite = Resources.Load<Sprite>("Memotopia_UI/AccountAndSettings/" + player.user.Avatar); avatar.preserveAspect = true; avatar.raycastTarget = false; avatar.enabled = avatar.sprite != null;

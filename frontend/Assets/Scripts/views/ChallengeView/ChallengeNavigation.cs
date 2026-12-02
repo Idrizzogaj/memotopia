@@ -62,7 +62,7 @@ public class ChallengeNavigation : MonoBehaviour
     private bool waitCondition = false;
 
     //test names
-    private string[] names = { "Arber Mulla", "Edmond Laja", "Flamur Krasniqi", "Idriz Zogaj" };
+    private string[] names = { "Chief Brain", "Edmond Laja", "Flamur Krasniqi", "Idriz Zogaj" };
     private string[] avatars = { "MaskGroup54", "MaskGroup55", "MaskGroup56", "MaskGroup58", "Group16016", "MaskGroup57" };
     private int namesCount = 0;
     private int avatarCount = 0;

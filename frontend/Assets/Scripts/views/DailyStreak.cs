@@ -143,7 +143,7 @@ public static class DailyStreak
             var dr = (RectTransform)dot.transform; dr.sizeDelta = new Vector2(0, 62); dr.pivot = new Vector2(0f, .5f);
             var di = dot.GetComponent<Image>(); di.sprite = UiArt.Soft(); di.type = Image.Type.Sliced; di.pixelsPerUnitMultiplier = 1.2f; di.raycastTarget = false;
             if (ago == 0) { var ring = dot.AddComponent<Outline>(); ring.effectColor = new Color32(123, 31, 255, 255); ring.effectDistance = new Vector2(3f, 3f); }
-            var letter = ChainGame.Label(dot.transform, letters[(int)DateTime.Now.AddDays(-ago).DayOfWeek], Vector2.zero, Vector2.one, 30, played ? Color.white : new Color32(150, 146, 170, 255)); letter.fontStyle = FontStyle.Bold;
+            var letter = ChainGame.Label(dot.transform, letters[(int)DateTime.Now.AddDays(-ago).DayOfWeek], Vector2.zero, Vector2.one, 30, played ? Color.white : (Color)new Color32(150, 146, 170, 255)); letter.fontStyle = FontStyle.Bold;
         }
         // daily goal bar
         int rounds = Math.Min(RoundsToday(), Goal);

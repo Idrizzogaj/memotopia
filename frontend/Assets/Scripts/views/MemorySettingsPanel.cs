@@ -179,11 +179,11 @@ public class MemorySettingsPanel : MonoBehaviour
     private void Option(RectTransform row, string title, string sub, bool chosen, bool locked, UnityEngine.Events.UnityAction action)
     {
         var go = new GameObject(title, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement)); go.transform.SetParent(row, false);
-        var image = Soft(go.GetComponent<Image>()); image.color = locked ? LockedTone : chosen ? Purple : new Color32(236, 231, 255, 255);
+        var image = Soft(go.GetComponent<Image>()); image.color = locked ? LockedTone : chosen ? Purple : (Color)new Color32(236, 231, 255, 255);
         var le = go.GetComponent<LayoutElement>(); le.flexibleWidth = 1; le.preferredWidth = 0;
         go.GetComponent<Button>().targetGraphic = image; go.GetComponent<Button>().onClick.AddListener(action);
         var a = ChainGame.Label(go.transform, title, new Vector2(.05f, .5f), new Vector2(.95f, .88f), 40, chosen && !locked ? Color.white : locked ? LockInk : Ink); a.fontStyle = FontStyle.Bold;
-        ChainGame.Label(go.transform, sub, new Vector2(.05f, .14f), new Vector2(.95f, .5f), 32, chosen && !locked ? new Color32(226, 214, 255, 255) : Muted);
+        ChainGame.Label(go.transform, sub, new Vector2(.05f, .14f), new Vector2(.95f, .5f), 32, chosen && !locked ? (Color)new Color32(226, 214, 255, 255) : Muted);
         if (locked) UiArt.IconImage(go.transform, "set_lock", new Vector2(.76f, .58f), new Vector2(.94f, .9f)).color = LockInk;
     }
 
@@ -199,7 +199,7 @@ public class MemorySettingsPanel : MonoBehaviour
         var t = ChainGame.Label(go.transform, title, new Vector2(.21f, .5f), new Vector2(.76f, .9f), 36, locked ? LockInk : Ink); t.fontStyle = FontStyle.Bold; t.alignment = TextAnchor.LowerLeft;
         var d = ChainGame.Label(go.transform, sub, new Vector2(.21f, .08f), new Vector2(.76f, .52f), 25, Muted); d.alignment = TextAnchor.UpperLeft; d.resizeTextMinSize = 18;
         bool lit = on && !locked;
-        var track = ChainGame.Panel(go.transform, "Switch", new Vector2(1, .5f), new Vector2(1, .5f), lit ? Purple : new Color32(208, 204, 222, 255)); var tr = (RectTransform)track.transform;
+        var track = ChainGame.Panel(go.transform, "Switch", new Vector2(1, .5f), new Vector2(1, .5f), lit ? Purple : (Color)new Color32(208, 204, 222, 255)); var tr = (RectTransform)track.transform;
         tr.pivot = new Vector2(1, .5f); tr.sizeDelta = new Vector2(116, 64); tr.anchoredPosition = new Vector2(-28, 0); Soft(track.GetComponent<Image>(), 1f).raycastTarget = false;
         float side = lit ? 1f : 0f;
         var knob = ChainGame.Panel(track.transform, "Knob", new Vector2(side, .5f), new Vector2(side, .5f), Color.white); var kr = (RectTransform)knob.transform;

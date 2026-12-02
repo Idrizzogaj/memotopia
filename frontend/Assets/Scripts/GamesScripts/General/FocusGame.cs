@@ -82,8 +82,8 @@ public sealed class FocusGame : MonoBehaviour {
   var hint=Label(card.transform,Hints[kind],new Vector2(.06f,.22f),new Vector2(.94f,.37f),32,Deep(kind));hint.fontStyle=FontStyle.Bold;
   if(best>=0)Label(card.transform,"Score to beat: "+best,new Vector2(.10f,.10f),new Vector2(.90f,.22f),28,Deep(kind));else Label(card.transform,"Press START",new Vector2(.10f,.10f),new Vector2(.90f,.22f),28,Deep(kind));
  }
- void NextLevel(){if(transition)return;transition=true;Feedback(kind==2 && flashPart<2?"Round complete!":"Level complete!");StartCoroutine(Advance());}
- IEnumerator Advance(){yield return new WaitForSecondsRealtime(.4f);if(!playing)yield break;if(kind==2 && flashPart<2){flashPart++;Prepare();yield break;}flashPart=0;int before=level;level=Mathf.Min(level+1,FocusRules.Maximum(kind));if(practiceRun!=null)practiceRun.Progress(level);Earn(FocusAchievements.Reached(kind,startLevel,before,level));Prepare();}
+ void NextLevel(){if(transition)return;transition=true;Feedback(kind==2 && flashPart<FocusRules.FlashParts-1?"Round complete!":"Level complete!");StartCoroutine(Advance());}
+ IEnumerator Advance(){yield return new WaitForSecondsRealtime(.4f);if(!playing)yield break;if(kind==2 && flashPart<FocusRules.FlashParts-1){flashPart++;Prepare();yield break;}flashPart=0;int before=level;level=Mathf.Min(level+1,FocusRules.Maximum(kind));if(practiceRun!=null)practiceRun.Progress(level);Earn(FocusAchievements.Reached(kind,startLevel,before,level));Prepare();}
  void MathBoard(){
   questionIndex=0;questionText=Label(body.transform,"",new Vector2(.03f,.76f),new Vector2(.97f,.96f),68,ChainGame.Ink);answerText=Label(body.transform,"?",new Vector2(.12f,.62f),new Vector2(.88f,.78f),52,Teal);
   var keys=new[]{"1","2","3","4","5","6","7","8","9","Clear","0","OK"};for(int i=0;i<keys.Length;i++){string key=keys[i];int col=i%3,row=i/3;var button=Button(body.transform,key,new Vector2(.04f+col*.31f,.04f+(3-row)*.14f),new Vector2(.32f+col*.31f,.165f+(3-row)*.14f),()=>MathKey(key));if(key!="OK")button.image.color=new Color32(237,245,245,255);}NewQuestion();

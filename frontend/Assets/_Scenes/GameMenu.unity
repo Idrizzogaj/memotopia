@@ -7023,7 +7023,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: arbermulla0928
+  m_Text: chiefbrain
 --- !u!222 &366147673
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -8735,7 +8735,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: ArberMulla
+  m_Text: ChiefBrain
 --- !u!222 &504450124
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -27272,7 +27272,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Arbersha Grajqevci
+  m_Text: Drita Berisha
 --- !u!222 &1780630293
 CanvasRenderer:
   m_ObjectHideFlags: 0

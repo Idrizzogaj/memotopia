@@ -83,6 +83,7 @@ public class MenuNavigation : MonoBehaviour
     {
         HomeStyle.Apply(this);
         DailyStreak.AttachHome(this);
+        if (videoPlayer != null) videoPlayer.aspectRatio = VideoAspectRatio.FitInside;   // show the whole picture, never crop the speaker
         StartCoroutine(Onboarding.Delayed(this));
         // For Ipad
         if ((int)(Math.Round((float)Screen.width / (float)Screen.height * 4)) == 3)
