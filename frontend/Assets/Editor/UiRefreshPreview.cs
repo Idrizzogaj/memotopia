@@ -272,4 +272,28 @@ public static class UiRefreshPreview {
   File.WriteAllText(Out + "login-dump.txt", sb.ToString());
   Debug.Log("UI_REFRESH_PREVIEW_DONE");
  }
+
+ // Renders the global score list with gold, silver and bronze and the crown.
+ public static void RunTop100() {
+  Assets.Script.Constants.UserConstants.s_user = new Assets.Script.Models.User { id = 5 };
+  EditorSceneManager.OpenScene("Assets/_Scenes/GameMenu.unity");
+  var canvas = Resources.FindObjectsOfTypeAll<Canvas>().First(c => c.gameObject.scene.IsValid() && c.name == "Canvas");
+  var area = canvas.gameObject.AddComponent<MobileSafeArea>(); area.Apply(new Rect(0, 102, 1179, 2277), 1179, 2556);
+  foreach (var tutorial in canvas.GetComponentsInChildren<TutorialController>(true)) tutorial.DisableTutorialObjects(true);
+  var overlay = ChainGame.Panel(canvas.transform, "Global top 100", Vector2.zero, Vector2.one, Color.white);
+  var title = ChainGame.Label(overlay.transform, "Global score", new Vector2(.2f, .915f), new Vector2(.8f, .975f), 46, ChainGame.Ink); title.fontStyle = FontStyle.Bold;
+  var list = new GameObject("List", typeof(RectTransform), typeof(VerticalLayoutGroup)); list.transform.SetParent(overlay.transform, false);
+  var lr = (RectTransform)list.transform; lr.anchorMin = new Vector2(.04f, .4f); lr.anchorMax = new Vector2(.96f, .88f); lr.offsetMin = lr.offsetMax = Vector2.zero;
+  var vg = list.GetComponent<VerticalLayoutGroup>(); vg.spacing = 10; vg.childControlHeight = true; vg.childForceExpandHeight = false; vg.childControlWidth = true; vg.childForceExpandWidth = true; vg.childAlignment = TextAnchor.UpperCenter;
+  var row = typeof(GlobalTop100).GetMethod("Row", BindingFlags.NonPublic | BindingFlags.Static);
+  string[] names = { "Edmond Laja", "Chief Brain", "Drita Berisha", "Flamur Krasniqi", "Memo Fan" };
+  int[] xps = { 4210, 3980, 3544, 2100, 1650 };
+  for (int i = 0; i < names.Length; i++) {
+   var s = new UserStatistics { xp = xps[i], user = new Assets.Script.Models.User { id = i + 1, username = names[i] } };
+   row.Invoke(null, new object[] { list.transform, s, i + 1, 5 });
+  }
+  Canvas.ForceUpdateCanvases();
+  FlowValidation.Save(canvas, "top100");
+  Debug.Log("UI_REFRESH_PREVIEW_DONE");
+ }
 }

@@ -37,12 +37,28 @@ public static class GlobalTop100
     static void Row(Transform parent, UserStatistics player, int rank, int owner)
     {
         bool mine = player.user.ID == owner;
-        Color tone = mine ? new Color32(214, 198, 255, 255) : rank == 1 ? new Color32(255, 222, 128, 255) : rank == 2 ? new Color32(226, 231, 242, 255) : rank == 3 ? new Color32(245, 205, 160, 255) : new Color32(245, 243, 255, 255);
+        // Gold, silver and bronze for the first three places.
+        Color medalTone = rank == 1 ? (Color)new Color32(255, 196, 40, 255) : rank == 2 ? (Color)new Color32(176, 184, 204, 255) : (Color)new Color32(214, 140, 84, 255);
+        Color rowTone = rank == 1 ? (Color)new Color32(255, 232, 150, 255) : rank == 2 ? (Color)new Color32(228, 232, 242, 255) : rank == 3 ? (Color)new Color32(246, 214, 182, 255) : (Color)new Color32(245, 243, 255, 255);
+        Color tone = mine ? (Color)new Color32(214, 198, 255, 255) : rowTone;
         var go = ChainGame.Panel(parent, "Rank " + rank, Vector2.zero, Vector2.one, tone);
         go.GetComponent<Image>().sprite = UiArt.Soft(); go.GetComponent<Image>().type = Image.Type.Sliced; go.GetComponent<Image>().pixelsPerUnitMultiplier = 3f; go.GetComponent<Image>().raycastTarget = false;
-        go.AddComponent<LayoutElement>().preferredHeight = 92;
+        go.AddComponent<LayoutElement>().preferredHeight = rank == 1 ? 128 : rank <= 3 ? 108 : 92;
         Color ink = mine ? (Color)new Color32(70, 20, 170, 255) : ChainGame.Ink;
-        var number = ChainGame.Label(go.transform, rank.ToString(), new Vector2(.02f, .1f), new Vector2(.15f, .9f), 38, ink); number.fontStyle = FontStyle.Bold;
+        if (rank == 1)
+        {
+            UiArt.IconImage(go.transform, "rank_crown", new Vector2(.01f, .06f), new Vector2(.165f, .98f));
+            var one = ChainGame.Label(go.transform, "1", new Vector2(.01f, .2f), new Vector2(.165f, .62f), 34, new Color32(120, 70, 0, 255)); one.fontStyle = FontStyle.Bold;
+        }
+        else if (rank <= 3)
+        {
+            var disc = UiArt.IconImage(go.transform, "rank_medal", new Vector2(.016f, .1f), new Vector2(.15f, .9f)); disc.color = medalTone;
+            var n = ChainGame.Label(go.transform, rank.ToString(), new Vector2(.016f, .1f), new Vector2(.15f, .9f), 38, rank == 2 ? new Color32(60, 66, 86, 255) : new Color32(92, 46, 14, 255)); n.fontStyle = FontStyle.Bold;
+        }
+        else
+        {
+            var number = ChainGame.Label(go.transform, rank.ToString(), new Vector2(.02f, .1f), new Vector2(.15f, .9f), 38, ink); number.fontStyle = FontStyle.Bold;
+        }
         var avatar = ChainGame.Panel(go.transform, "Avatar", new Vector2(.16f, .12f), new Vector2(.27f, .88f), Color.white).GetComponent<Image>();
         avatar.sprite = Resources.Load<Sprite>("Memotopia_UI/AccountAndSettings/" + player.user.Avatar); avatar.preserveAspect = true; avatar.raycastTarget = false; avatar.enabled = avatar.sprite != null;
         var name = ChainGame.Label(go.transform, player.user.username, new Vector2(.30f, .1f), new Vector2(.68f, .9f), 32, ink); name.alignment = TextAnchor.MiddleLeft; name.fontStyle = FontStyle.Bold;
