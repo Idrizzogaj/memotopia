@@ -108,8 +108,10 @@ public sealed class SprintRuntime : MonoBehaviour {
   if(Concluded(Battle)){ReturnToLobby(Battle);yield break;}
   if(Battle.live){
    // Both originals must be loaded before the server schedules one common deadline.
+   float waitStart=Time.realtimeSinceStartup; // the opponent has 30 seconds to start; the last 5 are counted down on screen
    while(Battle.legs[LegIndex].liveStart==0){
-    cue.text="Waiting for your opponent to join...";yield return new WaitForSecondsRealtime(1);
+    for(float t=0;t<1f;t+=.1f){float left=30f-(Time.realtimeSinceStartup-waitStart);cue.text=left<=5f?"Game will time out in "+Mathf.CeilToInt(Mathf.Max(left,0))+" s":"Waiting for your opponent to join...";yield return new WaitForSecondsRealtime(.1f);}
+    if(Time.realtimeSinceStartup-waitStart>=30f){cue.text="Timed out. Your opponent did not start.";yield return new WaitForSecondsRealtime(1.5f);introStarting=false;ReturnToLobby(Battle);yield break;}
     waiting=true;failure=null;api.Request<SprintBattleView>("/"+Battle.id,null,battle=>{Battle=battle;waiting=false;},error=>{failure=error;waiting=false;});
     while(waiting)yield return null;
     if(failure!=null){introStarting=false;Fail(failure);while(State==null && !ending)yield return null;yield break;}
