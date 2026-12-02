@@ -3,10 +3,13 @@
 # Run:  git -C ~/Projects/memotopia fetch -q origin codex/ui-refresh && git -C ~/Projects/memotopia show origin/codex/ui-refresh:tools/ios-mac-scripts/testflight-build.sh > ~/testflight-build.sh && bash ~/testflight-build.sh
 # It asks for the Mac password once (to unlock the keychain for signing). Nothing is printed or stored about it.
 set -euo pipefail
+# Modes: (none) = everything | prepare = steps 1-4 (no password needed) | finish = steps 5-7 on the last prepared export
+MODE="${1:-all}"
 REPO="$HOME/Projects/memotopia"
 BRANCH="origin/codex/ui-refresh"
 VERSION="2.2.0"
 BUILD="$(date +%Y%m%d%H)"          # e.g. 2026120209, unique per hour and higher than every earlier build
+[ "$MODE" = finish ] && BUILD="$(cat "$HOME/Projects/memotopia/ios-build/last-build.txt")"
 TEAM="E838WX6KF8"
 KEY_ID="VY674DZA95"
 ISSUER="69a6de78-3b39-47e3-e053-5b8c7c11a4d1"
@@ -20,6 +23,7 @@ cd "$REPO"
 say() { printf '\n== %s\n' "$1"; }
 fail() { printf '\nSTOPPED: %s\n' "$1"; exit 1; }
 
+if [ "$MODE" != finish ]; then
 say "1/7 Free disk space (old exports and caches, nothing else)"
 pgrep -f "Unity -batchmode" >/dev/null && fail "Another Unity export is running. Wait for it and run again."
 rm -rf "$OUT"/Sprint-* "$OUT"/TF-* "$OUT"/CompileCheck "$HOME"/Library/Developer/Xcode/DerivedData/* 2>/dev/null || true
@@ -27,8 +31,7 @@ df -h / | tail -1
 
 say "2/7 Fetch the code from the branch ($BRANCH)"
 git fetch -q origin codex/ui-refresh || fail "git fetch failed (no GitHub access from this Mac?)"
-COMMIT="$(git rev-parse --short "$BRANCH")"
-echo "Commit $COMMIT"
+echo "Commit $(git rev-parse --short "$BRANCH")"
 # Assets only (not Assets/Editor: the Mac keeps its own build script there), without switching the Mac's own branch.
 git archive "$BRANCH" frontend/Assets | tar -x --exclude='frontend/Assets/Editor' -C "$REPO"
 rm -f frontend/Temp/UnityLockfile
@@ -46,6 +49,12 @@ say "4/7 Unity export (10-20 minutes)"
 ERR="$(grep -c 'error CS' "$LOG" || true)"
 [ "$ERR" = "0" ] || { grep 'error CS' "$LOG" | sort -u | head -8 | cut -c1-220; fail "Unity compile errors ($ERR). Log: $LOG"; }
 [ -d "$EXPORT" ] || fail "Unity export folder is missing. Log: $LOG"
+echo "$BUILD" > "$OUT/last-build.txt"
+git rev-parse --short "$BRANCH" > "$OUT/last-commit.txt"
+fi
+[ "$MODE" = prepare ] && { printf '\nPREPARED: build %s is exported. Now run the finish step.\n' "$BUILD"; exit 0; }
+[ -d "$EXPORT" ] || fail "Nothing prepared yet."
+COMMIT="$(cat "$OUT/last-commit.txt")"
 
 say "5/7 Unlock the keychain (type the Mac password)"
 security unlock-keychain "$HOME/Library/Keychains/login.keychain-db" || fail "Keychain not unlocked"
