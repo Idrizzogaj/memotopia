@@ -275,7 +275,7 @@ public class AuthView : MonoBehaviour
                     if (_dataController.Token != original) return;
                     ProgressSync.Instance.GetApi<AuthAPIController>().RenewSavedSession();
                     // Keep the opaque restoring view until the menu has actually replaced this scene.
-                    _loadingScreen.GoToSceneWithLoading(SceneName.s_gameMenu);
+                    StartCoroutine(GoToMenuAfterTip());
                 },
                 (OnFailure) =>
                 {
@@ -287,6 +287,13 @@ public class AuthView : MonoBehaviour
         {
             RestoreFailed(original, null);
         }
+    }
+
+    // Let the player always get the chance to read the start-up tip before the menu opens.
+    private System.Collections.IEnumerator GoToMenuAfterTip()
+    {
+        while (savedSessionView != null && !savedSessionView.TipSeen) yield return null;
+        _loadingScreen.GoToSceneWithLoading(SceneName.s_gameMenu);
     }
 
     private void RestoreFailed(string original, AlertMessageContainer failure)
