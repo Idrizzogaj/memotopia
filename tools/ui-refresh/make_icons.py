@@ -57,22 +57,22 @@ def text(d, s, cx, cy, size, fill):
 # ---------- Memory ----------
 def pairs(accent):
     im = canvas(); d = ImageDraw.Draw(im)
-    rr(d, (12, 140, 238, 400), 56, WHITE)
-    rr(d, (274, 140, 500, 400), 56, WHITE)
+    rr(d, (12, 140, 216, 400), 56, WHITE)
+    rr(d, (296, 140, 500, 400), 56, WHITE)
     # cat silhouette (left card)
-    cx, cy = 125, 288
+    cx, cy = 114, 288
     circle(d, cx, cy, 66, accent)
     d.polygon([(px(cx - 64), px(cy - 30)), (px(cx - 56), px(cy - 104)), (px(cx - 8), px(cy - 58))], fill=accent)
     d.polygon([(px(cx + 64), px(cy - 30)), (px(cx + 56), px(cy - 104)), (px(cx + 8), px(cy - 58))], fill=accent)
     # fish silhouette (right card)
-    fx, fy = 380, 280
+    fx, fy = 391, 280
     d.ellipse([px(fx - 74), px(fy - 44), px(fx + 48), px(fy + 44)], fill=accent)
     d.polygon([(px(fx + 30), px(fy)), (px(fx + 88), px(fy - 52)), (px(fx + 88), px(fy + 52))], fill=accent)
     circle(d, fx - 38, fy - 10, 9, WHITE)
     # one heart between them is the whole connection
     pk = (255, 110, 150, 255)
-    circle(d, 241, 420, 30, pk); circle(d, 271, 420, 30, pk)
-    d.polygon([(px(215), px(432)), (px(297), px(432)), (px(256), px(478))], fill=pk)
+    circle(d, 240, 262, 21, pk); circle(d, 272, 262, 21, pk)
+    d.polygon([(px(220), px(272)), (px(292), px(272)), (px(256), px(314))], fill=pk)
     return im
 
 def boxes(accent):
