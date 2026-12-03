@@ -125,7 +125,7 @@ public sealed class LiveRoom : MonoBehaviour {
   if (panel == null || v == null) return; view = v;
   if (v.leftBy != 0 && v.leftBy != v.me) { ended = true; status.text = friendName + " left the room"; status.color = new Color32(234, 24, 100, 255); }
   else status.text = v.otherPresent ? friendName + " is here" : "Waiting for " + friendName + "…";
-  if (!ended) status.color = v.otherPresent ? new Color32(46, 150, 90, 255) : Muted;
+  if (!ended) status.color = v.otherPresent ? (Color)new Color32(46, 150, 90, 255) : Muted;
   foreach (var m in v.messages ?? new RoomMessage[0]) { if (m.id <= lastId) continue; lastId = m.id; AddMessage(m); }
   first = false; Proposal();
   var p = v.proposal;
