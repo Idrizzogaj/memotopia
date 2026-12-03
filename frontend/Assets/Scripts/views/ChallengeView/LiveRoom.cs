@@ -77,7 +77,10 @@ public sealed class LiveRoom : MonoBehaviour {
   SprintUi.Back(panel.transform, Leave);
   title = ChainGame.Label(panel.transform, friendName, new Vector2(.2f, .91f), new Vector2(.8f, .98f), 38, TrainingHubLayout.MemoryTone); title.fontStyle = FontStyle.Bold;
   status = ChainGame.Label(panel.transform, "Connecting…", new Vector2(.08f, .865f), new Vector2(.92f, .905f), 26, Muted);
-  messageContent = SprintUi.Scroll(panel.transform, "Messages", new Vector2(.05f, .52f), new Vector2(.95f, .855f)).content;
+  var messages = SprintUi.Scroll(panel.transform, "Messages", new Vector2(.05f, .52f), new Vector2(.95f, .855f)); messages.vertical = false; messageContent = messages.content;
+  var fitter = messageContent.GetComponent<ContentSizeFitter>(); if (fitter != null) { if (Application.isPlaying) Destroy(fitter); else DestroyImmediate(fitter); }
+  var box = (RectTransform)messageContent; box.anchorMin = Vector2.zero; box.anchorMax = Vector2.one; box.pivot = new Vector2(.5f, .5f); box.offsetMin = box.offsetMax = Vector2.zero;
+  messageContent.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.LowerCenter;
   var host = ChainGame.Panel(panel.transform, "Game bar", new Vector2(.05f, .405f), new Vector2(.95f, .51f), Color.clear); proposalHost = host.transform;
   BuildEmotes(); BuildPhrases(); Proposal();
   busy = true; api.Request<RoomView>("/" + friendId + "/enter", "{}", v => { busy = false; Apply(v); }, error => { busy = false; Fail(error); });
@@ -90,7 +93,7 @@ public sealed class LiveRoom : MonoBehaviour {
    var cell = ChainGame.Panel(area, "Picture " + RoomTalk.EmoteNames[i], new Vector2(col * .5f + .01f, 1f - (row + 1) * .2f + .01f), new Vector2((col + 1) * .5f - .01f, 1f - row * .2f - .01f), Paper);
    SprintUi.Edges(cell.GetComponent<Image>());
    var button = cell.AddComponent<Button>(); button.targetGraphic = cell.GetComponent<Image>(); button.transition = Selectable.Transition.None; button.onClick.AddListener(() => Say("emoji", code));
-   var picture = ChainGame.Panel(cell.transform, "Moving picture", new Vector2(.14f, .1f), new Vector2(.86f, .9f), Color.white);
+   var picture = ChainGame.Panel(cell.transform, "Moving picture", new Vector2(.04f, .04f), new Vector2(.96f, .96f), Color.white);
    var image = picture.GetComponent<Image>(); image.sprite = RoomTalk.EmoteSprite(i); image.preserveAspect = true; image.raycastTarget = false; picture.AddComponent<EmoteAnim>().kind = i;
   }
  }
@@ -132,13 +135,12 @@ public sealed class LiveRoom : MonoBehaviour {
  private void AddMessage(RoomMessage m) {
   bool me = m.from == (view == null ? 0 : view.me);
   var row = ChainGame.Panel(messageContent, "Message", Vector2.zero, Vector2.one, Color.clear); row.AddComponent<LayoutElement>().preferredHeight = m.kind == "emoji" ? 112 : 84;
-  var bubble = ChainGame.Panel(row.transform, "Bubble", new Vector2(me ? .38f : .02f, .04f), new Vector2(me ? .98f : .62f, .96f), me ? Mine : Paper); SprintUi.Edges(bubble.GetComponent<Image>());
+  var bubble = ChainGame.Panel(row.transform, "Bubble", new Vector2(me ? (m.kind == "emoji" ? .70f : .38f) : .02f, .04f), new Vector2(me ? .98f : (m.kind == "emoji" ? .30f : .62f), .96f), me ? Mine : Paper); SprintUi.Edges(bubble.GetComponent<Image>());
   if (m.kind == "emoji") {
-   var pic = ChainGame.Panel(bubble.transform, "Moving picture", new Vector2(.3f, .06f), new Vector2(.7f, .94f), Color.white); var image = pic.GetComponent<Image>();
+   var pic = ChainGame.Panel(bubble.transform, "Moving picture", new Vector2(.08f, .06f), new Vector2(.92f, .94f), Color.white); var image = pic.GetComponent<Image>();
    image.sprite = RoomTalk.EmoteSprite(m.code); image.preserveAspect = true; image.raycastTarget = false; pic.AddComponent<EmoteAnim>().kind = m.code;
   } else { var text = ChainGame.Label(bubble.transform, RoomTalk.Phrase(m.code), new Vector2(.05f, 0), new Vector2(.95f, 1), 32, ChainGame.Ink); text.fontStyle = FontStyle.Bold; }
-  var scroll = messageContent.GetComponentInParent<ScrollRect>(); Canvas.ForceUpdateCanvases(); scroll.verticalNormalizedPosition = 0f;
-  while (messageContent.childCount > 40) { var old = messageContent.GetChild(0).gameObject; old.SetActive(false); Destroy(old); }
+  while (messageContent.childCount > 6) { var old = messageContent.GetChild(0).gameObject; old.SetActive(false); if (Application.isPlaying) Destroy(old); else DestroyImmediate(old); }   // newest at the bottom, older ones fall off the top
  }
 
  private void Proposal() {
@@ -150,8 +152,9 @@ public sealed class LiveRoom : MonoBehaviour {
   if (has && p.state == "pending" && p.from != me) {
    ChainGame.Label(proposalHost, friendName + " wants to play " + p.game, new Vector2(0, .52f), Vector2.one, 30, ChainGame.Ink).fontStyle = FontStyle.Bold;
    var yes = SprintUi.Button(proposalHost, "Accept", new Vector2(0, 0), new Vector2(.32f, .5f), () => Respond(true)); yes.image.color = TrainingHubLayout.MemoryTone; foreach (var l in yes.GetComponentsInChildren<Text>()) l.color = Color.white;
-   SprintUi.Button(proposalHost, "Other game", new Vector2(.34f, 0), new Vector2(.66f, .5f), Choose);
-   SprintUi.Button(proposalHost, "Decline", new Vector2(.68f, 0), new Vector2(1, .5f), () => Respond(false));
+   var other = SprintUi.Button(proposalHost, "Other game", new Vector2(.34f, 0), new Vector2(.66f, .5f), Choose);
+   var no = SprintUi.Button(proposalHost, "Decline", new Vector2(.68f, 0), new Vector2(1, .5f), () => Respond(false));
+   foreach (var b in new[] { yes, other, no }) foreach (var l in b.GetComponentsInChildren<Text>()) { l.resizeTextForBestFit = false; l.fontSize = 26; }
   } else if (has && p.state == "pending") {
    ChainGame.Label(proposalHost, "Waiting for " + friendName + " to answer: " + p.game, Vector2.zero, Vector2.one, 28, ChainGame.Ink);
   } else if (has && p.state == "accepted") {

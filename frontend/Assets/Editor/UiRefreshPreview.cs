@@ -296,4 +296,21 @@ public static class UiRefreshPreview {
   FlowValidation.Save(canvas, "top100");
   Debug.Log("UI_REFRESH_PREVIEW_DONE");
  }
+
+ // Renders the live room with made-up answers from the server (messages, a game proposal from the friend).
+ public static void RunRoom() {
+  Assets.Script.Constants.UserConstants.s_user = new Assets.Script.Models.User { id = 5 };
+  EditorSceneManager.OpenScene("Assets/_Scenes/GameMenu.unity");
+  var canvas = Resources.FindObjectsOfTypeAll<Canvas>().First(c => c.gameObject.scene.IsValid() && c.name == "Canvas");
+  var area = canvas.gameObject.AddComponent<MobileSafeArea>(); area.Apply(new Rect(0, 102, 1179, 2277), 1179, 2556);
+  foreach (var tutorial in canvas.GetComponentsInChildren<TutorialController>(true)) tutorial.DisableTutorialObjects(true);
+  string state = "pending", left = "0";
+  SprintAPI.EditorTransport = (path, body, ok, fail) => ok("{\"serverTime\":1,\"me\":5,\"otherId\":7,\"leftBy\":" + left + ",\"otherPresent\":true,\"messages\":[" +
+   "{\"id\":1,\"from\":7,\"kind\":\"phrase\",\"code\":0,\"at\":1},{\"id\":2,\"from\":5,\"kind\":\"phrase\",\"code\":2,\"at\":2},{\"id\":3,\"from\":7,\"kind\":\"emoji\",\"code\":0,\"at\":3},{\"id\":4,\"from\":5,\"kind\":\"emoji\",\"code\":8,\"at\":4},{\"id\":5,\"from\":7,\"kind\":\"phrase\",\"code\":9,\"at\":5}]," +
+   "\"proposal\":{\"from\":7,\"game\":\"Flash\",\"state\":\"" + state + "\"}}");
+  LiveRoom.Open(null, canvas.transform, 7, "Edmond Laja");
+  Canvas.ForceUpdateCanvases();
+  FlowValidation.Save(canvas, "room");
+  Debug.Log("UI_REFRESH_PREVIEW_DONE");
+ }
 }
