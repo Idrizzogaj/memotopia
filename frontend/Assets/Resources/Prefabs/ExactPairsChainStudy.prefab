@@ -1755,7 +1755,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: This is a pair, they belong together even though they are a random match.
+  m_Text: "This is a pair; they belong together even though they are a random match."
 --- !u!1 &2553708097881783961
 GameObject:
   m_ObjectHideFlags: 0
@@ -4580,7 +4580,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: This is a pair, they belong together even though they are a random match.
+  m_Text: "This is a pair; they belong together even though they are a random match."
 --- !u!1 &6558990029540261104
 GameObject:
   m_ObjectHideFlags: 0

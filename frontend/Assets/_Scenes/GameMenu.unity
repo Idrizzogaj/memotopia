@@ -42839,12 +42839,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'Look at these two images.
-
-    They have noting to do with eachother.
-
-    So
-    how can remember they are a pair? '
+  m_Text: "Look at these two images.\nThey have nothing to do with each other.\nSo how can you remember they are a pair?"
 --- !u!222 &3339888617363075816
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -43147,10 +43142,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Emotions are a very strong and powerful boost. And just like imagining
-    senses your brain can not tell the difference between real and imagined emotions.
-    So used right you can imprint things to memory very strong just by imagining
-    the emotions are for real. Just try not to laugh to loud when you do it ;)
+  m_Text: "Emotions are a very strong and powerful boost. Your brain can not tell the difference between real and imagined emotions. So used right you can imprint things to memory very strong just by imagining the emotions are for real. Just try not to laugh too loud when you do it ;)"
 --- !u!222 &3339888617435377923
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -44096,11 +44088,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Why? The answer is simple. When you daydream you are in your mind creating
-    vivid images and \u201Cseeing\u201D lots of things. This is exactly what memory
-    techniques are all about, to work inside your mind!\n\nSo next time you daydreaming
-    and someone tells you to get back to reality... you can say you are training
-    your memory ;)"
+  m_Text: "Why? The answer is simple. When you daydream, you are in your mind creating vivid images and “seeing” lots of things. This is exactly what memory techniques are all about, to work inside your mind!\nSo next time you are daydreaming and someone tells you to get back to reality... you can say you are just training your memory ;)"
 --- !u!222 &3339888617696183105
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -44289,8 +44277,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: They say that a good laugh prolongs life and makes you happier, so Memotopia
-    gives you a longer and happier life as an added bonus.
+  m_Text: "They say that a good laugh prolongs life and makes you happier, so Memotopia gives you a longer and happier life as a bonus."
 --- !u!222 &3339888617711085445
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -44526,9 +44513,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Your home is your Memory Palace! Walk in and around your home stoping at
-    places that feels natural. The places are your Locis (Loci - latin for location).
-    Put the images on each loci. One image or a group of images, your choice.
+  m_Text: "Your home is your Memory Palace! Walk in and around your home stopping at places that feels natural. The places are your Loci’s (Loci - Latin for location). Put the images on each loci. One image or a group of images, your choice."
 --- !u!222 &3339888617759876747
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -44606,10 +44591,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Now, how can you have so much information in your mind and doubt that
-    you have a super memory! Our brain stores lots of information automatically in
-    our mind \u2013 without any effort! Because that is just the way the brain works.
-    Memory techniques is all about using this super powerwe are all born with!"
+  m_Text: "Now, how can you have so much information in your mind and doubt that you have a super memory! Our brain stores lots of information automatically in our mind – without any effort! Because that is just the way the brain works. Memory techniques are all about using this super power we are all born with!"
 --- !u!222 &3339888617767527715
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -45765,8 +45747,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "So we don't give it to you, we just teach you to unleash your hidden power.
-    Don\u2019t believe this? Here is the proof.."
+  m_Text: "So, we don't give it to you, we just teach you to unleash your hidden power. Don’t believe this? Here is the proof."
 --- !u!222 &3339888617992251046
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -46210,7 +46191,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: The link method will boost your memory to easy memorize.
+  m_Text: "The link method will boost your memory so you can memorize easier."
 --- !u!222 &3339888618086872632
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -46570,7 +46551,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Focus is the first and most important part of all memorization
+  m_Text: "Focus is the first and most important part of all memorizations"
 --- !u!222 &3339888618152686901
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -46829,9 +46810,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "We remember things that are fun and positive better. So if you have something
-    to remember, see if you can make a fun story around it. The funnier, more odd,
-    peculiar and different \u2013 the easier it is to remember and recall!"
+  m_Text: "We remember things that are fun and positive better. So, if you have something to remember, see if you can make a fun story around it. The funnier, more odd, peculiar and different – the easier it is to remember and recall!"
 --- !u!222 &3339888618196887317
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -46909,11 +46888,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Unfortunately the second mindset is very common. So many people out there
-    give them selfs a bad memory just because they set them selfs in the part of
-    the population that has \u201Cbad memory\u201D. Nothing is more wrong!\n\nSo
-    set your self in the group of people that have the right mindset \u2013 because
-    we know you can do it!"
+  m_Text: "Unfortunately, the second mindset is very common. So many people out there give them self’s a bad memory just because they set them self’s in the part of the population that has “bad memory”. Nothing could be more wrong!\nSo set yourself in the group of people that have the right mindset – because we know you can do it!"
 --- !u!222 &3339888618246421388
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -47375,9 +47350,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "When you have put something to memory, close your eyes and recall the
-    information solely from your mind. Do this every time you learn something. This
-    actually has a term in neuroscience \u2013 Retrieval practice"
+  m_Text: "When you have put something to memory, close your eyes and recall the information solely from your mind. Do this every time you learn something. This has a term in neuroscience – Retrieval practice"
 --- !u!222 &3339888618386333621
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -47455,8 +47428,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "So use this technique as often as you can! It is simple as one, tow, three
-    \u2013 yet a very powerful tool that strengthens your memories."
+  m_Text: "So, use this technique as often as you can! It is simple as one, tow, three – yet a very powerful tool that strengthens your memories."
 --- !u!222 &3339888618401610011
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -47534,10 +47506,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "If you want to remember something \u2013 focus on it! \n\nTake a moment
-    and really listen to or watch the information for a few seconds and and let your
-    brain just flow. You will be surprised what it starts doing! When trying to recall
-    the information, set your self in the same focused state."
+  m_Text: "If you want to remember something – focus on it!\nTake a moment and really listen to or watch the information for a few seconds and let your mind just flow. You will be surprised what it starts doing! When trying to recall the information, set yourself in the same focused state."
 --- !u!222 &3339888618422045818
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -48323,8 +48292,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Unleash your imagination! Exaggerate, make it different, see it in color.
-    Your mind has no limit so set it free and boost your memory!
+  m_Text: "Unleash your imagination! Exaggerate, make it different, see it in colour. Your mind has no limit so set it free and boost your memory!"
 --- !u!222 &3339888618628226195
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -48799,9 +48767,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Can you create a strong emotion to things you want to remember they will
-    stick much better! \n\nPositive emotions tend to be better than negative or sad.
-    \nOur brain simply wants to be happy."
+  m_Text: "If you can create a strong emotion to things you want to remember they will stick much better!\nPositive emotions tend to be better than negative or sad.\nOur brain simply wants to be happy."
 --- !u!222 &3339888618730185531
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -49783,9 +49749,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Go for a walk \u2013 in your mind! Our brain is an expert on storing lots
-    and lots of information without us even noticing. We can imagine and walk around
-    our home from our memory."
+  m_Text: "Go for a walk – in your mind! Our brain is an expert on storing lots, and lots of information without us even noticing. We can walk around our home straight from our memory."
 --- !u!222 &3339888618913597978
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -49881,13 +49845,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'Example
-
-
-    Imagine the feeling you get when you eat a chilly pepper??
-
-    Uhh
-    that''s hot, that bastard burns a lot, but what if the chilly eats a chilly ?'
+  m_Text: "Example\nImagine the feeling you get when you eat a chilly pepper??\nUhh that's hot, that thing burns a lot, but what if the chilly eats a chilly?"
 --- !u!222 &3339888618918292636
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -50257,10 +50215,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 'Unleash your imagination! Exaggerate, make it different, see it in color.
-
-    Your
-    mind has no limit so set it free and boost your memory!'
+  m_Text: "Unleash your imagination! Exaggerate, make it different, see it in colour. Your mind has no limit so set it free and boost your memory!"
 --- !u!222 &3339888618969270998
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -50338,10 +50293,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "It is approximated that around 60% of our neurons are connected to the
-    visual cortex. So it is not a strange thing that our visual memory is so strong.
-    Try to visualize the information by closingyour eyes and \u201Csee it in front
-    of you\u201D."
+  m_Text: "It is approximated that around 60% of our neurons are connected to the visual cortex. So, it should not be a surprise that our visual memory is the strongest. Try to visualize the information by closing your eyes and “seeing it in front of you”."
 --- !u!222 &3339888618981394285
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -50401,11 +50353,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "f you believe you can do something it is much more likely that it will
-    happen and that it will be a success. If you tell your brain \u201CI can do this,
-    I will remember this\u201D - it is much more likely that you will. Because you
-    are focusing your brain on success rather than thinking \u201CI will not remember
-    this anyway, so why bother\u201D"
+  m_Text: "If you believe you can do something it is much more likely that it will happen and that it will be a success. If you tell your brain “I can do this, I will remember this” - it is much more likely that you will. Because you are focusing your brain on success rather than thinking “I will not remember this anyway, so why bother”"
 --- !u!222 &3339888618988535010
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -50483,8 +50431,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: How dose it feel? How does it smell, sound, taste... activate all your
-    senses when you are memorizing.
+  m_Text: "How does it feel? How does it smell, sound, taste... activate all your senses when you are memorizing."
 --- !u!222 &3339888619037624234
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -50885,13 +50832,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "The more vivid you can visualize the information for your inner eye, the
-    stronger and longer the information will stick in your memory\n\n.This technique
-    is sot powerful that it has lead to the myth of \u201CPhotographic Memory\u201D.
-    It is today proven that this does not exist. What the people who refer to having
-    a Photographic Memory  are doing is simply creating strong images in their mind
-    that they remember, a visual image that is not as perfect as a photo, but good
-    enough to fool many to believe so."
+  m_Text: "The more vivid you can visualize the information for your inner eye, the stronger and longer the information will stick in your memory.\nThis technique is so powerful that it has led to the myth of “Photographic Memory”. It is today proven that photographic memory does not exist. What the people who refer to having a Photographic Memory are doing is simply creating strong images in their mind that they remember, a visual image that is not as perfect as a photo, but good enough to fool many to believe so. Even them self…"
 --- !u!222 &3339888619177102275
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -51382,8 +51323,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Now \u2013 try the games and see how many image you can memorize! many
-    pairs."
+  m_Text: "Now – try the games and see how many image you can memorize!"
 --- !u!222 &3339888619278479220
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -51887,11 +51827,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Close your eyes and imagine you are standing at the entrance of your home.
-    Now, go and fetch me a glass of water... So, imagine how you open the door, maybe
-    you take of your shoes, you walk to the kitchen, open the cupboard where the
-    glass are, take one and go to the tap, turn on the tap and fill the glass and
-    walk back...
+  m_Text: "Close your eyes and imagine you are standing at the entrance of your home. Now, go and fetch me a glass of water... So, imagine how you open the door, maybe you take of your shoes, you walk to the kitchen, open the cupboard where the glass are, take one and move to the tap, turn on the tap and fill the glass and walk back..."
 --- !u!222 &3339888619351806946
 CanvasRenderer:
   m_ObjectHideFlags: 0

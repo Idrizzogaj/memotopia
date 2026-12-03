@@ -29,33 +29,33 @@ public static class Onboarding
             new Step("Pictures, words or cards", "Want to train with words, numbers or The Deck? Choose in Settings, in the menu on Home. Challenges always use pictures.", null),
             new Step("Go on, press a game", "Every game explains itself the first time you play it.", null) } },
         new Tour { Name = "challenge", Root = m => m.GetComponent<ChallengeNavigation>().challengeGameScreen.transform, Steps = new[] {
-            new Step("Challenge a friend", "Play against your friends. You play your part and send it on, then they play theirs.", null),
+            new Step("Challenge a friend", "Play against your friends. You play your part and send it on, if they accept, then they play theirs.", null),
             new Step("Choose a game", "Tap a game to start. Challenges are played with pictures.", "Paris"),
             new Step("Pick someone", "Next you pick a friend, play your round and it is sent on. Your friend answers with Yes or No.", null),
-            new Step("Play live", "Both online? Play live. In the last 10 seconds the screen pulses green if you are ahead and red if you are behind.", null),
+            new Step("Play live", "Both online? Play live. In the last 10 seconds of a live challenge, the screen pulses green if you are ahead and red if you are behind.", null),
             new Step("Free and Premium", "Free accounts can start 3 challenges a day. Premium gives you unlimited challenges.", null),
             new Step("Who wins?", "The most correct answers wins, and the fastest time breaks a tie. Finished matches are removed after a week.", null) } },
         new Tour { Name = "statistics", Root = m => m.statisticsScreen.transform, Steps = new[] {
-            new Step("Your progress", "Your level and your XP. You earn XP in every game, and the level goes up as you play.", "CirclesPanel"),
+            new Step("Your progress", "You earn XP in every game played, and the level goes up as you play.", "CirclesPanel"),
             new Step("Global score", "See how you rank among the best players in the world.", "GlobalScoreButton"),
-            new Step("Achievements", "Badges for levels, games and special goals, such as Memory Athlete.", "AchievementsButton"),
+            new Step("Achievements", "Earn badges for levels, games and special goals, such as “Memory Athlete”.", "AchievementsButton"),
             new Step("Your challenges", "How many challenges you have played, won and lost.", "ChallengeStatsPanel"),
             new Step("Time and stars", "How long you have trained and how many stars you have collected.", "LastTwoPanels") } },
         new Tour { Name = "tips", Root = m => m.tipsScreen.transform, Steps = new[] {
-            new Step("Tips", "Short lessons from Idriz on how memory works and how to train it.", null),
-            new Step("Free tips", "The Link Method and the Fun Image are free to read.", "LinkMethod"),
+            new Step("Tips", "Short lessons from coach Idriz on how memory works and how to train it.", null),
+            new Step("Free tips", "The “Link Method” and the “Fun Image” are free to read.", "LinkMethod"),
             new Step("Start with the Major System", "It turns numbers into pictures. Read it to earn a badge and unlock Help in the games.", "MajorSystem"),
-            new Step("Premium tips", "Some parts may be behind a subscription. Tips such as Memory Palace, Senses and Emotion are Premium.", null) } },
+            new Step("Premium tips", "Some parts may be behind a subscription. Tips such as “Memory Palace”, “Senses” and “Emotion” are Premium.", null) } },
         new Tour { Name = "videos", Root = m => m.videoScreen.transform, Steps = new[] {
-            new Step("Videos", "Video lessons from Idriz. The video turns sideways, so you can watch in landscape.", null),
+            new Step("Videos", "Video lessons from coach Idriz. The videos are in landscape format.", null),
             new Step("Start here", "The introduction is free to watch.", "IntroVideo"),
-            new Step("More lessons", "Some parts may be behind a subscription. The longer lessons are Premium, and the short game guides are free.", null) } },
+            new Step("More lessons", "The longer lessons are Premium, and the short game guides are free.", null) } },
         new Tour { Name = "settings", Root = m => SettingsRoot(), Steps = new[] {
             new Step("Settings", "Make Memotopia yours. Everything here is saved on your account.", null),
             new Step("Train with", "Pick pictures, words, numbers, a mix or the whole deck of cards. This is only for training. Challenges always use pictures.", "Pictures"),
-            new Step("Words, numbers and mix", "They unlock with the Memory Athlete badge: clear level 20 in Pairs, Flash or Boxes.", "Words"),
-            new Step("Major System", "Choose how many digits one picture, word or number stands for.", "2 digits"),
-            new Step("More below", "Further down: switches for Help, Numbers on pictures, Word codes and Practice. Practice counts time upwards, with no achievements. And Show me around plays these tours again.", null) } },
+            new Step("Words, numbers and mix", "They unlock with the Memory Athlete badge: clear level 20 in any of the memory games to earn it!", "Words"),
+            new Step("Major System", "Choose how many digits one picture or word stands for.", "2 digits"),
+            new Step("More below", "Further down: switches for Help, Numbers on pictures, Word codes and Practice. Practice counts time upwards, with no achievements and no stop time. And “Show me around” plays these tours again.", null) } },
     };
 
     static Transform SettingsRoot() { var go = GameObject.Find("MemorySettings"); return go == null ? null : go.transform; }

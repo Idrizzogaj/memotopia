@@ -69,7 +69,7 @@ public class MemorySettingsPanel : MonoBehaviour
         var second = Row(2, true);
         Tile(second, "set_mix", "Mix", Green, mix && !deck, !advanced, () => Pick(CardFaces.Choice.Random));
         Tile(second, "set_deck", "The Deck", Red, deck, false, () => Pick(CardFaces.Choice.Deck));
-        if (!advanced) Note("Words, Numbers and Mix unlock with the Memory Athlete badge: clear level 20 in Pairs, Flash or Boxes.");
+        if (!advanced) Note("Words, Numbers and Mix unlock with the Memory Athlete badge: clear level 20 in Pairs, Flash or Boxes to earn the badge.");
         else if (!deck && !mix) Note("Tap more than one to play with a mix of them.");
 
         if (deck)
@@ -92,7 +92,7 @@ public class MemorySettingsPanel : MonoBehaviour
 
         Heading("Extras", null);
         bool help = (selected & CardFaces.Choice.Help) != 0 && !deck;
-        Switch("help", "Help", "Tap the ? in a game to see what the picture stands for.", Violet, help, !CardFaces.HelpUnlocked, () => { if (!CardFaces.HelpUnlocked) { hint = "Help unlocks when you read the Major System tip (Tips)."; Rebuild(); return; } hint = null; CardFaces.Selected = CardFaces.Selected ^ CardFaces.Choice.Help; Rebuild(); });
+        Switch("help", "Help", "Tap the “?” in a game to see what the picture stands for.", Violet, help, !CardFaces.HelpUnlocked, () => { if (!CardFaces.HelpUnlocked) { hint = "Help unlocks when you read the Major System tip (Tips)."; Rebuild(); return; } hint = null; CardFaces.Selected = CardFaces.Selected ^ CardFaces.Choice.Help; Rebuild(); });
         Switch("set_numbers", "Numbers on pictures", "Show the number on every picture.", Orange, MemorySettings.ShowImageNumbers, false, () => { MemorySettings.ShowImageNumbers = !MemorySettings.ShowImageNumbers; Rebuild(); });
         Switch("set_words", "Word codes", "Show the word code (" + (MemorySettings.Digits == 3 ? "000-999" : "00-99") + ") on every card.", Pink, MemorySettings.ShowWordNumbers, false, () => { MemorySettings.ShowWordNumbers = !MemorySettings.ShowWordNumbers; Rebuild(); });
         Switch("set_practice", "Practice", "Count time upwards, no achievements. Challenges stay timed.", Blue, MemorySettings.Practice, false, () => { MemorySettings.Practice = !MemorySettings.Practice; Rebuild(); });

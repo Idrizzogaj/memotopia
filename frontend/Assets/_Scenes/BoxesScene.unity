@@ -16750,8 +16750,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Now drag the icons back to their position on screen - as you memorised
-    them!
+  m_Text: "Now drag the icons back to their position on the screen - as you memorised them!"
 --- !u!222 &994688862
 CanvasRenderer:
   m_ObjectHideFlags: 0

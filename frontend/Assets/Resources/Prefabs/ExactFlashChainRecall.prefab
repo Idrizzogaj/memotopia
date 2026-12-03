@@ -10217,7 +10217,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: When all icons are presented clicked on them in the order as they flashed.
+  m_Text: "When all icons are presented, click on them in the order as they flashed."
 --- !u!1 &3316039209970986491
 GameObject:
   m_ObjectHideFlags: 0
@@ -21433,7 +21433,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: When all icons are presented clicked on them in the order as they flashed.
+  m_Text: "When all icons are presented, click on them in the order as they flashed."
 --- !u!1 &6846103976139010177
 GameObject:
   m_ObjectHideFlags: 0
