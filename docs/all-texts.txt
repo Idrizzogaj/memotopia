@@ -1,0 +1,1276 @@
+MEMOTOPIA: ALL TEXTS IN THE APP (for review by Coach Idde)
+Edit the text after each dash, or strike a line. Do not change anything inside { } or %. Lines can be long: they are shown as written in the code.
+Generated from the code on 2026-12-03. A text may appear in more than one place. Texts built from pieces at run time (names, numbers) show only their fixed parts.
+
+==== PART 1: TEXT TYPED INTO SCREENS (scenes and prefabs) ====
+
+--- Resources/Prefabs/ExactFlashChainLevels.prefab
+- Select Level
+
+--- Resources/Prefabs/ExactFlashChainRecall.prefab
+- Lives
+- Next
+- Click all items in correct order to finish the game successfully.
+- Timer
+- When all icons are presented clicked on them in the order as they flashed.
+- Icons will flash on screen for a brief moment
+- HOW TO PLAY FLASH
+- Skip
+
+--- Resources/Prefabs/ExactPairsChainStudy.prefab
+- Quit
+- Skip
+- Next
+- This is a pair, they belong together even though they are a random match.
+- NEXT
+- To remember they are a pair, link them together by creating a fun story
+- Now find the pairs! The ones you linked together
+- HOW TO PLAY PAIRS
+
+--- Resources/Prefabs/LoadingScreen.prefab
+- Loading ...
+
+--- Resources/Prefabs/Challenge/ChallengeObject.prefab
+- ArmendGashi
+- Words/Boxes
+- Level 12 / 327xp
+
+--- Resources/Prefabs/Challenge/FavoritesObject.prefab
+- ArmendGashi
+- Level 12 / 345 xp
+
+--- Resources/Prefabs/Challenge/HistoryObject.prefab
+- ArmendGashi
+- Level 12 / 345 xp
+- Win
+
+--- Resources/Prefabs/Challenge/SearchObject.prefab
+- ArmendGashi
+- Level 12 / 345 xp
+
+--- Resources/Prefabs/GamePopUps/ChallengeDraw.prefab
+- Work harder to win next game
+- CONTINUE
+- Your memory forces seem to be the same!
+
+--- Resources/Prefabs/GamePopUps/ChallengeFirstPlay.prefab
+- Now wait util your fow responds
+- CONTINUE
+- Wow, you are pretty fast aren''t you?
+
+--- Resources/Prefabs/GamePopUps/ChallengeLoss.prefab
+- Sharpen your mind for better luck next time :)
+- CONTINUE
+- Uh-Oh I guessyour foe was faster than you
+
+--- Resources/Prefabs/GamePopUps/ChallengeWin.prefab
+- Keep your self always on guard :)
+- CONTINUE
+- Hooray, you've won the battle.
+
+--- Resources/Prefabs/GamePopUps/LosePanel.prefab
+- Home
+- Game Over
+- Replay
+- Better luck next time
+
+--- Resources/Prefabs/GamePopUps/MidGameQuitPanel.prefab
+- NO
+- want to quit?
+- Yes
+- Are you sure you
+
+--- Resources/Prefabs/GamePopUps/WinPanel.prefab
+- CONTINUE
+- AWESOME
+- LEVEL 12
+
+--- Resources/Prefabs/Training/Boxes Btn.prefab
+- BOXES
+
+--- Resources/Prefabs/Training/Chains Btn.prefab
+- FLASH
+
+--- Resources/Prefabs/Training/Pairs Btn.prefab
+- PAIRS
+
+--- _Scenes/BoxesScene.unity
+- Next
+- HOW TO PLAY BOXES
+- Timer
+- Skip
+- Navigate with horizontal scroll to find the icons
+- Now drag the icons back to their position on screen - as you memorised
+- Lives
+- Use memory techniques to remember the positions better
+- You will be shown icons scattered on the screen
+
+--- _Scenes/BoxesSceneIpad.unity
+- Timer
+- HOW TO PLAY BOXES
+- Skip
+- Now drag the icons back to their position on screen - as you memorised
+- Next
+- Use memory techniques to remember the positions better
+- Lives
+- Navigate with horizontal scroll to find the icons
+- You will be shown icons scattered on the screen
+
+--- _Scenes/FlashScene.unity
+- Lives
+- Icons will flash on screen for a brief moment
+- Timer
+- HOW TO PLAY FLASH
+- Next
+- Skip
+- Click all items in correct order to finish the game successfully.
+- When all icons are presented clicked on them in the order as they flashed.
+
+--- _Scenes/GameMenu.unity
+- lvl
+- Edmond Laja
+- Level
+- Challenge your friends and your memory
+- Videos
+- Wins
+- Losses
+- SAVE
+- xp
+- Tips
+- Change avatar
+- Learn tips and tricks to trigger your memory
+- 1234xp
+- chiefbrain
+- Log Out
+- ChiefBrain
+- Achievements
+- Share on Facebook
+- Watch videos from our Memory Maste
+- Rate
+- Challenge stats
+- XP
+- Change username
+- Go Premium
+- FLASH
+- Games played
+- History of challenges
+- Statistics
+- Account
+- Challenge
+- Games
+- Pairs
+- Training
+- (0/3 challenges left)
+- BOXES
+- PAIRS
+- Settings
+- Train your brain so you can memorize faster
+- Search for a player
+- Flash
+- Draws
+- Complete training courses and level up
+- Choose game
+- Drita Berisha
+- Boxes
+- Choose level
+- Search for a playe
+- Introduction
+- Upgrade so you can have unlimited challenges
+- Upgrade
+- 13h 23m left till next challenge
+- NO
+- You have 350 xp
+- This sector is locked until you achieve 400xp
+- ArmendGashi
+- Level 12 / 327xp
+- Waiting for opponent...
+- Pick random player
+- On guard
+- Armend Gashi
+- Words/Boxes
+- You
+- Loss
+- Arena
+- Won
+- CANCEL
+- Memory Palace
+- Associations
+- Linking method
+- Look at these two images
+- Activate your senses! How does it feel, how does it smell, how does i
+- What we focus on we remember better.
+- Emotions are a very strong and powerful boost. And just like imagining
+- We are all born with a super memory!
+- Set your imagination free
+- First step
+- Second step
+- Why? The answer is simple. When you daydream you are in your mind creatin
+- They say that a good laugh prolongs life and makes you happier, so Memotopia
+- Thirds step /  / Now, walk around the Palace where you stored the images
+- Our brain loves fun!
+- Your home is your Memory Palace! Walk in and around your home stoping at
+- Now, how can you have so much information in your mind and doubt tha
+- 1. Memorize..
+- Our visual memory is the strongest we have
+- Emotions are very powerful!
+- It may sound strange, but daydreaming is actually a very good brain and
+- So we don't give it to you, we just teach you to unleash your hidden power
+- The link method will boost your memory to easy memorize.
+- Focus is the first and most important part of all memorization
+- We remember things that are fun and positive better. So if you have somethin
+- Unfortunately the second mindset is very common. So many people out ther
+- When you have put something to memory, close your eyes and recall th
+- So use this technique as often as you can! It is simple as one, tow, thre
+- If you want to remember something \u2013 focus on it!  /  / Take a momen
+- Third step
+- Make a fun story! Link the two images in a way that makes you laugh
+- The stronger and more vivid you can experience something the stronger and
+- Unleash your imagination! Exaggerate, make it different, see it in color.
+- Store them in a memory palace!
+- Use your imagination! Your imagination has no boundaries. The chili can
+- Can you create a strong emotion to things you want to remember they wil
+- Having the right mindset is very important.
+- Go for a walk \u2013 in your mind! Our brain is an expert on storing lot
+- Exampl
+- Unleash your imagination! Exaggerate, make it different, see it in color
+- It is approximated that around 60% of our neurons are connected to th
+- f you believe you can do something it is much more likely that it wil
+- How dose it feel? How does it smell, sound, taste... activate all your
+- Organize your mind
+- The more vivid you can visualize the information for your inner eye, th
+- How do you memorize and recall many images in the exact right order or
+- Now \u2013 try the games and see how many image you can memorize! man
+- Now go play with different pairs!
+- Close your eyes and imagine you are standing at the entrance of your home.
+- Privacy Policy & Terms of Service
+- Track Your Progress
+- CONTINUE
+- 1.99\u20AC
+- Support Our Mission
+- per month
+- per year
+- Access Learning Content
+- Unlimited Training Games
+- Unlimited Challenges
+- Access World Ranking
+- 14.99\u20AC
+
+--- _Scenes/LevelsScene.unity
+- Select Level
+
+--- _Scenes/LoginScene.unity
+- Enter text...
+- You have an account? SIGN IN
+- Shortly you will get an email with the instructions
+- Forgot password?
+- Sign up
+- You don't have an account? SIGN UP
+- Username or Password is incorrect!
+- Send
+- or login with
+- Sign in
+- Confirm your email and we'll send the instruction.
+- Forgot your password?
+- I accept the Terms and Conditions
+- Login
+- Read our terms and conditions here
+
+--- _Scenes/PairsScene.unity
+- NEXT
+- Next
+- This is a pair, they belong together even though they are a random match.
+- HOW TO PLAY PAIRS
+- Quit
+- Now find the pairs! The ones you linked together
+- Skip
+- To remember they are a pair, link them together by creating a fun story
+
+==== PART 2: TEXT IN THE PROGRAM CODE (buttons, hints, results, tour, help) ====
+
+--- TouchTarget.cs
+- Touch area
+- Touch targets
+
+--- Constants/ErrorMessages.cs
+- Wrong username or password
+- You should fill all the fields
+- Please accept our terms and conditions in order to sign up
+- Please write a valid email
+- Please write a password between 8 and 20 characters
+- Please write a username between 5 and 25 characters
+- Two passwords that you provided should match
+- Username or email already exist
+- Something went wrong
+- Username already exist, try another one.
+- Please use facebook or iOS login
+- Please confirm your email first. We have sent you a new link - check your inbox and spam folder, then log in again.
+- Too many attempts. Please wait a while and try again.
+- Almost done! We sent a confirmation link to your email. Open it, then log in here.
+- Your account was created, but we could not send the confirmation email. Try logging in to get a new link.
+
+--- controllers/APIController/AchievementsAPIController.cs
+- Could not read achievement count.
+- Could not read achievements. Please try again.
+- Achievements could not sync. They will retry when you open Achievements.
+
+--- controllers/APIController/AuthAPIController.cs
+- Bearer 
+
+--- controllers/APIController/ChallengeAPIController.cs
+-  + id + 
+
+--- controllers/APIController/GameAPIController.cs
+- Could not connect. Please try again.
+- Could not read game progress. Please try again.
+
+--- controllers/APIController/RestrictionsAPIController.cs
+-  + currentDate + 
+
+--- controllers/APIController/UserAPIController.cs
+- Please sign in again.
+- Connection unavailable.
+
+--- GamesScripts/BoxesScripts/BoxesManager.cs
+- UI/Canvas Components
+- BoxesCell (
+-  Number
+
+--- GamesScripts/BoxesScripts/DragAndDropCell.cs
+-  Number
+- Functional type of this cell
+- Sprite color for empty cell
+- Sprite color for filled cell
+- This cell has unlimited amount of items
+
+--- GamesScripts/FlashScripts/FlashManager.cs
+- UI/Canvas Components
+- Finish Spawn Images
+
+--- GamesScripts/General/CardFaces.cs
+- The Deck (52 cards)
+- Random mix
+- with Help
+-  + number + (help ? 
+
+--- GamesScripts/General/ChainGame.cs
+- Chain overlay
+- Safe area
+- Chain title
+- Chain title text
+- Chain Level 
+- GamesResources/Levels/Asset 
+- Chain Level 20
+- Chain Level 16
+- MEMORY ATHLETE
+- CHAIN • 
+- Recall 
+- LEVEL 
+
+--- GamesScripts/General/ChainOriginalPresentation.cs
+- Exact Quit
+- Original countdown
+- Exact study screen
+- Unused tablet study
+- Unused pairs recall
+- Exact tablet study image
+- Exact study image
+- Exact tablet second image
+- Exact second image
+- Exact Next
+- Exact study timer
+- Unused active cells
+- Unused inactive cells
+- Exact recall grid
+- Exact recall header
+- Exact recall header target
+- Exact recall timer
+- Exact heart 
+- Flash grid viewport
+
+--- GamesScripts/General/ChallengeSprintRules.cs
+- Half time!
+- BRAINS OUT!
+
+--- GamesScripts/General/ExtraAchievements.cs
+- First time focus!
+- Start your first Focus game.
+- Beginner class
+- Start Focus Pairs for the first time.
+- Reach the highest Focus Pairs level in one run starting at level 1.
+- First catch
+- Start Focus Boxes for the first time.
+- Ball breaker
+- Reach the highest Focus Boxes level, or complete it.
+- Fast eyes
+- Start Focus Flash for the first time.
+- Reach level 12 in Focus Flash, or complete it.
+- In line
+- Start Focus Chain for the first time.
+- First in line
+- Reach the highest Focus Chain level, or complete it.
+- First chain!
+- Start your first Chain round.
+- Memory Athlete: Boxes
+- Clear the extra Boxes level with one heart. 500 XP, once.
+- Memory Athlete: Flash
+- Clear the extra Flash level with one heart. 500 XP, once.
+- Memory Athlete: Chain
+- Clear the extra Chain level with one heart. 500 XP, once.
+- Memory Athlete: Says
+- Clear the extra Says level with one heart. 500 XP, once.
+- Break the Chains!
+- Complete all 20 Chain levels.
+- Memory Athlete
+- Clear level 20 in Pairs, Flash or Boxes.
+- All Star
+- Earn 3 stars on all 20 levels in Pairs, Flash and Boxes.
+- 60 Stars
+- Collect 60 stars in total: one game's worth.
+- Universe of Stars
+- Collect 120 stars in total: two games' worth.
+- Box Star
+- Earn 3 stars on all 20 levels in Boxes.
+- Flashing Star
+- Earn 3 stars on all 20 levels in Flash.
+- Pair of Stars
+- Earn 3 stars on all 20 levels in Pairs.
+- Deck Decoder
+- Read The Deck tip and its card associations.
+- Major Master
+- Read the Major System tip. It unlocks Help in the games.
+- Master of Links
+- Read the Link Method tip.
+- Fun Factor
+- Read the tip about making it fun.
+- Palace Builder
+- Read the Memory Palace tip.
+- Sense Maker
+- Read the tip about activating your senses.
+- Booster of Emotions
+- Read the tip about emotions.
+- Retrieval Pro
+- Read the tip about practice and recall.
+- Read the tip about visualisation.
+- Master of Mindset
+- Read the Mindset tip.
+- Focus Finder
+- Read the Focus tip.
+- Born to Learn
+- Read the tip about being born with a great memory.
+- Read the Daydream tip.
+- Watch the Introduction video to the end.
+- Watch the Link Method video to the end.
+- Watch the Associations video to the end.
+- Watch the Memory Palace video to the end.
+
+--- GamesScripts/General/FocusGame.cs
+- Native Focus 
+- Exact recall header
+- Original Focus header
+- ,new Vector2(.19f,.70f),new Vector2(.34f,.75f),()=>SelectLevel(-1));plus=Button(overlay.transform,
+- Focus board
+- Soft circle
+- Score to beat: 
+- Score · best 
+- Practice · 
+- Level 
+- Solve as many sums as you can
+- Tap the wall before the ball hits it
+- Watch the numbers, then tap in order
+- Green goes up, red goes down
+- Ready card
+- Game tile
+- Press START
+- Round complete!
+- Level complete!
+- ,new Vector2(.03f,.76f),new Vector2(.97f,.96f),68,ChainGame.Ink);answerText=Label(body.transform,
+- };for(int i=0;i<keys.Length;i++){string key=keys[i];int col=i%3,row=i/3;var button=Button(body.transform,key,new Vector2(.04f+col*.31f,.04f+(3-row)*.14f),new Vector2(.32f+col*.31f,.165f+(3-row)*.14f),()=>MathKey(key));if(key!=
+- ){int parsed;if(!int.TryParse(answer,out parsed))return;if(parsed==sum.Answer){Award(true);questionIndex++;if(questionIndex>=sum.Count){NextLevel();return;}NewQuestion();}else{Award(false);answer=
+- Token 
+- White centre
+- Green ↑
+- Red ↓
+- Green ↑ first. Then red ↓
+- Alternate: Green ↑, Red ↓
+- Memorise · 
+- Alternate Green ↑, Red ↓
+- Five errors · Level 
+- Tap the next wall before impact  ·  +1 / −1
+- Box 
+- Wall 
+- Tap wall 
+- Play area
+- Ball 
+- Saved halo
+- LOST FOCUS
+- Practice complete
+- BRAINS OUT!
+- Score 
+- Are you sure you
+- want to quit?
+
+--- GamesScripts/General/FocusHowTo.cs
+- Solve it
+- Type the answer, tap OK.
+- Four kinds
+- Plus, minus, times, divide.
+- Beat the clock
+- +1 right, −1 wrong.
+- Catch the ball
+- Tap the wall it is heading for.
+- Green = saved
+- +1 for a catch, −1 for a miss.
+- More to watch
+- Later: more balls and boxes.
+- Remember where the numbers are.
+- Green goes up
+- Tap 1, 2, 3 …
+- Red goes down
+- Tap 3, 2, 1 …
+- One green, one red, repeat.
+- Green, then red
+- All green up, then all red down.
+- Follow the rule
+- The rule is shown above the board.
+- Focus how to
+- ,new Vector2(.06f,.28f),new Vector2(.94f,.53f),36);progress=Text(content,
+- Actual wall style
+- White play area
+- Saved wall
+- Token 
+
+--- GamesScripts/General/FocusRules.cs
+- ){int[] steps={10,20,25,50,75};b=steps[random.Next(steps.Length)];int unit=b%25==0?4:b%20==0?5:10;a=unit*random.Next(1,Math.Max(2,limit/unit/2));answer=a*b/100;} // 
+
+--- GamesScripts/General/GamesScript.cs
+- MEMORY ATHLETE
+- LEVEL 
+- NEXT LEVEL
+- T22:31:59.076Z
+- Restriction updated
+
+--- GamesScripts/General/MajorSystemImages.cs
+- MajorSystem clean 
+
+--- GamesScripts/General/MemoryAthlete.cs
+- Unlock Memory Athlete by clearing level 20 in Pairs, Flash or Boxes. Level 20 is open from the start.
+
+--- GamesScripts/General/MemorySettings.cs
+- )return 
+
+--- GamesScripts/General/SaysGame.cs
+- Says sprint
+- Says native preview
+- Chain title
+- Says title
+- Chain Level 
+- GamesResources/Levels/Asset 
+- Chain Level 20
+- Chain Level 16
+- Says key 
+- Playback frame
+- Frame edge
+- Rest frame
+- Rest edge
+- Get ready
+- Challenge preview · 
+- Memorise · 
+- Says recall cue
+- Existing Memotopia logo
+-  rounds + 
+-  correct · 
+-  errors
+- Level 
+-  complete
+- Try again
+- BRAINS OUT!
+- Well done!
+- Round over
+- MEMORY ATHLETE
+- LEVEL 
+- +second;for(int n=1;n<texts.Length;n++)texts[n].text=
+- Are you sure you
+- want to quit?
+
+--- GamesScripts/General/SprintAPI.cs
+- Session refreshed. Please try again.
+- Could not sync Challenge. Please try again. (
+- Could not read Challenge response.
+
+--- GamesScripts/General/SprintPlayDriver.cs
+- Bearer editor-sprint-test
+- Sprint test
+- PLAY_EXCEPTION: 
+- Simulated connection loss
+- Test offline retry
+- Unexpected test request 
+- Unplayed JSON result stays null
+- Zero score is still a played result
+- Allowed content kinds
+- Cards only Athlete
+- Unique playing cards
+- Same seed reproduces content
+-  intro
+- Intro must be outside play time
+- Six reactions
+- Emoji 
+- Six persistent reaction icons during 
+- Original study control for reaction placement
+- Compact reaction dock below original Next/Recall in 
+- Original PairsManager
+- Original Pairs recall
+- Flash animated study
+- Flash starts5
+- Boxes starts5
+- Boxes tray must stay above reaction dock
+- Five tray items
+-  Number
+- 10 Number
+- Prefix collision is an error, never progress
+- Says sprint game
+- Says recall
+- Says starts with a 2-tap sequence
+- Says wrong tap is an error, not progress
+- Says replays after an error
+- Says recall after the replay
+- Says correct tap
+- Original Chain
+- Chain starts5
+-  warm reset
+- Next stage size
+- Round duration retained
+- Quit blocks input
+- behind dialog
+- No solving behind quit dialog
+- NO returns to game
+- Deadline submits result
+- Time over blocks input
+- Result persisted before sync
+- Submitted completed stage
+- Offline retry shown
+- Training timer must stay frozen after Challenge close
+- Menu before live case
+- Live readiness receipt
+- Live countdown cannot start gameplay early
+- Live shared start
+- Shared start has90seconds
+- Behind -2
+- Live opponent progress reaches the original HUD
+- Connection loss blocks input
+- Large Connecting wifi overlay visible
+- offline input
+- No offline progress
+- Reconnect resumes same state with real30seconds left
+- Reconnect must preserve board progress
+- Return to menu
+- Bell activates Challenge before API request
+- Bell opens sprint inbox
+- Chain challenge
+- Chain shares Challenge selection
+- Reaction review camera
+
+--- GamesScripts/General/SprintReactions.cs
+- Match reactions
+- Six reactions
+- Twemoji · CC BY4.0
+- Opponent reaction
+- Emoji 
+- ;else if(!sending && notice.text.EndsWith(
+- ,JsonUtility.ToJson(new SprintReact{key=key}),value=>{if(this==null)return;sending=false;notice.text=value.friends?
+- Sent · Start/end
+
+--- GamesScripts/General/SprintRuntime.cs
+- Challenge Sprint90
+- Sprint HUD
+- Live pulse
+- ,new Vector2(.43f,.91f),new Vector2(.57f,.96f),38,ChainGame.Ink);timer.gameObject.SetActive(Game==
+-  || Game==
+- Opponent pace
+- Original round intro cover
+- Give up
+- Connection recovery
+- Connection wifi
+- Sprint original scene roots
+- Inactive original scene template
+- Sprint stage template
+- Could not open Chain
+- Could not open Says
+- Waiting for your opponent to join...
+- Neurons on the ready
+- Game will time out in 
+- Timed out. Your opponent did not start.
+- Ahead +
+- Behind 
+- Set the pace!
+- BRAINS OUT!
+- give up?
+- Quit?
+- Give up?
+- ,JsonUtility.ToJson(new SprintCancel{reason=Battle.endReason}),ReturnToLobby,error=>{if(closed)return;Close();SceneManager.LoadSceneAsync(
+
+--- GamesScripts/General/TrainingAthleteTile.cs
+- 500 XP • awaiting sync
+- 500 XP • earned once
+- Training Memory Athlete
+- Existing elephant logo
+- Clear 20
+
+--- GamesScripts/LevelScripts/LevelScript.cs
+- GamesResources/Levels/Asset 15
+- GamesResources/Levels/Asset 14
+- GamesResources/Levels/Asset 13
+
+--- GamesScripts/PairsScripts/PairsManager.cs
+- UI/Canvas Components
+
+--- Payment/MyIAPManager.cs
+- Starting Initialized...
+- No Upgrade
+- Purchasing product:
+- Product is not available for purchase.
+- Store is not ready. Please try again.
+- Receipt found for Product = 
+- OnInitialized: PASS
+- Active subscription found on this device; unlocking 
+- Subscription check failed: 
+- Purchase is pending store approval.
+- OnInitializeFailed InitializationFailureReason:
+- OnInitializeFailed: 
+- Validate = 
+- Valid receipt for 
+- Error is 
+- ProcessPurchase: 
+- Receipt check inconclusive; unlocking from the store confirmation for 
+- Purchase ended without completion: 
+
+--- Payment/PurchaseButton.cs
+- You are already
+- YEARLY SUBSCRIBED
+- MONTHLY SUBSCRIBED
+- CHANGE IT TO YEARLY
+- Premium User
+- Go Premium
+
+--- ScriptableObjects/Achievement.cs
+- New Achievement
+
+--- views/AchievementPopupView.cs
+- Progress (TMP)
+-  + known.Count + 
+- Achievement unlocked!
+
+--- views/AchievementsView.cs
+- Unlocked / 
+- Locked / 
+- Achievement earned.
+
+--- views/AndroidGoogleSignIn.cs
+- Google sign-in could not start. Please use email or try again.
+- Google sign-in is available on Android.
+- Bearer 
+- Google sign-in failed. Please try again or sign in with email.
+- This email already has a Memotopia account. Use your existing sign-in method.
+- Sign-in timed out. Please try again.
+- Google sign-in is unavailable. Check your connection or use email.
+
+--- views/AuthView.cs
+- Opening Sign in with Apple...
+- Apple sign-in could not start. Please try again.
+- Please sign in again.
+- this email doesn't exist
+- Apple did not return valid sign-in details. Please try again.
+- Signing in...
+- Unable to sign in to Memotopia. Please try again.
+
+--- views/ChallengeStatisticsPanel.cs
+- Challenges statistics
+-  retired
+- Completed challenges · Synced with your account
+- All completed challenges
+- Match! duels
+- Single-game challenges
+- Challenges lost
+- Challenges drawn
+-  : statistics.numberOfChallenges.ToString(), statistics == null || !statistics.challengeFormatsAvailable ? 
+-  : statistics.numberOfMatchChallenges.ToString(), statistics == null || !statistics.challengeFormatsAvailable ? 
+-  : statistics.numberOfSingleChallenges.ToString(), statistics == null ? 
+-  : statistics.numberOfLossChallenges.ToString(), statistics == null ? 
+- Challenge format stats
+
+--- views/ContentSelectorBar.cs
+- The Deck • 
+- The 100 pictures use 00-99. Choose 2 numbers in Settings to play with pictures.
+- Help unlocks when you read the Major System tip (Tips).
+- Unlocked by the Memory Athlete badge: clear level 20 in Pairs, Flash or Boxes (level 20 is open from the start).
+- The Deck - cards only. Choose cards, images, help, words or random above.
+-  - cards in all games: 
+
+--- views/CreatorPage.cs
+- Meet the creator
+- This game is free, courtesy of the creator. / Created by Idriz Zogaj / Zogaj of Sweden AB
+- Meet Idriz at Zogaj.se
+- TEDx: How to become a memory master
+- More from Zogaj
+- Captain Zogaj\u2019s Challenge \u00b7 
+- App Store
+- Google Play
+- A free arcade game. No ads.
+- Zogaj Memo Gym \u00b7 
+- Give your memory a workout.
+- Play Captain Zogaj in your browser
+- My TEDx talk has over 10 million views. If I had a dollar for every view, I'd have my own coffee plantation 
+- and invite you all over for coffee. For now, I'll happily settle for you treating me to a cup!
+- Enjoyed the app? Sharing it is a lovely way to support my work. Thank you for playing!
+- Buy Me a Coffee
+- Enjoyed the app? Sharing it with a friend is a lovely way to support my work. Thank you for playing!
+
+--- views/DailyStreak.cs
+- Turn what you want to remember into a picture.
+- Streak card
+- -day streak
+- Start a streak
+- Goal done today
+- Today 
+-  + Goal + 
+-  : alive ? 
+- Play a round today
+- Your day
+-  day
+-  days
+- No streak yet
+- Best: 
+-    ·   Rest days: 
+- Daily goal done!
+- Daily goal: 
+-  rounds  (
+- Goal track
+- COACH TIP · IDRIZ
+- Challenge a friend
+
+--- views/DeleteAccountPanel.cs
+- Delete account
+- Delete your account?
+- This permanently deletes your account, your progress, achievements and challenge history. It cannot be undone. A subscription is not cancelled by this - cancel it in your App Store / Google Play subscriptions.
+- Password (leave empty if you use Apple login)
+- Delete permanently
+- Wrong password.
+- Could not delete the account. Check your connection and try again.
+
+--- views/FocusStatisticsPanel.cs
+- Focus statistics
+- 90-second records · On this device
+-  / Sessions
+-  / Finished
+-  min / Played
+- Game records
+- ,new Vector2(.05f,.39f),new Vector2(.53f,.77f),65,Color.white);Label(card.transform,
+- ,new Vector2(.58f,.42f),new Vector2(.95f,.71f),42,Color.white);Label(card.transform,
+- Start L
+-  session · 
+-  sessions · 
+-  accuracy
+- Practice records
+-  pts · L
+- ;string result=run.ended?(run.completed?
+- Ended early · 
+- No history
+- Play Focus to create your first record
+
+--- views/GlobalTop100.cs
+- Global top 100
+- Global score
+- Top 
+-  by XP
+- No players yet
+- Could not load the list
+- Rank 
+
+--- views/GuestDemo.cs
+- Guest demo runner
+- Try a game first
+- Guest demo
+- Guest result
+- That was fun!
+- Your score: 
+-  correct
+- Log in to keep your score, play nine more games, challenge your friends and collect badges.
+- Log in to play more
+- Play again
+
+--- views/MemorySettingsPanel.cs
+- Train with
+- Only for training. Challenges always use pictures.
+- The 100 pictures use 00-99. Choose 2 digits below to play with pictures.
+- The Deck
+- Words, Numbers and Mix unlock with the Memory Athlete badge: clear level 20 in Pairs, Flash or Boxes.
+- Tap more than one to play with a mix of them.
+- Show the cards as
+- How every card of The Deck looks.
+- Major System
+- How many digits one picture, word or number stands for.
+- 2 digits
+- 3 digits
+- 3 digits unlock with the Memory Athlete badge.
+- Tap the ? in a game to see what the picture stands for.
+- Help unlocks when you read the Major System tip (Tips).
+- Numbers on pictures
+- Show the number on every picture.
+- Word codes
+- Show the word code (
+- ) on every card.
+- Count time upwards, no achievements. Challenges stay timed.
+- Show me around
+- The app tour, step by step
+- Meet the creator
+- More from Zogaj
+- Open-source credits
+- Licences of the words and cards
+- The science behind memory
+- Tap a study to read it
+- The research behind the tips
+- Testing beats re-reading
+- Roediger & Karpicke 2006, Psychological Science
+- Spread your practice out
+- Cepeda et al. 2006, Psychological Bulletin
+- Sleep strengthens memories
+- Abel et al. 2013, Current Biology
+- The brain replays learning in sleep
+- Denis & Cairney 2023, Emerging Topics in Life Sciences
+- Memory training changes the brain
+- Dresler et al. 2017, Neuron
+
+--- views/MemoryStatisticsPanel.cs
+- Memory statistics
+- Saved level progress · Practice records below / Pairs / Boxes / Flash sync · 
+- Chain / Says
+-  on this device
+- , (allKnown ? data.Sum(r => r.stars).ToString() : 
+- , (allKnown ? data.Sum(r => r.perfect).ToString() : 
+- Game records
+-  + r.highest : 
+-  with three stars
+- Progress not available yet
+- Saved level awards
+- Memory Athlete · 
+- Not yet
+- Practice records
+
+--- views/Onboarding.cs
+- Welcome to Memotopia
+- Your world of brain training, made by world-champion memory coach Idriz Zogaj. Let us take a quick look around.
+- Practise your memory with five games: Pairs, Boxes, Flash, Chain and Says. Four fast Focus games train your attention. Every game has 20 levels.
+- Challenge friends
+- Pick a friend and a game, play your round and send it on. Or play live when you are both online. Free accounts can start 3 challenges a day.
+- Learn the technique
+- Short lessons on the Major System and memory palaces. Reading a tip can unlock new things in the games. Some tips are Premium.
+- Watch and learn
+- Video lessons from Idriz, your memory coach. The introduction is free, and some parts may be behind a subscription.
+- Follow your progress
+- See your level, your XP, your badges and how you are improving.
+- Your menu
+- Open the menu for your account, Premium and inviting friends. In Settings you choose whether to train with pictures, words, numbers or The Deck.
+- You are ready
+- Start with Training. You can take this tour again any time from Settings.
+- Two kinds of games. Memory games train what you can remember. Focus games train how fast you think and react.
+- Memory games
+- Pairs, Boxes, Flash, Chain and Says. Every game has 20 levels, and you earn stars on each one.
+- Pairs Btn
+- Focus games
+- Math, Boxes, Flash and Chain. Each round is 90 seconds, and a wrong answer costs a point.
+- Focus PAIRS
+- Pictures, words or cards
+- Want to train with words, numbers or The Deck? Choose in Settings, in the menu on Home. Challenges always use pictures.
+- Go on, press a game
+- Every game explains itself the first time you play it.
+- Challenge a friend
+- Play against your friends. You play your part and send it on, then they play theirs.
+- Choose a game
+- Tap a game to start. Challenges are played with pictures.
+- Pick someone
+- Next you pick a friend, play your round and it is sent on. Your friend answers with Yes or No.
+- Play live
+- Both online? Play live. In the last 10 seconds the screen pulses green if you are ahead and red if you are behind.
+- Free and Premium
+- Free accounts can start 3 challenges a day. Premium gives you unlimited challenges.
+- Who wins?
+- The most correct answers wins, and the fastest time breaks a tie. Finished matches are removed after a week.
+- Your progress
+- Your level and your XP. You earn XP in every game, and the level goes up as you play.
+- Global score
+- See how you rank among the best players in the world.
+- Badges for levels, games and special goals, such as Memory Athlete.
+- Your challenges
+- How many challenges you have played, won and lost.
+- Time and stars
+- How long you have trained and how many stars you have collected.
+- Short lessons from Idriz on how memory works and how to train it.
+- Free tips
+- The Link Method and the Fun Image are free to read.
+- Start with the Major System
+- It turns numbers into pictures. Read it to earn a badge and unlock Help in the games.
+- Premium tips
+- Some parts may be behind a subscription. Tips such as Memory Palace, Senses and Emotion are Premium.
+- Video lessons from Idriz. The video turns sideways, so you can watch in landscape.
+- Start here
+- The introduction is free to watch.
+- More lessons
+- Some parts may be behind a subscription. The longer lessons are Premium, and the short game guides are free.
+- Make Memotopia yours. Everything here is saved on your account.
+- Train with
+- Pick pictures, words, numbers, a mix or the whole deck of cards. This is only for training. Challenges always use pictures.
+- Words, numbers and mix
+- They unlock with the Memory Athlete badge: clear level 20 in Pairs, Flash or Boxes.
+- Major System
+- Choose how many digits one picture, word or number stands for.
+- 2 digits
+- More below
+- Further down: switches for Help, Numbers on pictures, Word codes and Practice. Practice counts time upwards, with no achievements. And Show me around plays these tours again.
+- App tour
+- Let's go
+- Show me
+
+--- views/PracticeStatisticsPanel.cs
+- Practice header
+- Practice record rule
+- Best level + time · On this device / Higher level first; equal level uses shorter time
+-  practice heading
+- +game);var row=block(group+
+- ,60,Color.white);text(row.transform,game,new Vector2(.04f,0),new Vector2(.48f,1),25,ChainGame.Ink);text(row.transform,r!=null&&r.hasBest?r.level.ToString():
+- ,new Vector2(.50f,0),new Vector2(.70f,1),28,ChainGame.Ink);text(row.transform,r!=null&&r.hasBest?PracticeStats.Time(r.seconds):
+
+--- views/SavedSessionView.cs
+- Restoring saved sign-in
+- Tip: 
+- Sign in
+- Connecting…
+- Your sign-in is saved. / Waiting for a connection…
+
+--- views/StatisticsCards.cs
+-  retired
+- Existing game symbol
+- Existing elephant
+
+--- views/StatisticsView.cs
+- Statistics scroll
+-  / Game
+- GamesResources\\Levels\\Asset 15
+- GamesResources\\Levels\\Asset 14
+- GamesResources\\Levels\\Asset 13
+- GamesResources\\Levels\\Asset 15-1
+- GamesResources\\Levels\\Asset 14-1
+- GamesResources\\Levels\\Asset 13-1
+- GamesResources\\Levels\\Asset 12
+- GamesResources\\Levels\\Asset 10
+- GamesResources\\Levels\\Asset 11
+
+--- views/TipsEnhancer.cs
+- Scroll View/Viewport/Content
+- Memotopia_UI/Cards and PopUps/Tips/major system-01
+- The Deck
+- The Link Method
+- Deck icon
+- THE / DECK
+- Existing ace 
+- The Major System
+- Make a chain of memorable images
+- Turn each item into a clear picture. Make the first picture interact with the next, then link that picture to the following one. Imagine actions, movement and sensory details that are easy for YOU to recall.
+- DOLL → DUCK → HOSE: a doll rides a duck; the duck coils a hose around a tree. Recall the doll, follow its action to the duck, then follow the duck to the hose. The actions are your story, not extra items to memorise.
+- Practise with Chain
+- Study one item at a time and link it to the previous image. During recall, replay the story and tap the items in their original order. With Deck selected, use the same 52 card associations shown in The Deck guide.
+- Deck illustration
+- One card, one memorable image
+- Learn one clear association for each of the 52 playing cards. Link those images into a story, or place them along a familiar route in your memory palace.
+- Diamond 5 → D + L → DOLL
+- Suit + value
+- Clubs uses hard C/K (7). Diamonds uses D (1). Spades uses S (0). Hearts uses H as a visual cue; H is silent in the numerical Major code. For example: Diamond 5 is D + L = DOLL (15).
+- Ace = 1; 2-9 keep their Major sounds; 10 = 0. Court cards are explicit exceptions: Jack = 11, Queen = 12, King = 13. Hearts King uses ATOM (13); the H is only a suit cue. These are English starter associations, not a universal card system.
+- Practise in Pairs, Boxes, Flash and Chain
+- Choose The Deck in Settings or Training to play with cards only. This setting applies to your next training round. Challenge content follows the selected tier. Memory Athlete can mix cards with pictures, words and numbers.
+- All 52 card associations
+- Open one of the four suits below to see all thirteen cards, words, Major codes and mnemonic illustrations. Tick the read box after reading the tip to earn Deck Decoder.
+- Turn any number into a picture, and any picture back into a number. Memory champions use this system to remember long numbers, dates and phone numbers.
+- The idea
+- Every digit stands for a consonant sound. Put the sounds of a number together, add vowels, and you get a word you can SEE. That word is your picture.
+- The sounds
+- 0  =  S  (also Z) / 1  =  T  (also D) / 2  =  N / 3  =  M / 4  =  R / 5  =  L / 6  =  J  (also SH, CH) / 7  =  K  (also hard G) / 8  =  F  (also V) / 9  =  P  (also B)
+- Easy ways to remember them
+- 0 = S / Z:  "zero" starts with Z / 1 = T / D:  T has one downstroke / 2 = N:  N has two downstrokes / 3 = M:  M has three downstrokes / 
+- 4 = R:  R is the last letter of "four" / 5 = L:  L is 50 in Roman numerals / 6 = J / SH / CH:  J looks like a mirrored 6 / 
+- 7 = K / G:  K can be drawn with two 7s / 8 = F / V:  a handwritten f looks like an 8 / 9 = P / B:  P is a mirrored 9
+- Only the sounds count
+- Vowels and the letters W, H and Y are free, and silent letters do not count. So you can build real words.
+- S + S
+- S + N
+- SIGN (the G is silent)
+- T + D
+- T + V
+- N + K
+- B + B
+- In Memotopia
+- Every number from 00 to 99 has its own picture in the games. Number 02 is a SIGN. Link the pictures in a story or place them in a memory palace and long numbers become easy.
+- Tick the box below when you have read this. It gives you a badge and unlocks Help in the games: a small label on every picture shows its number and its sounds.
+- All 100 picture associations
+- Open a number group to see the picture, its exact number and its word. The 000-999 word system is available separately in Settings; it does not change these picture associations.
+- The 000-999 starter words use American English pronunciation: R counts, including the R sound at the end of a word. TH belongs to the 1 sound group in this list. Some harder codes use two words. Read the whole consonant sequence, including the sounds of leading zeroes.
+- Expand 
+-  · 13 cards
+- Expand indicator
+- Group 
+- Card 
+-  of 
+- Example 
+-  + sounds + 
+-  + word + 
+- Read! Badge earned: 
+- . Help is unlocked in the games.
+- Scroll to the end of the tip to continue
+- I have read this tip
+- NEW BADGE
+
+--- views/TrainingHubLayout.cs
+- MEMORY section
+- Memory section
+- FOCUS section
+- Focus PAIRS
+- Focus BOXES
+- Focus FLASH
+- Focus CHAIN
+- Says preview
+- Focus 
+-  section
+- 90 s
+- Retired 
+- Chain challenge
+- Says challenge
+- Approved game icon
+- Touch area
+-  shadow
+- Choose game
+- Choose game and level
+- Memory Athlete
+- Compact lightning
+- Symbol stroke
+
+--- views/UiArt.cs
+-  shadow
+
+--- views/VideosEnhancer.cs
+- How to play Pairs
+- How to play Boxes
+- How to play Flash
+- Challenge your friends
+
+--- views/ChallengeView/ArenaHomeLayout.cs
+- Online players divider
+- Offline players divider
+
+--- views/ChallengeView/ChallengeNavigation.cs
+- Chief Brain
+- Edmond Laja
+- Flamur Krasniqi
+- Idriz Zogaj
+- GamesResources/Training/Mask Group 57
+- GamesResources/Training/Mask Group 55
+- GamesResources/Training/Mask Group 56
+- GamesResources/Challenge/Asset 35
+- Level 
+-  + obj.results[i].participants[0].user.userStatistics.xp.ToString() + 
+-  + obj.users[i].userStatistics.xp.ToString() + 
+
+--- views/ChallengeView/LiveChallenges.cs
+- Live Challenges
+- Already sent
+- Player presence
+- ,new Vector2(.2f,.48f),new Vector2(.8f,.53f),26,Muted);status.name=
+- Original challenge icon
+-  section
+- Player 
+- Visibility state
+- Online players
+- Visibility section
+- Choose who can see you online
+- Declined: 
+-  · Only you can see this
+- Friends share online status by default. You can turn it off above.
+- Friend request
+- Request sent
+- ,new Vector2(.04f,.07f),new Vector2(.48f,.36f),()=>Friend(local.id,
+- ,new Vector2(.52f,.07f),new Vector2(.96f,.36f),()=>Friend(local.id,
+- Accept a friend request to connect
+- No players showing online
+- Online · Friend
+- Online · Favourite
+- No blocked players
+- Dialog heading
+- Already friends
+- Send a friend request? / Friends can see when you are online. Turn off Friends visibility any time.
+- Block player
+- Block this player? / Invitations and online visibility stop both ways.
+- Challenge invitation
+- Match!
+
+--- views/ChallengeView/PresenceIndicator.cs
+- Presence wifi
+
+--- views/ChallengeView/SprintLobby.cs
+- Single or Match
+- Match!
+- ,JsonUtility.ToJson(new SprintCreate{game=game,tier=tier,recipientId=opponent,mode=match?
+- Sync your previous result before starting another game.
+- ,JsonUtility.ToJson(new SprintCancel{reason=cancelled.endReason==
+- Sprint challenges
+- Safe area
+- Challenges scroll
+- History scroll
+- No challenges
+- No history
+-  section
+-   vs  
+-  · Gave up
+- Connection lost · Draw
+-  · Connection lost
+-  wins
+- Open result
+- Result icon
+- Match!  
+-  statistics
+- +(leg.ownerResult==null || leg.recipientResult==null?
+- Match scroll
+- Play your round now. It is sent when you are done.
+- Sent · Waiting for acceptance
+- Waiting for your opponent
+- Give up
+- give up?
+- Score: 
+- Earlier match scroll
+- Exact Quit
+- Original back
+- Exact Next
+
+--- views/MenuView/MenuNavigation.cs
+- GamesResources/Home/Asset 28
+- GamesResources/Home/Asset 27
+- GamesResources/Home/Asset 31
+- GamesResources/Home/Asset 25
+- GamesResources/Home/Asset 26
+-  + OnSuccess.numberOfChallengeGames + 
+- Upgrade so you can have unlimited challenges
+- Can't reach the server
+- Check your connection and try again.
+- This content is not available for you current payment plan
+- Upgrade so you can have access
+- Train your memory with me on Memotopia and challenge me!
+-  My username is 
+- Invite friends
+
+--- views/MenuView/SideMenuAvailability.cs
+- Invite friends
+- Meet the creator
+
+--- views/TrainingView/TrainingNavigation.cs
+- GamesResources/Training/Mask Group 57
+- GamesResources/Training/Mask Group 55
+- GamesResources/Training/Mask Group 56
+- Loading levels…
+- Could not load levels. Check your connection and tap the game to retry.
+- Connection message
