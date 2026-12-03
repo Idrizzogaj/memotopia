@@ -39,4 +39,5 @@ function Make($W,$H,$shotW,$top,$capSize,$outDir){
 Make 1206 2622 960 470 102 "$outRoot\app-store-iphone-6.3"
 Make 1320 2868 1050 515 112 "$outRoot\app-store-iphone-6.9"
 Make 1080 2160 760 330 86 "$outRoot\google-play-phone"
+Make 2064 2752 960 500 130 "$outRoot\app-store-ipad-13"
 'done'
