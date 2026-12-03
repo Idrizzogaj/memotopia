@@ -239,6 +239,8 @@ public class MemorySettingsPanel : MonoBehaviour
     // Title, plain claim and where it was published. Each link was checked against the publisher record (Crossref) before it was added.
     private static readonly string[][] Science =
     {
+        new[] { "The method of loci, trained in an app", "Sandberg, Zogaj et al. 2021, J Gerontology B", "https://doi.org/10.1093/geronb/gbaa216" },
+        new[] { "Loci training transfers across ages", "Sandberg, Zogaj et al. 2023, J Cogn Enhancement", "https://doi.org/10.1007/s41465-023-00273-y" },
         new[] { "Testing beats re-reading", "Roediger & Karpicke 2006, Psychological Science", "https://doi.org/10.1111/j.1467-9280.2006.01693.x" },
         new[] { "Spread your practice out", "Cepeda et al. 2006, Psychological Bulletin", "https://doi.org/10.1037/0033-2909.132.3.354" },
         new[] { "Sleep strengthens memories", "Abel et al. 2013, Current Biology", "https://doi.org/10.1016/j.cub.2013.07.025" },
