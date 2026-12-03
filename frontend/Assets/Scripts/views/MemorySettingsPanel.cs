@@ -102,6 +102,13 @@ public class MemorySettingsPanel : MonoBehaviour
         Bar("Show me around", "The app tour, step by step", new Color32(214, 238, 247, 255), () => { overlay.SetActive(false); Onboarding.ResetAll(); Onboarding.Run(GetComponent<MenuNavigation>(), "home", 0); });
         Bar("Meet the creator", "More from Zogaj", new Color32(253, 191, 80, 255), () => CreatorPage.Open(GetComponent<MenuNavigation>()));
         Bar("Open-source credits", "Licences of the words and cards", new Color32(226, 220, 250, 255), Credits);
+        Bar("The science behind memory", scienceOpen ? "Tap a study to read it" : "The research behind the tips", new Color32(214, 238, 247, 255), () => { scienceOpen = !scienceOpen; Rebuild(); });
+        if (scienceOpen)
+            foreach (var r in Science)
+            {
+                var url = r[2];
+                Bar(r[0], r[1], new Color32(236, 244, 250, 255), () => UrlOpener.Open(url));
+            }
         Canvas.ForceUpdateCanvases();
         content.anchoredPosition = new Vector2(content.anchoredPosition.x, keep);
     }
@@ -228,6 +235,16 @@ public class MemorySettingsPanel : MonoBehaviour
         current &= ~(CardFaces.Choice.Deck | CardFaces.Choice.Random);
         CardFaces.Selected = current ^ choice;
     }
+    private bool scienceOpen;
+    // Title, plain claim and where it was published. Each link was checked against the publisher record (Crossref) before it was added.
+    private static readonly string[][] Science =
+    {
+        new[] { "Testing beats re-reading", "Roediger & Karpicke 2006, Psychological Science", "https://doi.org/10.1111/j.1467-9280.2006.01693.x" },
+        new[] { "Spread your practice out", "Cepeda et al. 2006, Psychological Bulletin", "https://doi.org/10.1037/0033-2909.132.3.354" },
+        new[] { "Sleep strengthens memories", "Abel et al. 2013, Current Biology", "https://doi.org/10.1016/j.cub.2013.07.025" },
+        new[] { "The brain replays learning in sleep", "Denis & Cairney 2023, Emerging Topics in Life Sciences", "https://doi.org/10.1042/ETLS20230109" },
+        new[] { "Memory training changes the brain", "Dresler et al. 2017, Neuron", "https://doi.org/10.1016/j.neuron.2017.02.003" },
+    };
     private void Credits()
     {
         // The licence texts live on the website; the bundled copy below is only the offline fallback.

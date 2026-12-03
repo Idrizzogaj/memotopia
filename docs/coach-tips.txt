@@ -1,34 +1,33 @@
-Coach tips for the Memotopia home screen. One tip per line, about 90 characters or fewer, so it fits two lines.
-Edit, delete or add freely. The app shows one a day.
-Drafts written by Claude, to be rewritten in Idriz's own voice.
-
-01 Turn what you want to remember into a picture. Pictures stick, facts slide off.
+Coach tips for the Memotopia start screen and the "Your day" sheet. One tip per line, about 90 characters or fewer, so it fits two lines.
+Edited by Idriz. Facts checked: tips 14, 15, 19, 24 and 30 are backed by the references in Settings > The science behind memory.
+01 Turn what you want to remember into a picture. Pictures stick; facts slide off.
 02 Make the picture silly, huge or impossible. The stranger it is, the longer it stays.
 03 Give every picture something to do. A picture that moves is easier to find again.
-04 Put each picture in a place you know well, like your front door or your kitchen.
-05 Walk the same route in your head every time. The order is then free.
+04 Put each picture in a place you know well, like your bed or your kitchen.
+05 Walk the same route in your memory palace every time. The order is then free.
 06 Never say "I have a bad memory". Say "I haven't trained this yet".
-07 Three minutes today beat thirty minutes on Sunday.
+07 Three minutes today beat thirty minutes tomorrow.
 08 Say a new name out loud three times, then use it in your next sentence.
-09 Link a name to a feature. Anna with the big smile becomes Anna smiling at an ant.
+09 Link a name to a feature. Anna with the big smile becomes Anna smiling at an ananas.
 10 Numbers are hard, pictures are easy. That is why the Major System exists.
 11 In the Major System every digit is a sound. Turn the sounds into a word, the word into a picture.
 12 Start with 00 to 09. Ten pictures are enough for the first week.
 13 Tired? Train anyway for two minutes. Short and regular wins.
-14 Sleep is part of the training. What you learn at night is what you keep.
-15 Test yourself before you feel ready. Recalling is what builds the memory.
+14 Sleep is part of the training. Your brain strengthens memories during sleep.
+15 Test yourself before you feel ready. Recalling is what strengthens memory.
 16 When you fail a level, look at what you missed. The gap shows what to picture next.
-17 Use all your senses in a picture: a smell, a sound, how it feels in your hand.
-18 Exaggerate size and numbers. A hundred cats on your sofa beats one cat.
-19 Review a new thing after ten minutes, one day and one week. Then it stays.
-20 Look at the person, not the phone, when you hear a name. You can't save what you didn't see.
-21 Chunk long numbers into groups of two or three. Each group becomes one picture.
-22 Playing cards are a perfect first target. Give each of the 52 cards its own picture.
-23 Take a deep breath before recall. A calm mind finds pictures faster.
-24 Focus is a muscle. Ninety seconds a day is enough to feel it grow.
-25 Don't stare, scan. Look at a grid in order, left to right, like reading.
-26 Make your own pictures. A picture from your own life beats any picture from me.
-27 Teach it to someone. Explaining a thing is the fastest way to lock it in.
-28 Challenge a friend today. A little pressure makes a better memory.
-29 Forgot something? Walk your route again. The picture is usually still in its place.
-30 Every memory champion started as a beginner. You are in the right place.
+17 Activate all your senses in a picture: a smell, a sound, how it feels in your hand.
+18 Exaggerate size and numbers. A hundred cats on your sofa beat one dog.
+19 Review a new thing after a few minutes, a day and a week. It lasts longer.
+20 Look at the person when you hear a name. You can't save what you didn't see.
+21 Chunk long numbers into groups of two or three. Turn each group into a picture.
+22 Playing cards are a perfect first target. Give each of the 52 cards its own image.
+23 Take a deep breath before recall. A calm mind finds pictures easier.
+24 Short daily practice beats long, rare sessions.
+25 Make your own pictures. A picture from your own life beats any picture from me.
+26 Teach it to someone. Explaining a thing is the fastest way to lock it in.
+27 Challenge a friend today. A little pressure makes a better memory.
+28 Forgot something? Walk your route again. The picture is usually still in its place.
+29 Every memory champion started as a beginner. You are in the right place.
+30 Sleep on it. Your brain replays today's learning at night.
+31 A deck of playing cards is a complete gym set. Just shuffle it and run again!
