@@ -6,6 +6,7 @@ import { SprintBattle, SprintLeg } from '~common/db/entities/sprint-battle.entit
 import { User } from '~common/db/entities/user.entity';
 import { GameLevel } from '~common/db/entities/game-level.entity';
 import { SocialService } from './social.service';
+import { xpForMatch } from '~modules/level/level-rules';
 import { SprintResult, compareSprint, validateResult, sprintGames, gamesFor } from './sprint-rules';
 
 @Injectable()
@@ -69,8 +70,10 @@ export class SprintService {
                 const settled=!wasDone && battle.state.done && (!battle.state.invitation || battle.state.invitation==='accepted');
                 if(!played && !settled)continue;
                 const won=settled && battle.state.winner===id,lost=settled && battle.state.winner!==0 && !won,draw=settled && battle.state.winner===0;
-                // Exactly once, in the same transaction as the round/match receipt. Match points are not XP.
-                await manager.query('UPDATE "user_statistics" SET "timePlayed"="timePlayed"+$1,"numberOfChallenges"="numberOfChallenges"+$2,"numberOfWinChallenges"="numberOfWinChallenges"+$3,"numberOfLossChallenges"="numberOfLossChallenges"+$4,"numberOfDrawChallenges"="numberOfDrawChallenges"+$5 WHERE "userId"=$6',[played*90,settled?1:0,won?1:0,lost?1:0,draw?1:0,id]);
+                // Exactly once, in the same transaction as the round/match receipt. XP is paid when the match settles (see xpForMatch).
+                const gamesPlayed=battle.state.legs.filter(l=>!!l.results[id]).length;
+                const xp=settled?xpForMatch(battle.state.mode,gamesPlayed,won?'win':lost?'loss':'draw'):0;
+                await manager.query('UPDATE "user_statistics" SET "timePlayed"="timePlayed"+$1,"numberOfChallenges"="numberOfChallenges"+$2,"numberOfWinChallenges"="numberOfWinChallenges"+$3,"numberOfLossChallenges"="numberOfLossChallenges"+$4,"numberOfDrawChallenges"="numberOfDrawChallenges"+$5,"xp"="xp"+$7,"level"=CASE WHEN "xp"+$7>=100 THEN FLOOR(("xp"+$7)/100)+1 ELSE "level" END WHERE "userId"=$6',[played*90,settled?1:0,won?1:0,lost?1:0,draw?1:0,id,xp]);
             }
             return repository.save(battle);
         });

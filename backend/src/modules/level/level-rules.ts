@@ -40,6 +40,17 @@ export function xpForImprovement(level: number, oldStars: number, newStars: numb
     return gained + levelBonus + topBonus;
 }
 
+/**
+ * XP for a finished head-to-head match (live challenge), paid once when the match settles:
+ * a single game pays 1; a best-of-3 pays 3 if all three games were played, otherwise 2.
+ * A win pays triple, a loss pays the base amount, a draw pays 1 to each.
+ */
+export function xpForMatch(mode: string, gamesPlayed: number, result: 'win' | 'loss' | 'draw'): number {
+    if (result === 'draw') return 1;
+    const base = mode === 'single' ? 1 : gamesPlayed >= 3 ? 3 : 2;
+    return result === 'win' ? base * 3 : base;
+}
+
 /** The best of the stored and the new result: a replay never lowers stars or score. */
 export function bestResult(
     stored: { stars: number; score: number },

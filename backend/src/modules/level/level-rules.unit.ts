@@ -3,7 +3,25 @@ import {
     isValidResult,
     levelFromXp,
     xpForImprovement,
+    xpForMatch,
 } from './level-rules';
+
+describe('match XP rules', () => {
+    it('single game: 1 XP, triple for a win', () => {
+        expect(xpForMatch('single', 1, 'loss')).toBe(1);
+        expect(xpForMatch('single', 1, 'win')).toBe(3);
+    });
+    it('best of 3: 3 XP when three games are played, otherwise 2; triple for a win', () => {
+        expect(xpForMatch('match', 3, 'loss')).toBe(3);
+        expect(xpForMatch('match', 3, 'win')).toBe(9);
+        expect(xpForMatch('match', 2, 'loss')).toBe(2);
+        expect(xpForMatch('match', 2, 'win')).toBe(6);
+    });
+    it('a draw pays 1 to each', () => {
+        expect(xpForMatch('match', 3, 'draw')).toBe(1);
+        expect(xpForMatch('single', 1, 'draw')).toBe(1);
+    });
+});
 
 describe('level XP rules', () => {
     it('gives 10 XP per new star, plus the level number the first time the level is cleared', () => {
