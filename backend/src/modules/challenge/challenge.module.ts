@@ -17,6 +17,8 @@ import { SocialService } from './social.service';
 import { SocialController } from './social.controller';
 import { SprintService } from './sprint.service';
 import { SprintController } from './sprint.controller';
+import { LiveRoomService } from './live-room.service';
+import { LiveRoomController } from './live-room.controller';
 
 @Module({
     imports: [
@@ -34,7 +36,7 @@ import { SprintController } from './sprint.controller';
         UserStatisticsModule,
         AchievementsModule,
     ],
-    providers: [ChallengeService,SprintService,SocialService],
-    controllers: [SocialController,ChallengeController,SprintController],
+    providers: [ChallengeService,SprintService,SocialService,LiveRoomService],
+    controllers: [SocialController,ChallengeController,SprintController,LiveRoomController],
 })
 export class ChallengeModule {}

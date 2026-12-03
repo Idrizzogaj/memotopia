@@ -26,6 +26,7 @@ public sealed class LiveChallenges : MonoBehaviour {
  private static string Status(int id,string name){return (string.IsNullOrEmpty(name)?"":name+" · ")+(IsOnline(id)?"Online":"Offline");}
  public static void Watch(Text label,int id,string name){label.text=Status(id,name);PresenceIndicator.Set(label,IsOnline(id));if(Current!=null)Current.labels.Add(new PresenceLabel{label=label,id=id,name=name});}
  private string sessionToken;
+ private SprintAPI roomApi;private float roomAt;private readonly Dictionary<int,float> roomAsked=new Dictionary<int,float>();
  private float beatAt,pollAt;private GameObject panel,banner;private Transform content;private Text notice;private int showingInvite;
  public static LiveChallenges Attach(ChallengeNavigation navigation){
   if(Current==null){var root=new GameObject("Live Challenges");if(Application.isPlaying)DontDestroyOnLoad(root);Current=root.AddComponent<LiveChallenges>();Current.api=root.AddComponent<SprintAPI>();}
@@ -67,6 +68,8 @@ public sealed class LiveChallenges : MonoBehaviour {
  private void LeaseChanged(){if(api!=null && loaded && account==GameManager.AchievementUserId && !busy)Heartbeat(settings.visible);beatAt=0;pollAt=0;}
  private void Poll(){
   polling=true;api.Request<OnlinePlayers>("/social/online",null,value=>{online=value;labels.RemoveAll(p=>p.label==null);foreach(var p in labels){p.label.text=Status(p.id,p.name);PresenceIndicator.Set(p.label,IsOnline(p.id));}if(navigation!=null)ArenaHomeLayout.RefreshPlayers(navigation.favoriteContent);if(panel!=null)Render();},error=>{});
+  if(roomApi==null){roomApi=gameObject.AddComponent<SprintAPI>();roomApi.route="/live-room";}
+  if(Time.unscaledTime>=roomAt){roomAt=Time.unscaledTime+4;LiveRoom.Waiting(list=>RoomWaitingFound(list),roomApi);}
   api.Request<SprintBattleList>("",null,value=>{
    polling=false;
    var invite=(value.battles??new SprintBattleView[0]).FirstOrDefault(b=>!b.done&&b.invitation=="pending"&&b.recipientId==account);
@@ -135,8 +138,11 @@ public sealed class LiveChallenges : MonoBehaviour {
   var players=online.players??new SocialPlayer[0];Section(content,"Online",players.Length);
   if(players.Length==0)Note(content,"No players showing online");
   foreach(var player in players){var local=player;var row=PlayerCard(content,player,player.friend?"Online · Friend":player.favorite?"Online · Favourite":"Online",true);
-   ActionButton(row,"Challenge",new Vector2(.04f,.07f),new Vector2(.61f,.36f),()=>{Close();UserConstants.s_challengeUser=new User{id=local.id,username=local.username};navigation.GoToChallengeGame();},true);
-   ActionButton(row,"Block",new Vector2(.65f,.07f),new Vector2(.96f,.36f),()=>ConfirmBlock(local.id));
+   if(player.friend){
+    ActionButton(row,"Room",new Vector2(.04f,.07f),new Vector2(.33f,.36f),()=>{Close();LiveRoom.Open(navigation,Root(),local.id,local.username);},true);
+    ActionButton(row,"Challenge",new Vector2(.35f,.07f),new Vector2(.64f,.36f),()=>{Close();UserConstants.s_challengeUser=new User{id=local.id,username=local.username};navigation.GoToChallengeGame();});
+   }else ActionButton(row,"Challenge",new Vector2(.04f,.07f),new Vector2(.61f,.36f),()=>{Close();UserConstants.s_challengeUser=new User{id=local.id,username=local.username};navigation.GoToChallengeGame();},true);
+   ActionButton(row,"Block",new Vector2(.66f,.07f),new Vector2(.96f,.36f),()=>ConfirmBlock(local.id));
   }
   var blocked=settings.blocked??new SocialPlayer[0];Section(content,"Blocked",blocked.Length);
   if(blocked.Length==0)Note(content,"No blocked players");
@@ -164,7 +170,18 @@ public sealed class LiveChallenges : MonoBehaviour {
   ActionButton(box,"Block",new Vector2(.53f,.08f),new Vector2(.95f,.31f),()=>Block(id,true),true,true);
  }
  private void Block(int id,bool blocked){if(acting)return;acting=true;api.Request<SocialSettings>("/social/block",JsonUtility.ToJson(new SocialBlock{targetId=id,blocked=blocked}),value=>{acting=false;settings=value;HideInvite();pollAt=0;if(panel!=null)Render();},error=>{acting=false;if(notice!=null)notice.text=error;});}
+ private void RoomWaitingFound(RoomList list){
+  if(list==null || list.rooms==null || list.rooms.Length==0 || SprintRuntime.Active || navigation==null || showingInvite!=0 || panel!=null || (LiveRoom.Current!=null && LiveRoom.Current.IsOpen))return;
+  var waiting=list.rooms[0];float last;if(roomAsked.TryGetValue(waiting.otherId,out last) && Time.unscaledTime-last<90)return;
+  var friend=(settings.friends??new SocialPlayer[0]).FirstOrDefault(p=>p.id==waiting.otherId && p.accepted);if(friend==null)return;
+  roomAsked[waiting.otherId]=Time.unscaledTime;
+  var box=Dialog("Room");showingInvite=-2;
+  ChainGame.Label(box,friend.username+" is waiting for you in the room",new Vector2(.05f,.52f),new Vector2(.95f,.80f),30,ChainGame.Ink);
+  ActionButton(box,"Later",new Vector2(.05f,.25f),new Vector2(.47f,.47f),HideInvite);
+  ActionButton(box,"Join",new Vector2(.53f,.25f),new Vector2(.95f,.47f),()=>{HideInvite();LiveRoom.Open(navigation,Root(),friend.id,friend.username);},true);
+ }
  private void ShowInvite(SprintBattleView battle){
+  if(LiveRoom.Current!=null)LiveRoom.Current.Close();
   var box=Dialog("Challenge invitation");showingInvite=battle.id;
   ChainGame.Label(box,battle.ownerName+"\n"+(battle.live?"Live · ":"")+battle.legs[0].game+" · "+(battle.mode=="match"?"Match!":"Single"),new Vector2(.05f,.52f),new Vector2(.95f,.80f),30,ChainGame.Ink);
   ActionButton(box,"No",new Vector2(.05f,.25f),new Vector2(.47f,.47f),()=>Respond(battle,false));

@@ -12,6 +12,7 @@ using UnityEngine.Networking;
 [Serializable] public class SprintChoose {public string game;}
 [Serializable] public class SprintCancel {public string reason;}
 public class SprintAPI : MonoBehaviour {
+ public string route="/sprints";
  // Unity's serializer materialises null custom classes. Explicit receipt flags
  // distinguish a missing result from a valid played round with zero progress.
  public static T Decode<T>(string json){
@@ -36,7 +37,7 @@ public class SprintAPI : MonoBehaviour {
 #endif
   string token=PlayerPrefs.GetString("token");int account=GameManager.AchievementUserId;
   string root=new Uri(new Assets.Script.Constants.APIConstants().GetUserRoute).GetLeftPart(UriPartial.Authority);
-  using(var request=new UnityWebRequest(root+"/sprints"+path,body==null?"GET":"POST")){
+  using(var request=new UnityWebRequest(root+route+path,body==null?"GET":"POST")){
    request.downloadHandler=new DownloadHandlerBuffer();if(body!=null)request.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
    request.SetRequestHeader("Content-Type","application/json");request.SetRequestHeader("Authorization",token);request.timeout=timeout;
    float sent=Time.realtimeSinceStartup;yield return request.SendWebRequest();
