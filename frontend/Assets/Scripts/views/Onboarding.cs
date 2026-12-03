@@ -14,17 +14,17 @@ public static class Onboarding
     static readonly Tour[] Tours =
     {
         new Tour { Name = "home", Root = m => m.homeScreen.transform, Steps = new[] {
-            new Step("Welcome to Memotopia", "Your world of brain training, made by world-champion memory coach Idriz Zogaj. Let us take a quick look around.", null),
-            new Step("Train", "Practise your memory with five games: Pairs, Boxes, Flash, Chain and Says. Four fast Focus games train your attention. Every game has 20 levels.", "Training"),
-            new Step("Challenge friends", "Pick a friend and a game, play your round and send it on. Or play live when you are both online. Free accounts can start 3 challenges a day.", "Challenge"),
-            new Step("Learn the technique", "Short lessons on the Major System and memory palaces. Reading a tip can unlock new things in the games. Some tips are Premium.", "Tips"),
-            new Step("Watch and learn", "Video lessons from Idriz, your memory coach. The introduction is free, and some parts may be behind a subscription.", "Videos"),
-            new Step("Follow your progress", "See your level, your XP, your badges and how you are improving.", "Statistics"),
-            new Step("Your menu", "Open the menu for your account, Premium and inviting friends. In Settings you choose whether to train with pictures, words, numbers or The Deck.", "OpenMenuBtn"),
+            new Step("Welcome to Memotopia", "Your world of brain training, created by memory world-champion coach Idriz Zogaj. Let us take a quick look around.", null),
+            new Step("Train", "Practise your memory with five games: Pairs, Boxes, Flash, Chain and Says. Four Focus games train your attention. And stay tuned, more games and areas will come.", "Training"),
+            new Step("Challenge friends", "Pick a friend and a game, play your round and pass on the challenge. Or play live with online friends. Free accounts can start 3 challenges a day.", "Challenge"),
+            new Step("Learn the techniques", "Introductions on the Major System and memory palaces techniques. Reading a tip will unlock new features in the games, so don’t skip! Some tips are for Premium users only.", "Tips"),
+            new Step("Watch and learn", "Video lessons from your world memory champion coach, Idriz.", "Videos"),
+            new Step("Follow your progress", "See your level, your XP, your badges, your world ranking and how you are improving.", "Statistics"),
+            new Step("Your menu", "Open the menu for your account, Premium and inviting friends. In Settings you can choose how to train; with pictures, words, numbers or The Deck.", "OpenMenuBtn"),
             new Step("You are ready", "Start with Training. You can take this tour again any time from Settings.", null) } },
         new Tour { Name = "training", Root = m => m.trainingScreen.transform, Steps = new[] {
-            new Step("Training", "Two kinds of games. Memory games train what you can remember. Focus games train how fast you think and react.", null),
-            new Step("Memory games", "Pairs, Boxes, Flash, Chain and Says. Every game has 20 levels, and you earn stars on each one.", "Pairs Btn"),
+            new Step("Training", "Two kinds of games. Memory games train your memory and how to remember better. Focus games train how fast you think and react.", null),
+            new Step("Memory games", "Pairs, Boxes, Flash, Chain and Says. Every game has 20 levels, and you earn stars on each one. The last level, “Memory athlete”, is for users who are experts in memory already.", "Pairs Btn"),
             new Step("Focus games", "Math, Boxes, Flash and Chain. Each round is 90 seconds, and a wrong answer costs a point.", "Focus PAIRS"),
             new Step("Pictures, words or cards", "Want to train with words, numbers or The Deck? Choose in Settings, in the menu on Home. Challenges always use pictures.", null),
             new Step("Go on, press a game", "Every game explains itself the first time you play it.", null) } },

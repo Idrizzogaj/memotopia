@@ -1,0 +1,21 @@
+Coach Idde's edited app tour texts (backup of what was pasted in chat, 2026-12-03). Apply to Onboarding.cs when he says "klart".
+==== 1. App tour (Onboarding) ====
+  (views/Onboarding.cs)
+- Welcome to Memotopia
+- Your world of brain training, created by memory world-champion coach Idriz Zogaj. Let us take a quick look around.
+- Practise your memory with five games: Pairs, Boxes, Flash, Chain and Says. Four Focus games train your attention. And stay tuned, more games and areas will come.
+- Challenge friends
+- Pick a friend and a game, play your round and pas on the challenge. Or play live with online friends. Free accounts can start 3 challenges a day.
+- Learn the techniques
+- Introductions on the Major System and memory palaces techniques. Reading a tip will unlock new features in the games, so don’t skip! Some tips are for Premium users only.
+- Watch and learn
+- Video lessons from your world memory champion coach, Idriz.
+- Follow your progress
+- See your level, your XP, your badges, your world ranking and how you are improving.
+- Your menu
+- Open the menu for your account, Premium and inviting friends. In Settings you can choose how to train; with pictures, words, numbers or The Deck.
+- You are ready
+- Start with Training. You can take this tour again any time from Settings.
+- Two kinds of games. Memory games train your memory and how to remember better. Focus games train how fast you think and react.
+- Memory games
+- Pairs, Boxes, Flash, Chain and Says. Every game has 20 levels, and you earn stars on each one. The last level, “Memory athlete”, is for users who are experts in memory already.
