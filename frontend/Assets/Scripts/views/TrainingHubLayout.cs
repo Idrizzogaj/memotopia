@@ -55,7 +55,6 @@ public static class TrainingHubLayout
     private static void DrawTileContents(RectTransform tile,int index,bool focus){
         UiArt.IconImage(tile,(focus?"focus_":"memory_")+(focus?new[]{"math","boxes","flash","chain"}[index]:IconKeys[index]),new Vector2(.04f,.24f),new Vector2(.96f,.98f));
         var label=ChainGame.Label(tile,focus?FocusNames[index]:Names[index],new Vector2(.05f,.05f),new Vector2(.95f,.27f),44,Color.white);label.fontStyle=FontStyle.Bold;
-        if(focus){var time=ChainGame.Label(tile,"90 s",new Vector2(.60f,.84f),new Vector2(.96f,.97f),22,new Color(1,1,1,.9f));time.alignment=TextAnchor.MiddleRight;}
     }
     // Match choices reuse exactly the Memory tiles' symbols, type and colours.
     public static Button GameButton(Transform parent,string game,Vector2 min,Vector2 max,UnityEngine.Events.UnityAction action){
