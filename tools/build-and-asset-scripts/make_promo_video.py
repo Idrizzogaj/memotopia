@@ -21,7 +21,7 @@ SCENES = [
     ("IMG_2940.PNG", ["Train your brain.", "Challenge your friends."], 3.0, None),
     ("IMG_2943.PNG", ["Focus:", "fast 90-second games"], 3.2, "boxes"),
     ("IMG_2946.PNG", ["Train your attention", "green and red"], 2.6, None),
-    (None, ["Work with images,", "discover their deeper meaning."], 2.9, "pics"),
+    (None, ["Work with images,", "discover their", "deeper meaning."], 2.9, "pics"),
     ("IMG_2951.PNG", ["Says:", "repeat the sequence"], 3.4, "says"),
     ("IMG_2950.PNG", ["20 levels in every game"], 2.6, None),
     (None, ["Every game", "at a glance"], 3.0, "tiles"),
