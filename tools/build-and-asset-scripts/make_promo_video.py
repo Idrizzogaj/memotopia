@@ -240,6 +240,7 @@ def frame(c, t):
         im.alpha_composite(with_alpha(ph_, a), (px, py))
         ny = py + ph_.height + (c.cap * 1.0 if c.p else c.cap * .95)
         im.alpha_composite(text_layer(W, H, [NAME], int(c.cap * 1.15), W / 2, ny + (1 - ease((u - .4) / .6)) * 30, alpha=min(ease((u - .4) / .6), a)))
+        im.alpha_composite(text_layer(W, H, ["TEDx talk  ·  10M+ views"], c.small + 2, W / 2, ny + int(c.cap * 1.35) + (1 - ease((u - .7) / .6)) * 30, alpha=min(ease((u - .7) / .6), a)))
         return im.convert("RGB")
     t2 = t - INTRO
     if t2 < total_scenes:
@@ -337,7 +338,10 @@ def feature_graphic():
     lg = logo_badge(150); im.alpha_composite(lg, (60, 70))
     im.alpha_composite(text_layer(W, H, ["Memotopia"], 78, 0, 285, align="left", x0=60))
     im.alpha_composite(text_layer(W, H, ["Train your brain.", "Challenge your friends."], 36, 0, 395, align="left", x0=60))
-    im.convert("RGB").save(OUT / "feature-graphic-1024x500.png")
+    try:
+        im.convert("RGB").save(OUT / "feature-graphic-1024x500.png")
+    except OSError as e:  # the file can be held open by a viewer; the graphic did not change, keep the old one
+        print("feature graphic not rewritten:", e)
     print("feature graphic")
 
 
