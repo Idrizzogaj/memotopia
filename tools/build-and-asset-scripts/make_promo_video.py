@@ -19,15 +19,18 @@ TOP, BOT = (123, 31, 255), (70, 20, 180)
 # (screenshot, caption lines, seconds, live effect)
 SCENES = [
     ("IMG_2940.PNG", ["Train your brain.", "Challenge your friends."], 3.0, None),
-    ("IMG_2943.PNG", ["Focus:", "fast 90-second games"], 3.6, "boxes"),
-    ("IMG_2946.PNG", ["Train your attention", "green and red"], 3.0, None),
-    (None, ["Pictures that stick.", "Remember them in order."], 3.2, "pics"),
-    ("IMG_2951.PNG", ["Says:", "repeat the sequence"], 3.6, "says"),
-    ("IMG_2950.PNG", ["20 levels in every game", "with stars"], 3.0, None),
-    ("IMG_2953.PNG", ["Every game", "at a glance"], 3.0, None),
+    ("IMG_2943.PNG", ["Focus:", "fast 90-second games"], 3.2, "boxes"),
+    ("IMG_2946.PNG", ["Train your attention", "green and red"], 2.6, None),
+    (None, ["Work with images,", "discover their deeper meaning."], 2.9, "pics"),
+    ("IMG_2951.PNG", ["Says:", "repeat the sequence"], 3.4, "says"),
+    ("IMG_2950.PNG", ["20 levels in every game"], 2.6, None),
+    (None, ["Every game", "at a glance"], 3.0, "tiles"),
 ]
 TITLE = ["Memotopia is back", "From the world champion", "memory coach"]
-INTRO, OUTRO = 2.6, 2.6  # the intro is the app's falling-drop logo film (DROP), cross-faded in front
+INTRO, OUTRO = 4.8, 2.3
+TITLE_END = 2.4  # title card first, then the photo of the coach glides in
+NAME = "Idriz Zogaj"
+PHOTO = ROOT / "docs/promo-2.2/assets/idriz-tedx.jpg"  # the intro is the app's falling-drop logo film (DROP), cross-faded in front
 DROP = ROOT / 'frontend/Assets/Resources/Memotopia_UI/AccountAndSettings/Splash_Screen (online-video-cutter.com).mp4'
 DROP_HOLD, FADE = 0.6, 0.5  # hold the last drop frame, then cross-fade into the film
 
@@ -179,16 +182,64 @@ def pics_layer(W, H, lt, size, rows, y_mid):
     return lay
 
 
+ICONS = ["memory_pairs", "memory_boxes", "memory_flash", "memory_chain", "memory_says", "focus_math", "focus_boxes", "focus_flash", "focus_chain"]
+_ICONS = {}
+
+
+def icon(name, size):
+    k = (name, size)
+    if k not in _ICONS:
+        _ICONS[k] = Image.open(ROOT / "docs/web/site-live-20261203/screens/icons" / (name + ".png")).convert("RGBA").resize((size, size), Image.LANCZOS)
+    return _ICONS[k]
+
+
+def tiles_layer(W, H, lt, size, cx0, cy0, pitch):
+    """The nine game tiles fly in from the edges and then drift around their places."""
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    for n, name in enumerate(ICONS):
+        r, cc = divmod(n, 3)
+        bx = cx0 + (cc - 1) * pitch; by = cy0 + (r - 1) * pitch
+        sx, sy = [(-W * .6, by), (W * 1.6, by), (bx, -H * .3), (bx, H * 1.3)][n % 4]
+        k = ease((lt - n * .12) / .8)
+        x = sx + (bx - sx) * k + math.sin(lt * 1.3 + n * 1.7) * pitch * .10
+        y = sy + (by - sy) * k + math.cos(lt * 1.1 + n * 2.3) * pitch * .10
+        ic = icon(name, size).rotate(math.sin(lt * 1.2 + n) * 7 * k, resample=Image.BICUBIC)
+        lay.alpha_composite(ic, (int(x - ic.width / 2), int(y - ic.height / 2)))
+    return lay
+
+
+_PHOTO = []
+
+
+def photo(w):
+    if not _PHOTO or _PHOTO[0].width != w:
+        _PHOTO.clear()
+        im = Image.open(PHOTO).convert("RGB"); h = int(w * im.height / im.width); im = im.resize((w, h), Image.LANCZOS)
+        out = Image.new("RGBA", (w, h), (0, 0, 0, 255)); out.paste(im, (0, 0))
+        m = Image.new("L", (w, h), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, w - 1, h - 1], w // 20, fill=255)
+        out.putalpha(m); _PHOTO.append(out)
+    return _PHOTO[0]
+
+
 def frame(c, t):
     W, H = c.W, c.H
     im = c.bg.copy()
     total_scenes = sum(s for _, _, s, _ in SCENES)
-    if t < INTRO:
-        a = min(ease(t / .6), 1 - ease((t - (INTRO - .4)) / .4))
+    if t < TITLE_END:
+        a = min(ease(t / .6), 1 - ease((t - (TITLE_END - .35)) / .35))
         sz = int(c.cap * 1.25)
         im.alpha_composite(text_layer(W, H, [TITLE[0]], sz, W / 2, H * .40 + (1 - ease(t / .6)) * 40, alpha=a))
-        a2 = min(ease((t - .5) / .6), 1 - ease((t - (INTRO - .4)) / .4))
+        a2 = min(ease((t - .5) / .6), 1 - ease((t - (TITLE_END - .35)) / .35))
         im.alpha_composite(text_layer(W, H, TITLE[1:] if c.p else [TITLE[1] + " " + TITLE[2]], c.small + 4, W / 2, H * .40 + sz * 1.9, alpha=a2))
+        return im.convert("RGB")
+    if t < INTRO:
+        u = t - TITLE_END; dur_ = INTRO - TITLE_END
+        a = min(ease(u / .6), 1 - ease((u - (dur_ - .35)) / .35))
+        pw = int(W * (.88 if c.p else .52)); ph_ = photo(pw)
+        px = int((W - pw) / 2 + (1 - ease(u / .8)) * W * .6); py = int(H * (.36 if c.p else .12))
+        im.alpha_composite(with_alpha(ph_, a), (px, py))
+        ny = py + ph_.height + (c.cap * 1.0 if c.p else c.cap * .95)
+        im.alpha_composite(text_layer(W, H, [NAME], int(c.cap * 1.15), W / 2, ny + (1 - ease((u - .4) / .6)) * 30, alpha=min(ease((u - .4) / .6), a)))
         return im.convert("RGB")
     t2 = t - INTRO
     if t2 < total_scenes:
@@ -200,7 +251,7 @@ def frame(c, t):
         dur = SCENES[i][2]
         fin = ease(lt / .7); fout = 1 - ease((lt - (dur - .35)) / .35); a = min(fin, fout)
         live = SCENES[i][3]
-        if live == "pics":
+        if live in ("pics", "tiles"):
             ph = None
         else:
             if live == "boxes": ph = with_alpha(phone_img(boxes_live(raw(SCENES[i][0]), lt), c.ph), a)
@@ -208,14 +259,18 @@ def frame(c, t):
             else: ph = with_alpha(c.phones[i], a)
         bob = math.sin(lt * 1.4) * 6 if live is None else 0
         if c.p:
-            if ph is None:
+            if ph is None and live == "tiles":
+                im.alpha_composite(with_alpha(tiles_layer(W, H, lt, 250, W / 2, H * .60, 285), a))
+            elif ph is None:
                 im.alpha_composite(with_alpha(pics_layer(W, H, lt, 250, 4, H * .58), a))
             else:
                 x = (W - ph.width) // 2; y = int(H - ph.height - H * .04 + (1 - fin) * 260 + bob)
                 im.alpha_composite(ph, (x, y))
             im.alpha_composite(text_layer(W, H, lines, c.cap, W / 2, int(H * .105), alpha=a, dy=(1 - ease(lt / .6)) * -50))
         else:
-            if ph is None:
+            if ph is None and live == "tiles":
+                im.alpha_composite(with_alpha(tiles_layer(W, H, lt, 230, W * .78, H * .50, 270), a))
+            elif ph is None:
                 lay = pics_layer(W, H, lt, 230, 3, H * .52)
                 lay = lay.crop((int(W * .65), 0, W, H)); full = Image.new("RGBA", (W, H), (0, 0, 0, 0)); full.paste(lay, (int(W * .65), 0))
                 im.alpha_composite(with_alpha(full, a))
