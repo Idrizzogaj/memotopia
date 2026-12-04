@@ -20,11 +20,11 @@ TOP, BOT = (123, 31, 255), (70, 20, 180)
 SCENES = [
     ("IMG_2940.PNG", ["Train your brain.", "Challenge your friends."], 3.0, None),
     ("IMG_2943.PNG", ["Focus:", "fast 90-second games"], 3.2, "boxes"),
-    ("IMG_2946.PNG", ["Train your attention", "green and red"], 2.8, "chain"),
-    (None, ["Work with images,", "discover their", "deeper meaning."], 2.9, "pics"),
+    ("IMG_2946.PNG", ["Train your attention", "green and red"], 3.4, "chain"),
+    (None, ["Work with images,", "discover their", "deeper meaning."], 2.6, "pics"),
     ("IMG_2951.PNG", ["Says:", "repeat the sequence"], 3.2, "says"),
     ("IMG_2950.PNG", ["20 levels in every game"], 2.6, None),
-    (None, ["Every game", "at a glance"], 2.8, "tiles"),
+    (None, ["Every game", "at a glance"], 2.4, "tiles"),
 ]
 TITLE = ["Memotopia is back", "From the world champion", "memory coach"]
 INK = (24, 24, 24)
@@ -170,30 +170,29 @@ def chain_pos(r, c):
 
 
 def chain_live(img, lt):
-    """Chain: tiles are tapped in turn, green 1, red 1, green 2, red 2 ... and fill with their colour."""
+    """Chain: tiles are tapped in turn, green 1, red 12, green 2, red 11 ... (red runs from the top down); a tapped tile loses its number."""
     img = img.copy(); d = ImageDraw.Draw(img)
+
     def strongest(key, channel):  # the most saturated pixel of a tile: its outline colour
         cx, cy = chain_pos(*key)
         px = [img.getpixel((int(cx + dx), int(cy + dy))) for dx in range(-78, 79, 3) for dy in range(-78, 79, 3)]
         return max(px, key=lambda q: q[channel] - min(q))
     green = strongest((0, 0), 1); red = strongest((0, 2), 0)
-    font = ImageFont.truetype(FONT_B, 92)
+    inside = {"g": img.getpixel((int(chain_pos(0, 0)[0]), int(chain_pos(0, 0)[1]) - 58)), "r": img.getpixel((int(chain_pos(0, 2)[0]), int(chain_pos(0, 2)[1]) - 58))}
     order = []
     for n in range(1, 13):
-        for col in ("g", "r"):
-            order.append(next(k for k, v in CHAIN.items() if v == (col, n)))
-    step = .17
+        order.append(next(k for k, v in CHAIN.items() if v == ("g", n)))
+        order.append(next(k for k, v in CHAIN.items() if v == ("r", 13 - n)))
+    step = .30
     for i, key in enumerate(order):
-        t0 = .5 + i * step
+        t0 = .45 + i * step
         if lt < t0: break
-        col, num = CHAIN[key]; cx, cy = chain_pos(*key)
-        fill = green if col == "g" else red
-        d.rounded_rectangle([cx - 79, cy - 79, cx + 79, cy + 79], 38, fill=fill)
-        d.text((cx, cy), str(num), font=font, fill=(255, 255, 255), anchor="mm")
+        col = CHAIN[key][0]; cx, cy = chain_pos(*key)
+        d.rounded_rectangle([cx - 60, cy - 60, cx + 60, cy + 60], 28, fill=inside[col])  # the number disappears
         age = lt - t0
-        if age < .25:  # a ring that spreads from the tap
-            g = 79 + age * 220
-            d.rounded_rectangle([cx - g, cy - g, cx + g, cy + g], 38 + int(age * 120), outline=fill, width=8)
+        if age < .3:  # a ring that spreads from the tap
+            g = 79 + age * 150
+            d.rounded_rectangle([cx - g, cy - g, cx + g, cy + g], 38 + int(age * 90), outline=green if col == "g" else red, width=8)
     return img
 
 
