@@ -20,13 +20,14 @@ TOP, BOT = (123, 31, 255), (70, 20, 180)
 SCENES = [
     ("IMG_2940.PNG", ["Train your brain.", "Challenge your friends."], 3.0, None),
     ("IMG_2943.PNG", ["Focus:", "fast 90-second games"], 3.2, "boxes"),
-    ("IMG_2946.PNG", ["Train your attention", "green and red"], 2.6, None),
+    ("IMG_2946.PNG", ["Train your attention", "green and red"], 2.8, "chain"),
     (None, ["Work with images,", "discover their", "deeper meaning."], 2.9, "pics"),
     ("IMG_2951.PNG", ["Says:", "repeat the sequence"], 3.4, "says"),
     ("IMG_2950.PNG", ["20 levels in every game"], 2.6, None),
     (None, ["Every game", "at a glance"], 3.0, "tiles"),
 ]
 TITLE = ["Memotopia is back", "From the world champion", "memory coach"]
+INK = (24, 24, 24)
 INTRO, OUTRO = 4.8, 2.3
 TITLE_END = 2.4  # title card first, then the photo of the coach glides in
 NAME = "Idriz Zogaj"
@@ -86,14 +87,14 @@ def logo_badge(size):
     return base
 
 
-def text_layer(W, H, lines, size, cx, cy, align="center", alpha=1.0, dy=0, x0=None):
+def text_layer(W, H, lines, size, cx, cy, align="center", alpha=1.0, dy=0, x0=None, color=(255, 255, 255)):
     f = ImageFont.truetype(FONT_B, size)
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     lh = int(size * 1.22); y = cy - lh * len(lines) / 2 + dy
     for ln in lines:
         wd = d.textlength(ln, font=f)
         x = cx - wd / 2 if align == "center" else x0
-        d.text((x, y), ln, font=f, fill=(255, 255, 255, int(255 * alpha)))
+        d.text((x, y), ln, font=f, fill=color + (int(255 * alpha),))
         y += lh
     return lay
 
@@ -102,6 +103,7 @@ class Cfg:
     def __init__(s, W, H, portrait):
         s.W, s.H, s.p = W, H, portrait
         s.bg = gradient(W, H).convert("RGBA")
+        s.yellow = Image.new("RGBA", (W, H), drop_rgb() + (255,))
         if portrait:
             s.ph = int(H * .72); s.cap = 74; s.badge = 300; s.small = 54
         else:
@@ -153,6 +155,48 @@ def says_live(img, lt):
     return img
 
 
+# Chain (Focus): the grid of the screenshot, green and red tiles with the numbers 1-12 once each; the header says "Alternate: Green +, Red +"
+CHAIN = {  # (row, col) -> (colour, number); the last row has four tiles and is shifted half a tile
+    (0, 0): ("g", 1), (0, 1): ("g", 4), (0, 2): ("r", 5), (0, 3): ("r", 2), (0, 4): ("g", 8),
+    (1, 0): ("r", 11), (1, 1): ("r", 3), (1, 2): ("r", 4), (1, 3): ("g", 7), (1, 4): ("g", 2),
+    (2, 0): ("g", 3), (2, 1): ("g", 6), (2, 2): ("g", 9), (2, 3): ("r", 6), (2, 4): ("r", 10),
+    (3, 0): ("g", 11), (3, 1): ("g", 12), (3, 2): ("r", 7), (3, 3): ("r", 9), (3, 4): ("r", 12),
+    (4, 0): ("g", 5), (4, 1): ("r", 1), (4, 2): ("r", 8), (4, 3): ("g", 10),
+}
+
+
+def chain_pos(r, c):
+    return 215 + 183.6 * (c + (.5 if r == 4 else 0)), 1084 + 183.6 * r
+
+
+def chain_live(img, lt):
+    """Chain: tiles are tapped in turn, green 1, red 1, green 2, red 2 ... and fill with their colour."""
+    img = img.copy(); d = ImageDraw.Draw(img)
+    def strongest(key, channel):  # the most saturated pixel of a tile: its outline colour
+        cx, cy = chain_pos(*key)
+        px = [img.getpixel((int(cx + dx), int(cy + dy))) for dx in range(-78, 79, 3) for dy in range(-78, 79, 3)]
+        return max(px, key=lambda q: q[channel] - min(q))
+    green = strongest((0, 0), 1); red = strongest((0, 2), 0)
+    font = ImageFont.truetype(FONT_B, 92)
+    order = []
+    for n in range(1, 13):
+        for col in ("g", "r"):
+            order.append(next(k for k, v in CHAIN.items() if v == (col, n)))
+    step = .17
+    for i, key in enumerate(order):
+        t0 = .5 + i * step
+        if lt < t0: break
+        col, num = CHAIN[key]; cx, cy = chain_pos(*key)
+        fill = green if col == "g" else red
+        d.rounded_rectangle([cx - 79, cy - 79, cx + 79, cy + 79], 38, fill=fill)
+        d.text((cx, cy), str(num), font=font, fill=(255, 255, 255), anchor="mm")
+        age = lt - t0
+        if age < .25:  # a ring that spreads from the tap
+            g = 79 + age * 220
+            d.rounded_rectangle([cx - g, cy - g, cx + g, cy + g], 38 + int(age * 120), outline=fill, width=8)
+    return img
+
+
 _CARDS = []
 
 
@@ -193,18 +237,20 @@ def icon(name, size):
     return _ICONS[k]
 
 
-def tiles_layer(W, H, lt, size, cx0, cy0, pitch):
-    """The nine game tiles fly in from the edges and then drift around their places."""
+def tiles_layer(W, H, lt, size, box):
+    """The nine game tiles pop in and then fly around the whole area, bouncing off its edges and crossing each other."""
+    x0, x1, y0, y1 = box
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    speeds = [(.13, .09), (-.10, .12), (.12, -.08), (-.09, -.12), (.07, .13), (-.12, .08), (.10, -.13), (-.07, -.10), (.11, .07)]
+    starts = [(.12, .15), (.5, .1), (.88, .15), (.15, .5), (.5, .5), (.85, .5), (.12, .88), (.5, .9), (.88, .85)]
     for n, name in enumerate(ICONS):
-        r, cc = divmod(n, 3)
-        bx = cx0 + (cc - 1) * pitch; by = cy0 + (r - 1) * pitch
-        sx, sy = [(-W * .6, by), (W * 1.6, by), (bx, -H * .3), (bx, H * 1.3)][n % 4]
-        k = ease((lt - n * .12) / .8)
-        x = sx + (bx - sx) * k + math.sin(lt * 1.3 + n * 1.7) * pitch * .10
-        y = sy + (by - sy) * k + math.cos(lt * 1.1 + n * 2.3) * pitch * .10
-        ic = icon(name, size).rotate(math.sin(lt * 1.2 + n) * 7 * k, resample=Image.BICUBIC)
-        lay.alpha_composite(ic, (int(x - ic.width / 2), int(y - ic.height / 2)))
+        (vx, vy), (px, py) = speeds[n], starts[n]
+        x = x0 + size / 2 + tri(px + vx * lt) * (x1 - x0 - size)
+        y = y0 + size / 2 + tri(py + vy * lt) * (y1 - y0 - size)
+        k = ease((lt - n * .10) / .5)
+        sz = max(8, int(size * (.4 + .6 * k)))
+        ic = icon(name, size).resize((sz, sz), Image.LANCZOS).rotate(math.sin(lt * 1.4 + n * 1.3) * 14, resample=Image.BICUBIC, expand=True)
+        lay.alpha_composite(with_alpha(ic, k), (int(x - ic.width / 2), int(y - ic.height / 2)))
     return lay
 
 
@@ -224,13 +270,15 @@ def photo(w):
 def frame(c, t):
     W, H = c.W, c.H
     im = c.bg.copy()
+    if t < INTRO:  # yellow like the drop film, then a soft change to the purple of the game scenes
+        im = c.yellow.copy() if t < INTRO - .35 else Image.blend(c.yellow, c.bg, ease((t - (INTRO - .35)) / .35))
     total_scenes = sum(s for _, _, s, _ in SCENES)
     if t < TITLE_END:
         a = min(ease(t / .6), 1 - ease((t - (TITLE_END - .35)) / .35))
         sz = int(c.cap * 1.25)
-        im.alpha_composite(text_layer(W, H, [TITLE[0]], sz, W / 2, H * .40 + (1 - ease(t / .6)) * 40, alpha=a))
+        im.alpha_composite(text_layer(W, H, [TITLE[0]], sz, W / 2, H * .40 + (1 - ease(t / .6)) * 40, alpha=a, color=INK))
         a2 = min(ease((t - .5) / .6), 1 - ease((t - (TITLE_END - .35)) / .35))
-        im.alpha_composite(text_layer(W, H, TITLE[1:] if c.p else [TITLE[1] + " " + TITLE[2]], c.small + 4, W / 2, H * .40 + sz * 1.9, alpha=a2))
+        im.alpha_composite(text_layer(W, H, TITLE[1:] if c.p else [TITLE[1] + " " + TITLE[2]], c.small + 4, W / 2, H * .40 + sz * 1.9, alpha=a2, color=INK))
         return im.convert("RGB")
     if t < INTRO:
         u = t - TITLE_END; dur_ = INTRO - TITLE_END
@@ -239,8 +287,8 @@ def frame(c, t):
         px = int((W - pw) / 2 + (1 - ease(u / .8)) * W * .6); py = int(H * (.36 if c.p else .12))
         im.alpha_composite(with_alpha(ph_, a), (px, py))
         ny = py + ph_.height + (c.cap * 1.0 if c.p else c.cap * .95)
-        im.alpha_composite(text_layer(W, H, [NAME], int(c.cap * 1.15), W / 2, ny + (1 - ease((u - .4) / .6)) * 30, alpha=min(ease((u - .4) / .6), a)))
-        im.alpha_composite(text_layer(W, H, ["TEDx talk  ·  10M+ views"], c.small + 2, W / 2, ny + int(c.cap * 1.35) + (1 - ease((u - .7) / .6)) * 30, alpha=min(ease((u - .7) / .6), a)))
+        im.alpha_composite(text_layer(W, H, [NAME], int(c.cap * 1.15), W / 2, ny + (1 - ease((u - .4) / .6)) * 30, alpha=min(ease((u - .4) / .6), a), color=INK))
+        im.alpha_composite(text_layer(W, H, ["TEDx talk  ·  10M+ views"], c.small + 2, W / 2, ny + int(c.cap * 1.35) + (1 - ease((u - .7) / .6)) * 30, alpha=min(ease((u - .7) / .6), a), color=INK))
         return im.convert("RGB")
     t2 = t - INTRO
     if t2 < total_scenes:
@@ -257,11 +305,12 @@ def frame(c, t):
         else:
             if live == "boxes": ph = with_alpha(phone_img(boxes_live(raw(SCENES[i][0]), lt), c.ph), a)
             elif live == "says": ph = with_alpha(phone_img(says_live(raw(SCENES[i][0]), lt), c.ph), a)
+            elif live == "chain": ph = with_alpha(phone_img(chain_live(raw(SCENES[i][0]), lt), c.ph), a)
             else: ph = with_alpha(c.phones[i], a)
         bob = math.sin(lt * 1.4) * 6 if live is None else 0
         if c.p:
             if ph is None and live == "tiles":
-                im.alpha_composite(with_alpha(tiles_layer(W, H, lt, 250, W / 2, H * .60, 285), a))
+                im.alpha_composite(with_alpha(tiles_layer(W, H, lt, 220, (0, W, H * .24, H)), a))
             elif ph is None:
                 im.alpha_composite(with_alpha(pics_layer(W, H, lt, 250, 4, H * .58), a))
             else:
@@ -270,7 +319,7 @@ def frame(c, t):
             im.alpha_composite(text_layer(W, H, lines, c.cap, W / 2, int(H * .105), alpha=a, dy=(1 - ease(lt / .6)) * -50))
         else:
             if ph is None and live == "tiles":
-                im.alpha_composite(with_alpha(tiles_layer(W, H, lt, 230, W * .78, H * .50, 270), a))
+                im.alpha_composite(with_alpha(tiles_layer(W, H, lt, 210, (W * .46, W, 0, H)), a))
             elif ph is None:
                 lay = pics_layer(W, H, lt, 230, 3, H * .52)
                 lay = lay.crop((int(W * .65), 0, W, H)); full = Image.new("RGBA", (W, H), (0, 0, 0, 0)); full.paste(lay, (int(W * .65), 0))
@@ -289,6 +338,13 @@ def frame(c, t):
     im.alpha_composite(text_layer(W, H, ["Train your brain.", "Challenge your friends."], c.small + 6, W / 2, y + c.badge + 270, alpha=k))
     im.alpha_composite(text_layer(W, H, ["Free on the App Store", "and Google Play"], c.small, W / 2, y + c.badge + 470, alpha=k * .9))
     return im.convert("RGB")
+
+
+def drop_rgb():
+    import io
+    raw = subprocess.run([FF, "-loglevel", "error", "-i", str(DROP), "-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "-"],
+                         capture_output=True).stdout
+    return Image.open(io.BytesIO(raw)).convert("RGB").getpixel((8, 8))
 
 
 def drop_colour():
