@@ -44,6 +44,7 @@ public static class ChainProgress
     public static void SaveStars(int level,int hearts) {
         int earned=hearts==5?3:hearts>=3?2:1;
         PlayerPrefs.SetInt("chain.stars.v1."+GameManager.AchievementUserId+"."+level,Mathf.Max(Stars(level),earned));PlayerPrefs.Save();
+        if(Application.isPlaying)ProgressSync.Instance.Complete("Chain",level,earned,0); // the server pays XP for new stars, like Pairs, Boxes and Flash
     }
     public static void Complete(int level) {
         if(level<1 || level>20)throw new ArgumentOutOfRangeException("level");
