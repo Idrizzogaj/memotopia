@@ -28,12 +28,12 @@ SCENES = [
 ]
 TITLE = ["Memotopia is back", "From the world champion", "memory coach"]
 INK = (24, 24, 24)
-INTRO, OUTRO = 4.8, 0.0
-TITLE_END = 2.4  # title card first, then the photo of the coach glides in
+INTRO, OUTRO = 5.4, 0.0
+TITLE_END = 3.0  # title card first, then the photo of the coach glides in
 NAME = "Idriz Zogaj"
 PHOTO = ROOT / "docs/promo-2.2/assets/idriz-tedx.jpg"  # the intro is the app's falling-drop logo film (DROP), cross-faded in front
 DROP = ROOT / 'frontend/Assets/Resources/Memotopia_UI/AccountAndSettings/Splash_Screen (online-video-cutter.com).mp4'
-DROP_HOLD, FADE = 0.6, 0.5  # hold the last drop frame, then cross-fade into the film
+DROP_HOLD, FADE = 0.1, 0.5  # hold the last drop frame, then cross-fade into the film
 
 
 def ease(x):
@@ -273,10 +273,10 @@ def frame(c, t):
         im = c.yellow.copy() if t < INTRO - .35 else Image.blend(c.yellow, c.bg, ease((t - (INTRO - .35)) / .35))
     total_scenes = sum(s for _, _, s, _ in SCENES)
     if t < TITLE_END:
-        a = min(ease(t / .6), 1 - ease((t - (TITLE_END - .35)) / .35))
+        a = min(ease((t - .4) / .35), 1 - ease((t - (TITLE_END - .3)) / .3))
         sz = int(c.cap * 1.25)
-        im.alpha_composite(text_layer(W, H, [TITLE[0]], sz, W / 2, H * .40 + (1 - ease(t / .6)) * 40, alpha=a, color=INK))
-        a2 = min(ease((t - .5) / .6), 1 - ease((t - (TITLE_END - .35)) / .35))
+        im.alpha_composite(text_layer(W, H, [TITLE[0]], sz, W / 2, H * .40 + (1 - ease((t - .4) / .35)) * 40, alpha=a, color=INK))
+        a2 = min(ease((t - .75) / .35), 1 - ease((t - (TITLE_END - .3)) / .3))
         im.alpha_composite(text_layer(W, H, TITLE[1:] if c.p else [TITLE[1] + " " + TITLE[2]], c.small + 4, W / 2, H * .40 + sz * 1.9, alpha=a2, color=INK))
         return im.convert("RGB")
     if t < INTRO:
