@@ -1,6 +1,7 @@
 import {
     bestResult,
     isValidResult,
+    isXpGame,
     levelFromXp,
     xpForImprovement,
     xpForMatch,
@@ -87,5 +88,14 @@ describe('player level from XP (no upper limit)', () => {
 
     it('keeps the stored level below 100 XP', () => {
         expect(levelFromXp(50, 0)).toBe(0);
+    });
+});
+
+describe('games that pay XP', () => {
+    it('accepts Pairs, Boxes, Flash, Chain and Says', () => {
+        for (const g of ['Pairs', 'Boxes', 'Flash', 'Chain', 'Says']) expect(isXpGame(g)).toBe(true);
+    });
+    it('rejects the old games and unknown names', () => {
+        for (const g of ['FlashingPairs', 'Sort', '', 'chain']) expect(isXpGame(g)).toBe(false);
     });
 });

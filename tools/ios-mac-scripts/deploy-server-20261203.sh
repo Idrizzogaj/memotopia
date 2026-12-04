@@ -13,7 +13,8 @@ backend/src/modules/challenge/challenge.module.ts
 backend/src/modules/challenge/live-room.controller.ts
 backend/src/modules/challenge/live-room.service.ts
 backend/src/modules/challenge/live-room.store.ts
-backend/src/modules/level/level-rules.ts"
+backend/src/modules/level/level-rules.ts
+backend/src/modules/level/level.service.ts"
 echo "0/4 Fetch the branch"
 git -C "$REPO" fetch -q origin "$BRANCH"
 echo "Commit $(git -C "$REPO" rev-parse --short origin/$BRANCH)"

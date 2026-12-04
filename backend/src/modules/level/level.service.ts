@@ -18,7 +18,7 @@ import { StarsAvgDto } from './dto/stars-avg.dto';
 import { UpdateLevelReqDto } from './dto/update-level-req.dto';
 import { GameRepository } from './game.repository';
 import { LevelRepository } from './level.repository';
-import { bestResult, isValidResult, xpForImprovement } from './level-rules';
+import { bestResult, isValidResult, isXpGame, xpForImprovement } from './level-rules';
 
 @Injectable()
 export class LevelService {
@@ -34,9 +34,18 @@ export class LevelService {
 
         if (!isValidResult(level, stars, score)) throw new BadRequestException('Invalid level result');
 
-        const game = await this.gameRepository.findOne({ gameName });
+        if (!isXpGame(gameName)) throw new BadRequestException(`Game "${gameName}" does not give experience`);
 
-        if (!game) throw new NotFoundException(`Game with name "${gameName}" not found!`);
+        // New games (Chain, Says) are created on first use, so no manual database step is needed.
+        let game = await this.gameRepository.findOne({ gameName });
+        if (!game) {
+            try {
+                game = await this.gameRepository.save(this.gameRepository.create({ gameName }));
+            } catch (error) {
+                game = await this.gameRepository.findOne({ gameName }); // created at the same moment by another request
+                if (!game) throw new InternalServerErrorException('Game failed to be created');
+            }
+        }
 
         // A result that was sent twice (for example after a bad connection) must never be paid twice:
         // when this level already has a record, merge into it instead of adding a second one.

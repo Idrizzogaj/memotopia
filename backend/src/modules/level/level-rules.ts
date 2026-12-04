@@ -5,6 +5,13 @@ export const LAST_LEVEL_BONUS_XP = 200;
 export const XP_PER_STAR = 10;
 export const MAX_STARS = 3;
 
+/** The only games whose level results are stored and pay XP. Older games (FlashingPairs, Sort) are rejected. */
+export const XP_GAMES = ['Pairs', 'Boxes', 'Flash', 'Chain', 'Says'] as const;
+
+export function isXpGame(gameName: string): boolean {
+    return (XP_GAMES as readonly string[]).includes(gameName);
+}
+
 export function clampStars(stars: number): number {
     if (!Number.isFinite(stars)) return 0;
     return Math.max(0, Math.min(MAX_STARS, Math.floor(stars)));
