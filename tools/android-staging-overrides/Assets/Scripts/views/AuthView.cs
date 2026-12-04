@@ -100,6 +100,7 @@ public class AuthView : MonoBehaviour
         else
         {
             _loadingScreen.EndLoading();
+            StartupOverlay.Dismiss();   // no saved sign-in: the login form takes over from the yellow start screen
         }
     }
 
