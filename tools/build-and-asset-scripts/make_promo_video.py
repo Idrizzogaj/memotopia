@@ -16,16 +16,18 @@ FONT_B = r"C:\Windows\Fonts\segoeuib.ttf"
 FPS = 30
 TOP, BOT = (123, 31, 255), (70, 20, 180)
 
-# (screenshot, caption lines, seconds)
+# (screenshot, caption lines, seconds, live effect)
 SCENES = [
-    ("IMG_2940.PNG", ["Train your brain.", "Challenge your friends."], 3.4),
-    ("IMG_2943.PNG", ["NEW Focus:", "fast 90-second games"], 3.2),
-    ("IMG_2946.PNG", ["Train your attention", "green and red"], 3.2),
-    ("IMG_2951.PNG", ["NEW Says:", "repeat the sequence"], 3.2),
-    ("IMG_2950.PNG", ["20 levels in every game", "with stars"], 3.2),
-    ("IMG_2953.PNG", ["Every game", "at a glance"], 3.2),
+    ("IMG_2940.PNG", ["Train your brain.", "Challenge your friends."], 3.0, None),
+    ("IMG_2943.PNG", ["Focus:", "fast 90-second games"], 3.6, "boxes"),
+    ("IMG_2946.PNG", ["Train your attention", "green and red"], 3.0, None),
+    (None, ["Pictures that stick.", "Remember them in order."], 3.2, "pics"),
+    ("IMG_2951.PNG", ["Says:", "repeat the sequence"], 3.6, "says"),
+    ("IMG_2950.PNG", ["20 levels in every game", "with stars"], 3.0, None),
+    ("IMG_2953.PNG", ["Every game", "at a glance"], 3.0, None),
 ]
-INTRO, OUTRO = 0.0, 3.0  # the intro is the app's falling-drop logo film (DROP), cross-faded in front
+TITLE = ["Memotopia is back", "From the world champion", "memory coach"]
+INTRO, OUTRO = 2.6, 2.6  # the intro is the app's falling-drop logo film (DROP), cross-faded in front
 DROP = ROOT / 'frontend/Assets/Resources/Memotopia_UI/AccountAndSettings/Splash_Screen (online-video-cutter.com).mp4'
 DROP_HOLD, FADE = 0.6, 0.5  # hold the last drop frame, then cross-fade into the film
 
@@ -42,8 +44,19 @@ def gradient(W, H):
     return g.resize((W, H))
 
 
+_RAW = {}
+
+
+def raw(name):
+    if name not in _RAW: _RAW[name] = Image.open(RAW / name).convert("RGB")
+    return _RAW[name]
+
+
 def phone(name, h):
-    src = Image.open(RAW / name).convert("RGB")
+    return phone_img(raw(name), h)
+
+
+def phone_img(src, h):
     w = int(h * src.width / src.height)
     src = src.resize((w, h), Image.LANCZOS)
     b = max(6, h // 190)
@@ -90,41 +103,125 @@ class Cfg:
             s.ph = int(H * .72); s.cap = 74; s.badge = 300; s.small = 54
         else:
             s.ph = int(H * .86); s.cap = 84; s.badge = 220; s.small = 48
-        s.phones = [phone(n, s.ph) for n, _, _ in SCENES]
+        s.phones = [phone(n, s.ph) if n and not live else None for n, _, _, live in SCENES]
         s.logo = logo_badge(s.badge)
+
+
+
+def tri(x):  # triangle wave 0..1..0, a ball bouncing between two walls
+    x = x % 2.0
+    return x if x <= 1 else 2 - x
+
+
+def boxes_live(img, lt):
+    """Focus Boxes: the three balls move around the field (the screenshot's still balls are painted over)."""
+    img = img.copy(); d = ImageDraw.Draw(img)
+    x0, x1, y0, y1 = 196, 982, 1037, 1823
+    d.rounded_rectangle([x0, y0, x1, y1], 70, fill=(250, 251, 250))
+    lo, hi = 48, (x1 - x0) - 48
+    for (px, py, vx, vy) in [(.20, .30, .55, .43), (.65, .70, -.47, .61), (.45, .15, .38, -.52)]:
+        fx_ = tri(px + vx * lt * .9); fy_ = tri(py + vy * lt * .9)
+        cx = x0 + lo + fx_ * (hi - lo); cy = y0 + lo + fy_ * (hi - lo)
+        d.ellipse([cx - 24, cy - 24, cx + 24, cy + 24], fill=(206, 54, 87))
+    return img
+
+
+SAYS_C = [259, 603, 947]; SAYS_R = [877, 1221, 1565, 1909]
+SAYS_SEQ = [3, 7, 1, 5, 8, 0, 4, 9, 2, 6]
+
+
+def says_cell(idx):
+    r, cc = (3, 1) if idx == 9 else (idx // 3, idx % 3)
+    return SAYS_C[cc], SAYS_R[r]
+
+
+def says_live(img, lt):
+    """Says: the black frame hops from picture to picture, like the sequence the player has to repeat."""
+    img = img.copy(); d = ImageDraw.Draw(img)
+    cx, cy = 259, 1221                      # the frame that is in the screenshot: paint its ring over
+    pic = img.crop((cx - 160, cy - 160, cx + 160, cy + 160))      # the framed picture is shown enlarged: shrink it to the others' size
+    d.rectangle([cx - 172, cy - 172, cx + 172, cy + 172], fill=(245, 245, 245))
+    small = pic.resize((272, 272), Image.LANCZOS); img.paste(small, (cx - 136, cy - 136))
+    step = .62
+    k = int(lt / step); ph_ = (lt % step) / step
+    if k < len(SAYS_SEQ) and ph_ < .78:
+        x, y = says_cell(SAYS_SEQ[k])
+        d.rectangle([x - 172, y - 172, x + 172, y + 172], outline=(0, 0, 0), width=14)
+    return img
+
+
+_CARDS = []
+
+
+def cards(size):
+    if not _CARDS or _CARDS[0].width != size:
+        _CARDS.clear(); src = raw("IMG_2951.PNG")
+        for idx in range(10):
+            cx, cy = says_cell(idx)
+            pic = src.crop((cx - 128, cy - 128, cx + 128, cy + 128)).resize((size - 24, size - 24), Image.LANCZOS)
+            card = Image.new("RGBA", (size, size), (255, 255, 255, 255)); card.paste(pic, (12, 12))
+            m = Image.new("L", (size, size), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, size - 1, size - 1], size // 6, fill=255)
+            card.putalpha(m); _CARDS.append(card)
+    return _CARDS
+
+
+def pics_layer(W, H, lt, size, rows, y_mid):
+    """Picture cards fly past in rows that move in opposite directions."""
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); cs = cards(size); gap = size // 5; pitch = size + gap
+    for r in range(rows):
+        sign = 1 if r % 2 == 0 else -1
+        off = (lt * 260 * sign + r * 90) % (pitch * len(cs))
+        y = int(y_mid + (r - (rows - 1) / 2) * (size + gap))
+        for j in range(-1, W // pitch + len(cs) + 2):
+            x = int(j * pitch - off) if sign > 0 else int(j * pitch + off - pitch * len(cs))
+            card = cs[(j + r * 3) % len(cs)]
+            if -size < x < W: lay.alpha_composite(card, (x, y))
+    return lay
 
 
 def frame(c, t):
     W, H = c.W, c.H
     im = c.bg.copy()
-    total_scenes = sum(s for _, _, s in SCENES)
+    total_scenes = sum(s for _, _, s, _ in SCENES)
     if t < INTRO:
-        k = ease(t / .8); fade = 1 - ease((t - (INTRO - .4)) / .4)
-        a = min(k, fade)
-        lg = with_alpha(c.logo, a)
-        y = int(H * .36 + (1 - k) * 60)
-        im.alpha_composite(lg, ((W - c.badge) // 2, y))
-        im.alpha_composite(text_layer(W, H, ["Memotopia"], int(c.cap * 1.3), W / 2, y + c.badge + 110, alpha=a))
-        im.alpha_composite(text_layer(W, H, ["Brain training game"], c.small, W / 2, y + c.badge + 210, alpha=a * .9))
+        a = min(ease(t / .6), 1 - ease((t - (INTRO - .4)) / .4))
+        sz = int(c.cap * 1.25)
+        im.alpha_composite(text_layer(W, H, [TITLE[0]], sz, W / 2, H * .40 + (1 - ease(t / .6)) * 40, alpha=a))
+        a2 = min(ease((t - .5) / .6), 1 - ease((t - (INTRO - .4)) / .4))
+        im.alpha_composite(text_layer(W, H, TITLE[1:] if c.p else [TITLE[1] + " " + TITLE[2]], c.small + 4, W / 2, H * .40 + sz * 1.9, alpha=a2))
         return im.convert("RGB")
     t2 = t - INTRO
     if t2 < total_scenes:
         acc = 0; i = len(SCENES) - 1; lt = SCENES[-1][2] - 0.01
-        for i, (_, lines, dur) in enumerate(SCENES):
+        for i, (_, lines, dur, _) in enumerate(SCENES):
             if t2 < acc + dur:
                 lt = t2 - acc; break
             acc += dur
         dur = SCENES[i][2]
         fin = ease(lt / .7); fout = 1 - ease((lt - (dur - .35)) / .35); a = min(fin, fout)
-        ph = with_alpha(c.phones[i], a)
-        bob = math.sin(lt * 1.4) * 6
+        live = SCENES[i][3]
+        if live == "pics":
+            ph = None
+        else:
+            if live == "boxes": ph = with_alpha(phone_img(boxes_live(raw(SCENES[i][0]), lt), c.ph), a)
+            elif live == "says": ph = with_alpha(phone_img(says_live(raw(SCENES[i][0]), lt), c.ph), a)
+            else: ph = with_alpha(c.phones[i], a)
+        bob = math.sin(lt * 1.4) * 6 if live is None else 0
         if c.p:
-            x = (W - ph.width) // 2; y = int(H - ph.height - H * .04 + (1 - fin) * 260 + bob)
-            im.alpha_composite(ph, (x, y))
+            if ph is None:
+                im.alpha_composite(with_alpha(pics_layer(W, H, lt, 250, 4, H * .58), a))
+            else:
+                x = (W - ph.width) // 2; y = int(H - ph.height - H * .04 + (1 - fin) * 260 + bob)
+                im.alpha_composite(ph, (x, y))
             im.alpha_composite(text_layer(W, H, lines, c.cap, W / 2, int(H * .105), alpha=a, dy=(1 - ease(lt / .6)) * -50))
         else:
-            x = int(W * .64); y = int((H - ph.height) / 2 + (1 - fin) * 220 + bob)
-            im.alpha_composite(ph, (x, y))
+            if ph is None:
+                lay = pics_layer(W, H, lt, 230, 3, H * .52)
+                lay = lay.crop((int(W * .65), 0, W, H)); full = Image.new("RGBA", (W, H), (0, 0, 0, 0)); full.paste(lay, (int(W * .65), 0))
+                im.alpha_composite(with_alpha(full, a))
+            else:
+                x = int(W * .64); y = int((H - ph.height) / 2 + (1 - fin) * 220 + bob)
+                im.alpha_composite(ph, (x, y))
             im.alpha_composite(text_layer(W, H, lines, c.cap, 0, H // 2, align="left", x0=int(W * .07) + int((1 - ease(lt / .6)) * -80), alpha=a))
         return im.convert("RGB")
     t3 = t2 - total_scenes
@@ -147,7 +244,7 @@ def drop_colour():
 
 def render(W, H, portrait, name):
     c = Cfg(W, H, portrait)
-    dur = INTRO + sum(s for _, _, s in SCENES) + OUTRO
+    dur = INTRO + sum(s for _, _, s, _ in SCENES) + OUTRO
     n = int(dur * FPS)
     main = OUT / ("_main_" + name)
     cmd = [FF, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
