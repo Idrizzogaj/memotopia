@@ -43,6 +43,10 @@ sed -i '' -E \
   -e "s/buildNumber = \"[0-9]+\"/buildNumber = \"$BUILD\"/" \
   -e "s#ios-build/[A-Za-z0-9_-]+\"#ios-build/TF-$BUILD\"#" "$F"
 grep -n 'bundleVersion\|buildNumber\|ios-build/' "$F" | cut -c1-150
+# The Mac keeps its own build script, so take the start scene (falling-drop logo film) into the build here.
+sed -i '' -E -e 's# && !s\.path\.EndsWith\("/SplashScene\.unity"\)##' "$F"
+if grep -q 'EndsWith("/SplashScene.unity")' "$F"; then fail "Could not put SplashScene into the build ($F)"; fi
+echo "SplashScene is in the build"
 
 say "4/7 Unity export (10-20 minutes)"
 "$UNITY" -batchmode -nographics -quit -projectPath "$REPO/frontend" -executeMethod MemotopiaBuild.BuildIOS -logFile "$LOG" || true
