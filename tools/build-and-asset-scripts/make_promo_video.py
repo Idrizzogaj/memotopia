@@ -363,12 +363,40 @@ SLOGAN = ["Memotopia", "Because your brain loves it."]
 END_HOLD = 1.0  # seconds the last frame stays after the logo has been drawn
 
 
+def drop_frames(W, H, portrait):
+    """Frames of the drop film at the size of the film. Portrait: cropped to fit. Landscape: the film is shown 1.5 times
+    the height of the picture, centred on the logo, on a plain background of exactly the film's own yellow."""
+    if portrait:
+        vf, w, h = f"scale=-2:{H},crop={W}:{H}", W, H
+    else:
+        h = int(H * 1.5); w = int(h * 1242 / 2208) // 2 * 2; vf = f"scale={w}:{h}"
+    raw = subprocess.run([FF, "-loglevel", "error", "-i", str(DROP), "-vf", f"{vf},fps={FPS}", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"],
+                         capture_output=True).stdout
+    fsz = w * h * 3; n = len(raw) // fsz
+    frames = [Image.frombytes("RGB", (w, h), raw[i * fsz:(i + 1) * fsz]) for i in range(n)]
+    if portrait:
+        return frames
+    bg = frames[0].getpixel((4, 4)); out = []
+    for f in frames:
+        canvas = Image.new("RGB", (W, H), bg); canvas.paste(f, ((W - w) // 2, (H - h) // 2)); out.append(canvas)
+    return out
+
+
+def intro_clip(W, H, portrait, path):
+    frames = drop_frames(W, H, portrait)
+    cmd = [FF, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+           "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-crf", "17", "-r", str(FPS), str(path)]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    total = len(frames) + int(DROP_HOLD * FPS)
+    for i in range(total):
+        p.stdin.write(frames[min(i, len(frames) - 1)].tobytes())
+    p.stdin.close(); p.wait()
+    return total / FPS
+
+
 def end_clip(W, H, portrait, path, c):
     """The drop film once more, with the slogan appearing while the logo is drawn."""
-    raw = subprocess.run([FF, "-loglevel", "error", "-i", str(DROP), "-vf", f"{fit_filter(W, H, portrait)},fps={FPS}",
-                          "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], capture_output=True).stdout
-    fsz = W * H * 3; n = len(raw) // fsz
-    frames = [Image.frombytes("RGB", (W, H), raw[i * fsz:(i + 1) * fsz]) for i in range(n)]
+    frames = drop_frames(W, H, portrait); n = len(frames)
     total = n + int(END_HOLD * FPS)
     cmd = [FF, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
            "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-crf", "17", "-r", str(FPS), str(path)]
@@ -397,20 +425,20 @@ def render(W, H, portrait, name):
         p.stdin.write(frame(c, i / FPS).tobytes())
     p.stdin.close(); p.wait()
     end_len = end_clip(W, H, portrait, end, c)
+    intro = OUT / ("_intro_" + name); intro_len = intro_clip(W, H, portrait, intro)
     # film = drop film (intro) -> the film -> drop film with the slogan (end), each joined by a cross-fade
-    intro_len = 1.8 + DROP_HOLD
     total = intro_len + dur + end_len - 2 * FADE
-    flt = (f"[0:v]{fit_filter(W, H, portrait)},setsar=1,scale=in_range=pc:out_range=tv,fps={FPS},format=yuv420p,tpad=stop_mode=clone:stop_duration={DROP_HOLD}[a];"
+    flt = (f"[0:v]setsar=1,fps={FPS},format=yuv420p[a];"
            f"[1:v]setsar=1,fps={FPS},format=yuv420p[b];[2:v]setsar=1,fps={FPS},format=yuv420p[e];"
            f"[a][b]xfade=transition=fade:duration={FADE}:offset={intro_len - FADE}[ab];"
            f"[ab][e]xfade=transition=fade:duration={FADE}:offset={intro_len + dur - 2 * FADE}[v]")
     path = OUT / name
-    subprocess.run([FF, "-y", "-loglevel", "error", "-i", str(DROP), "-i", str(main), "-i", str(end),
+    subprocess.run([FF, "-y", "-loglevel", "error", "-i", str(intro), "-i", str(main), "-i", str(end),
                     "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
                     "-filter_complex", flt, "-map", "[v]", "-map", "3:a", "-t", f"{total:.2f}",
                     "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-crf", "17", "-r", str(FPS),
                     "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", str(path)], check=True)
-    main.unlink(); end.unlink()
+    main.unlink(); end.unlink(); intro.unlink()
     print(path, round(total, 1), "s")
 
 
