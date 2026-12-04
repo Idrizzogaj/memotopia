@@ -26,7 +26,7 @@ public class MemotopiaBuild
         FlowValidation.Validate();
 
         string[] scenes = EditorBuildSettings.scenes
-            .Where(s => s.enabled && !s.path.EndsWith("/SplashScene.unity"))
+            .Where(s => s.enabled) // SplashScene stays in: it is the first scene and plays the falling-drop logo film
             .Select(s => s.path)
             .ToArray();
 

@@ -43,7 +43,7 @@ public static class MemotopiaPlayBuild
         FlowValidation.Validate();
 
         string[] scenes = EditorBuildSettings.scenes
-            .Where(s => s.enabled && !s.path.EndsWith("/SplashScene.unity"))
+            .Where(s => s.enabled) // SplashScene stays in: it is the first scene and plays the falling-drop logo film
             .Select(s => s.path).ToArray();
         if (scenes.Length == 0) throw new Exception("No build scenes.");
         Directory.CreateDirectory(Path.GetDirectoryName(output));
