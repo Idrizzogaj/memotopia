@@ -25,7 +25,9 @@ SCENES = [
     ("IMG_2950.PNG", ["20 levels in every game", "with stars"], 3.2),
     ("IMG_2953.PNG", ["Every game", "at a glance"], 3.2),
 ]
-INTRO, OUTRO = 2.4, 3.0
+INTRO, OUTRO = 0.0, 3.0  # the intro is the app's falling-drop logo film (DROP), cross-faded in front
+DROP = ROOT / 'frontend/Assets/Resources/Memotopia_UI/AccountAndSettings/Splash_Screen (online-video-cutter.com).mp4'
+DROP_HOLD, FADE = 0.6, 0.5  # hold the last drop frame, then cross-fade into the film
 
 
 def ease(x):
@@ -107,7 +109,7 @@ def frame(c, t):
         return im.convert("RGB")
     t2 = t - INTRO
     if t2 < total_scenes:
-        acc = 0
+        acc = 0; i = len(SCENES) - 1; lt = SCENES[-1][2] - 0.01
         for i, (_, lines, dur) in enumerate(SCENES):
             if t2 < acc + dur:
                 lt = t2 - acc; break
@@ -136,20 +138,41 @@ def frame(c, t):
     return im.convert("RGB")
 
 
+def drop_colour():
+    import io
+    raw = subprocess.run([FF, "-loglevel", "error", "-i", str(DROP), "-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "-"],
+                         capture_output=True).stdout
+    return "0x%02x%02x%02x" % Image.open(io.BytesIO(raw)).convert("RGB").getpixel((8, 8))
+
+
 def render(W, H, portrait, name):
     c = Cfg(W, H, portrait)
     dur = INTRO + sum(s for _, _, s in SCENES) + OUTRO
     n = int(dur * FPS)
-    path = OUT / name
+    main = OUT / ("_main_" + name)
     cmd = [FF, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-           "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
-           "-t", f"{dur:.2f}", "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-crf", "17", "-r", str(FPS),
-           "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", str(path)]
+           "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-crf", "17", "-r", str(FPS), str(main)]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for i in range(n):
         p.stdin.write(frame(c, i / FPS).tobytes())
     p.stdin.close(); p.wait()
-    print(path, n, "frames", round(dur, 1), "s")
+    # intro = the app's drop film: portrait is cropped to fit, landscape is centred on its own yellow
+    if portrait:
+        fit = f"scale=-2:{H},crop={W}:{H}"
+    else:
+        fit = f"scale=-2:{H},pad={W}:{H}:(ow-iw)/2:0:color={drop_colour()}"
+    intro_len = 1.8 + DROP_HOLD
+    total = intro_len + dur - FADE
+    flt = (f"[0:v]{fit},setsar=1,scale=in_range=pc:out_range=tv,fps={FPS},format=yuv420p,tpad=stop_mode=clone:stop_duration={DROP_HOLD}[a];"
+           f"[1:v]setsar=1,fps={FPS},format=yuv420p[b];[a][b]xfade=transition=fade:duration={FADE}:offset={intro_len - FADE}[v]")
+    path = OUT / name
+    subprocess.run([FF, "-y", "-loglevel", "error", "-i", str(DROP), "-i", str(main),
+                    "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+                    "-filter_complex", flt, "-map", "[v]", "-map", "2:a", "-t", f"{total:.2f}",
+                    "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-crf", "17", "-r", str(FPS),
+                    "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", str(path)], check=True)
+    main.unlink()
+    print(path, round(total, 1), "s")
 
 
 def feature_graphic():
