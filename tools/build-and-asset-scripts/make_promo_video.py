@@ -22,13 +22,13 @@ SCENES = [
     ("IMG_2943.PNG", ["Focus:", "fast 90-second games"], 3.2, "boxes"),
     ("IMG_2946.PNG", ["Train your attention", "green and red"], 2.8, "chain"),
     (None, ["Work with images,", "discover their", "deeper meaning."], 2.9, "pics"),
-    ("IMG_2951.PNG", ["Says:", "repeat the sequence"], 3.4, "says"),
+    ("IMG_2951.PNG", ["Says:", "repeat the sequence"], 3.2, "says"),
     ("IMG_2950.PNG", ["20 levels in every game"], 2.6, None),
-    (None, ["Every game", "at a glance"], 3.0, "tiles"),
+    (None, ["Every game", "at a glance"], 2.8, "tiles"),
 ]
 TITLE = ["Memotopia is back", "From the world champion", "memory coach"]
 INK = (24, 24, 24)
-INTRO, OUTRO = 4.8, 2.3
+INTRO, OUTRO = 4.8, 0.0
 TITLE_END = 2.4  # title card first, then the photo of the coach glides in
 NAME = "Idriz Zogaj"
 PHOTO = ROOT / "docs/promo-2.2/assets/idriz-tedx.jpg"  # the intro is the app's falling-drop logo film (DROP), cross-faded in front
@@ -354,33 +354,64 @@ def drop_colour():
     return "0x%02x%02x%02x" % Image.open(io.BytesIO(raw)).convert("RGB").getpixel((8, 8))
 
 
+def fit_filter(W, H, portrait):
+    if portrait:
+        return f"scale=-2:{H},crop={W}:{H}"
+    return f"scale=-2:{H},pad={W}:{H}:(ow-iw)/2:0:color={drop_colour()}"
+
+
+SLOGAN = ["Memotopia", "Because your brain loves it."]
+END_HOLD = 1.0  # seconds the last frame stays after the logo has been drawn
+
+
+def end_clip(W, H, portrait, path, c):
+    """The drop film once more, with the slogan appearing while the logo is drawn."""
+    raw = subprocess.run([FF, "-loglevel", "error", "-i", str(DROP), "-vf", f"{fit_filter(W, H, portrait)},fps={FPS}",
+                          "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], capture_output=True).stdout
+    fsz = W * H * 3; n = len(raw) // fsz
+    frames = [Image.frombytes("RGB", (W, H), raw[i * fsz:(i + 1) * fsz]) for i in range(n)]
+    total = n + int(END_HOLD * FPS)
+    cmd = [FF, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+           "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-crf", "17", "-r", str(FPS), str(path)]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    sz = int(c.cap * 1.3); y0 = H * (.66 if portrait else .70)
+    for i in range(total):
+        t = i / FPS
+        im = frames[min(i, n - 1)].convert("RGBA")
+        a1 = ease((t - .9) / .5); a2 = ease((t - 1.4) / .5)
+        im.alpha_composite(text_layer(W, H, [SLOGAN[0]], sz, W / 2, y0 + (1 - a1) * 30, alpha=a1, color=INK))
+        im.alpha_composite(text_layer(W, H, [SLOGAN[1]], c.small, W / 2, y0 + sz * .95 + (1 - a2) * 30, alpha=a2, color=INK))
+        p.stdin.write(im.convert("RGB").tobytes())
+    p.stdin.close(); p.wait()
+    return total / FPS
+
+
 def render(W, H, portrait, name):
     c = Cfg(W, H, portrait)
     dur = INTRO + sum(s for _, _, s, _ in SCENES) + OUTRO
     n = int(dur * FPS)
-    main = OUT / ("_main_" + name)
+    main = OUT / ("_main_" + name); end = OUT / ("_end_" + name)
     cmd = [FF, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
            "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-crf", "17", "-r", str(FPS), str(main)]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for i in range(n):
         p.stdin.write(frame(c, i / FPS).tobytes())
     p.stdin.close(); p.wait()
-    # intro = the app's drop film: portrait is cropped to fit, landscape is centred on its own yellow
-    if portrait:
-        fit = f"scale=-2:{H},crop={W}:{H}"
-    else:
-        fit = f"scale=-2:{H},pad={W}:{H}:(ow-iw)/2:0:color={drop_colour()}"
+    end_len = end_clip(W, H, portrait, end, c)
+    # film = drop film (intro) -> the film -> drop film with the slogan (end), each joined by a cross-fade
     intro_len = 1.8 + DROP_HOLD
-    total = intro_len + dur - FADE
-    flt = (f"[0:v]{fit},setsar=1,scale=in_range=pc:out_range=tv,fps={FPS},format=yuv420p,tpad=stop_mode=clone:stop_duration={DROP_HOLD}[a];"
-           f"[1:v]setsar=1,fps={FPS},format=yuv420p[b];[a][b]xfade=transition=fade:duration={FADE}:offset={intro_len - FADE}[v]")
+    total = intro_len + dur + end_len - 2 * FADE
+    flt = (f"[0:v]{fit_filter(W, H, portrait)},setsar=1,scale=in_range=pc:out_range=tv,fps={FPS},format=yuv420p,tpad=stop_mode=clone:stop_duration={DROP_HOLD}[a];"
+           f"[1:v]setsar=1,fps={FPS},format=yuv420p[b];[2:v]setsar=1,fps={FPS},format=yuv420p[e];"
+           f"[a][b]xfade=transition=fade:duration={FADE}:offset={intro_len - FADE}[ab];"
+           f"[ab][e]xfade=transition=fade:duration={FADE}:offset={intro_len + dur - 2 * FADE}[v]")
     path = OUT / name
-    subprocess.run([FF, "-y", "-loglevel", "error", "-i", str(DROP), "-i", str(main),
+    subprocess.run([FF, "-y", "-loglevel", "error", "-i", str(DROP), "-i", str(main), "-i", str(end),
                     "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
-                    "-filter_complex", flt, "-map", "[v]", "-map", "2:a", "-t", f"{total:.2f}",
+                    "-filter_complex", flt, "-map", "[v]", "-map", "3:a", "-t", f"{total:.2f}",
                     "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p", "-crf", "17", "-r", str(FPS),
                     "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", str(path)], check=True)
-    main.unlink()
+    main.unlink(); end.unlink()
     print(path, round(total, 1), "s")
 
 
