@@ -32,18 +32,8 @@ public class LoadingManager : MonoBehaviour
         instance.GoToSceneWithLoading(scene);
     }
 
-    public void StartLoading()
-    {
-        if (loadingScreen == null || loadingScreen.activeSelf || pendingIndicator != null) return;
-        pendingIndicator = StartCoroutine(ShowWhenSlow());
-    }
-
-    private IEnumerator ShowWhenSlow()
-    {
-        yield return new WaitForSecondsRealtime(IndicatorDelaySeconds);
-        pendingIndicator = null;
-        if (loadingScreen != null) loadingScreen.SetActive(true);
-    }
+    // The spinning logo is gone for good: no loading indicator is ever shown.
+    public void StartLoading() { }
 
     public void EndLoading()
     {

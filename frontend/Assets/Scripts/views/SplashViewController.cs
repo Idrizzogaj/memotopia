@@ -3,12 +3,14 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Video;
 
-// Start screen: plays the falling-drop logo film once (about 1.8 s), then opens the login scene.
-// The login scene loads in the background meanwhile; the spinning loading logo is not used here.
+// Start screen: plays the falling-drop logo film once (about 1.8 s) and then stays on its last frame (logo on yellow).
+// The coach tip is typed out underneath while the login scene loads in the background; then the login scene opens.
+// The yellow screen with the tip carries over into the login scene (StartupOverlay), so there is no flash and no spinning logo.
 public class SplashViewController : MonoBehaviour
 {
-    private const float MaxSeconds = 3.5f;
-    private const float HoldAfterFilm = 0.35f;
+    private const float MaxFilmSeconds = 3.5f;
+    private const float MaxTipSeconds = 6f;
+    private const float HoldAfterTip = 0.35f;
 
     private void Start() { StartCoroutine(Run()); }
 
@@ -18,14 +20,24 @@ public class SplashViewController : MonoBehaviour
         load.allowSceneActivation = false;
         VideoPlayer film = FindObjectOfType<VideoPlayer>();
         float waited = 0f;
-        while (waited < MaxSeconds)
+        while (waited < MaxFilmSeconds)
         {
             waited += Time.unscaledDeltaTime;
             bool finished = film == null ? waited > 1.5f : waited > 0.5f && film.isPrepared && film.frame > 0 && !film.isPlaying;
             if (finished) break;
             yield return null;
         }
-        yield return new WaitForSecondsRealtime(HoldAfterFilm);
+        // Stay on the yellow end frame and write the tip.
+        StartupTip.Reset();
+        StartupTip.Begin();
+        StartupOverlay.Ensure();
+        float tipWaited = 0f;
+        while ((!StartupTip.Typed || load.progress < 0.9f) && tipWaited < MaxTipSeconds)
+        {
+            tipWaited += Time.unscaledDeltaTime;
+            yield return null;
+        }
+        yield return new WaitForSecondsRealtime(HoldAfterTip);
         load.allowSceneActivation = true;
     }
 }
