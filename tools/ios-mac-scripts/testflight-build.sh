@@ -8,8 +8,11 @@ MODE="${1:-all}"
 REPO="$HOME/Projects/memotopia"
 BRANCH="origin/codex/ui-refresh"
 VERSION="2.2.0"
-BUILD="$(date +%Y%m%d%H)"          # e.g. 2026120209, unique per hour and higher than every earlier build
-[ "$MODE" = finish ] && BUILD="$(cat "$HOME/Projects/memotopia/ios-build/last-build.txt")"
+BUILD="$(date +%Y%m%d%H)"          # e.g. 2026120209, one per hour
+LASTF="$HOME/Projects/memotopia/ios-build/last-build.txt"
+# Apple refuses a build number that was used before (a second build in the same hour): always go one above the last one.
+[ "$MODE" != finish ] && [ -f "$LASTF" ] && [ "$BUILD" -le "$(cat "$LASTF")" ] && BUILD=$(( $(cat "$LASTF") + 1 ))
+[ "$MODE" = finish ] && BUILD="$(cat "$LASTF")"
 TEAM="E838WX6KF8"
 KEY_ID="VY674DZA95"
 ISSUER="69a6de78-3b39-47e3-e053-5b8c7c11a4d1"
