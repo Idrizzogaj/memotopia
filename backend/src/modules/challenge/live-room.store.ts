@@ -51,7 +51,13 @@ export class LiveRoomStore {
         this.sweep();
         const k = this.key(me, other);
         let r = this.rooms.get(k);
-        if (r && r.leftBy) { this.rooms.delete(k); r = undefined; }
+        if (r && r.leftBy) {
+            // The one who left comes straight back while the friend is still in the room: same room again, nothing to tell.
+            const other_ = r.a === me ? r.b : r.a;
+            const o = r.seen[other_];
+            if (r.leftBy === me && o !== undefined && this.now() - o <= PRESENT_MS) { r.leftBy = 0; r.leftAt = 0; }
+            else { this.rooms.delete(k); r = undefined; }
+        }
         if (!r) {
             if (this.rooms.size >= MAX_ROOMS) throw new ConflictException();
             r = { a: Math.min(me, other), b: Math.max(me, other), seen: {}, lastSay: {}, messages: [], nextId: 1, proposal: null, leftBy: 0, leftAt: 0 };

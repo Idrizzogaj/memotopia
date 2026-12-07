@@ -165,7 +165,7 @@ public sealed class SprintRuntime : MonoBehaviour {
     if(this==null || closed)return;progressBusy=false;
     if(connecting && State.Remaining(Now)<=0){Cancel(true);return;}
     SetConnecting(false);Battle=value;var leg=value.legs[LegIndex];liveUnits=owner==value.ownerId?leg.recipientUnits:leg.ownerUnits;
-    if(value.done && !ending){ending=true;SprintLobby.Latest=value;Close();SceneManager.LoadSceneAsync("GameMenu");}
+    if(value.done && !ending){ending=true;SprintLobby.Latest=value;ToMenu(value);}
    },error=>{if(this==null || closed)return;progressBusy=false;SetConnecting(true);},3);
   }
   int gap=own-(Battle.live?liveUnits:ChallengeSprintRules.OpponentAt(opponent,90000-remaining));
@@ -191,11 +191,11 @@ public sealed class SprintRuntime : MonoBehaviour {
   PlayerPrefs.DeleteKey("sprint.active."+owner);PlayerPrefs.Save();
   yield return new WaitForSecondsRealtime(1);
   api.Request<SprintBattleView>("/"+Battle.id+"/result",payload,battle=>{
-   PlayerPrefs.DeleteKey("sprint.pending."+owner);PlayerPrefs.Save();SprintLobby.Latest=battle;var callback=finished;Close();SceneManager.LoadSceneAsync("GameMenu");if(callback!=null)callback(battle);
+   PlayerPrefs.DeleteKey("sprint.pending."+owner);PlayerPrefs.Save();SprintLobby.Latest=battle;var callback=finished;ToMenu(battle);if(callback!=null)callback(battle);
   },Fail);
  }
  private bool Concluded(SprintBattleView battle){return battle.done || (battle.legs!=null && LegIndex<battle.legs.Length && (owner==battle.ownerId?battle.legs[LegIndex].ownerPlayed:battle.legs[LegIndex].recipientPlayed));}
- private void ReturnToLobby(SprintBattleView battle){if(closed)return;PlayerPrefs.DeleteKey("sprint.pending."+owner);if(battle.done)PlayerPrefs.DeleteKey("sprint.cancel."+owner);PlayerPrefs.Save();SprintLobby.Latest=battle;Close();SceneManager.LoadSceneAsync("GameMenu");}
+ private void ReturnToLobby(SprintBattleView battle){if(closed)return;PlayerPrefs.DeleteKey("sprint.pending."+owner);if(battle.done)PlayerPrefs.DeleteKey("sprint.cancel."+owner);PlayerPrefs.Save();SprintLobby.Latest=battle;ToMenu(battle);}
  private void Fail(string error){
   cue.text="";status.text=error;retry.gameObject.SetActive(true);retry.transform.SetAsLastSibling();waitingBack.gameObject.SetActive(true);
   api.Request<SprintBattleView>("/"+Battle.id,null,battle=>{if(this!=null && Concluded(battle))ReturnToLobby(battle);},ignored=>{});
@@ -213,7 +213,7 @@ public sealed class SprintRuntime : MonoBehaviour {
   ending=cancelling=true;
   Battle.endReason=connectionLost?"connection":"gave_up";
   PlayerPrefs.SetString("sprint.cancel."+owner,JsonUtility.ToJson(Battle));PlayerPrefs.Save();
-  api.Request<SprintBattleView>("/"+Battle.id+"/cancel",JsonUtility.ToJson(new SprintCancel{reason=Battle.endReason}),ReturnToLobby,error=>{if(closed)return;Close();SceneManager.LoadSceneAsync("GameMenu");});
+  api.Request<SprintBattleView>("/"+Battle.id+"/cancel",JsonUtility.ToJson(new SprintCancel{reason=Battle.endReason}),ReturnToLobby,error=>{if(closed)return;ToMenu(null);});
  }
  private void SetConnecting(bool value){
   if(connecting==value)return;connecting=value;
@@ -221,6 +221,8 @@ public sealed class SprintRuntime : MonoBehaviour {
   if(connectionOverlay!=null){connectionOverlay.SetActive(value);connectionOverlay.transform.SetAsLastSibling();}
  }
  private void OnApplicationPause(bool paused){if(Battle!=null && Battle.live && State!=null && !ending){SetConnecting(true);progressAt=0;}}
+ // Never a black screen between the game and the menu: a cover with the result stays up until the menu (or the room) is ready.
+ private void ToMenu(SprintBattleView battle){ResultCover.Show(battle,owner);Close();SceneManager.LoadSceneAsync("GameMenu");}
  public void Close(){
   if(closed)return;closed=true;
   if(LiveRoom.InSession)LiveRoom.PlayedGame=true;   // after any end (finished, left, given up) the room is shown again if the friend is still there
@@ -237,3 +239,48 @@ public sealed class SprintRuntime : MonoBehaviour {
  private void OnDestroy(){SceneManager.sceneLoaded-=SceneLoaded;if(Current==this)Current=null;}
 }
 
+// Shown from the moment a game ends until the menu (or the live room) is on screen, so the screen is never black.
+public sealed class ResultCover : MonoBehaviour
+{
+ private static ResultCover instance;
+ private float shownAt, fadeFrom = -1f; private CanvasGroup group;
+ public static void Show(SprintBattleView battle, int me)
+ {
+  if (instance != null) { if (instance.gameObject != null) Destroy(instance.gameObject); instance = null; }
+  string headline = "Back to the menu", sub = ""; Color tone = new Color32(107, 29, 224, 255);
+  if (battle != null)
+  {
+   string other = me == battle.ownerId ? battle.recipientName : battle.ownerName; if (string.IsNullOrEmpty(other)) other = "your friend";
+   if (battle.done)
+   {
+    if (battle.winner == 0) { headline = "A draw - well played!"; sub = "You and " + other + " were level"; }
+    else if (battle.winner == me) { headline = "Great - you won!"; sub = "Well done against " + other; tone = new Color32(46, 150, 90, 255); }
+    else { headline = "Oh no, better luck next time!"; sub = other + " won this one"; tone = new Color32(214, 80, 120, 255); }
+   }
+   else { headline = "Nice game!"; sub = "Waiting for " + other + " to finish…"; }
+  }
+  var go = new GameObject("Result cover", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(CanvasGroup));
+  DontDestroyOnLoad(go);
+  var canvas = go.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 29000;
+  var scaler = go.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(800, 600); scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight; scaler.matchWidthOrHeight = 0f;
+  var ground = new GameObject("Ground", typeof(RectTransform), typeof(Image)); ground.transform.SetParent(go.transform, false);
+  var gr = (RectTransform)ground.transform; gr.anchorMin = Vector2.zero; gr.anchorMax = Vector2.one; gr.offsetMin = gr.offsetMax = Vector2.zero;
+  ground.GetComponent<Image>().color = tone;
+  var head = ChainGame.Label(go.transform, headline, new Vector2(.08f, .50f), new Vector2(.92f, .62f), 56, Color.white); head.fontStyle = FontStyle.Bold;
+  ChainGame.Label(go.transform, sub, new Vector2(.08f, .40f), new Vector2(.92f, .48f), 34, new Color(1, 1, 1, .85f));
+  var cover = go.AddComponent<ResultCover>(); cover.shownAt = Time.unscaledTime; cover.group = go.GetComponent<CanvasGroup>(); instance = cover;
+ }
+ private void Update()
+ {
+  float elapsed = Time.unscaledTime - shownAt;
+  if (fadeFrom >= 0f)
+  {
+   float k = (Time.unscaledTime - fadeFrom) / .4f; group.alpha = 1f - Mathf.Clamp01(k);
+   if (k >= 1f) { if (instance == this) instance = null; Destroy(gameObject); }
+   return;
+  }
+  bool menu = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "GameMenu";
+  bool roomUp = !LiveRoom.ShouldReturn || (LiveRoom.Current != null && LiveRoom.Current.IsOpen);
+  if ((menu && elapsed >= 2.2f && roomUp) || elapsed > 9f) fadeFrom = Time.unscaledTime;
+ }
+}

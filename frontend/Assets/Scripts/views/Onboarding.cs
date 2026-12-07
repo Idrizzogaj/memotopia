@@ -74,6 +74,7 @@ public static class Onboarding
         yield return new WaitForSecondsRealtime(wait);
         var tour = Find(name);
         if (menu == null || tour == null || UserConstants.s_user == null || Seen(name) || GameObject.Find("App tour") != null) yield break;
+        if (LiveRoom.InSession || SprintRuntime.Active) yield break;   // never in the middle of a live room or a match; it comes at the next normal visit
         Transform root = null;
         try { root = tour.Root(menu); } catch (System.Exception) { }
         if (root == null || !root.gameObject.activeInHierarchy) yield break;

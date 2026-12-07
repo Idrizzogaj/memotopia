@@ -87,6 +87,16 @@ describe('LiveRoomStore', () => {
         expect(v.messages.length).toBe(0);
     });
 
+    it('the leaver coming back while the friend is still there reopens the same room', () => {
+        s.enter(1, 2); s.enter(2, 1); s.say(1, 2, 'phrase', 0); s.leave(1, 2);
+        t += 2000;
+        s.view(2, 1);
+        const v = s.enter(1, 2);
+        expect(v.leftBy).toBe(0);
+        expect(v.messages.length).toBe(1);
+        expect(s.view(2, 1).leftBy).toBe(0);
+    });
+
     it('sweeps idle rooms after 120 s and 404s', () => {
         s.enter(1, 2); s.enter(3, 4);
         t += 119000;

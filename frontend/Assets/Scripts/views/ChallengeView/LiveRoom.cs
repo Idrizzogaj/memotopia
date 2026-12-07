@@ -160,8 +160,7 @@ public sealed class LiveRoom : MonoBehaviour {
  }
  // While a game is played the room is not shown, but we stay in it so the friend sees us as present.
  private void KeepAlive() {
-  if (InSession && SprintRuntime.Active) PlayedGame = true;
-  if (!InSession || busy || leftWhilePlaying || Time.unscaledTime < keepAt) return;
+  if (InSession && SprintRuntime.Active) PlayedGame = true;  if (!InSession || busy || leftWhilePlaying || Time.unscaledTime < keepAt) return;
   keepAt = Time.unscaledTime + 4f; busy = true; int id = SessionId;
   api.Request<RoomView>("/" + id, null, v => { busy = false; if (v != null && v.leftBy != 0 && v.leftBy != v.me && InSession) leftWhilePlaying = true; }, error => { busy = false; });
  }
@@ -226,7 +225,10 @@ public sealed class LiveRoom : MonoBehaviour {
    for (int i = 0; i < RoomTalk.Games.Length; i++) {   // small, discreet buttons: everyone knows the games by now
     string game = RoomTalk.Games[i];
     var chip = SprintUi.Button(proposalHost, game, new Vector2(i * .25f + .005f, 0), new Vector2(i * .25f + .245f, .46f), () => Propose(game));
-    foreach (var l in chip.GetComponentsInChildren<Text>()) { l.resizeTextForBestFit = false; l.fontSize = 24; }
+    foreach (var l in chip.GetComponentsInChildren<Text>()) { l.resizeTextForBestFit = false; l.fontSize = 24; l.text = ""; }   // the game's own icon instead of its name
+    chip.image.color = TrainingHubLayout.MemoryTone;   // the icons are made for the purple game tiles (white parts)
+    var icon = UiArt.IconImage(chip.transform, "memory_" + game.ToLowerInvariant(), new Vector2(.14f, .06f), new Vector2(.86f, .94f));
+    if (!icon.enabled) foreach (var l in chip.GetComponentsInChildren<Text>()) l.text = game;   // no icon found: keep the name
    }
   }
  }
@@ -247,7 +249,8 @@ public sealed class LiveRoom : MonoBehaviour {
  private void StartBattle() { var go = onStart; onStart = null; Close(); HiddenAt = float.MaxValue; if (go != null) go(); }   // the challenge screen is shown now: no timeout
 
  private void StartGame(string game) {
-  var navigationRef = navigation; int id = friendId; string name = friendName; Close();
+  var navigationRef = navigation; int id = friendId; string name = friendName;
+  // The room stays on screen until the game itself opens (Update closes it then), so the screen underneath (e.g. the friend's profile) never flashes by.
   if (navigationRef == null) return;
   SprintLobby.FromRoom = true;   // the challenge is made from the room: no extra screen, both start by themselves
   UserConstants.s_challengeUser = new User { id = id, username = name };
