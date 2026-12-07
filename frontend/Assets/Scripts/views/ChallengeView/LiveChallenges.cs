@@ -146,7 +146,9 @@ public sealed class LiveChallenges : MonoBehaviour {
   }
   Section(content,"Friends",accepted.Length);
   if(accepted.Length==0)Note(content,"Accept a friend request to connect");
-  foreach(var player in accepted){var local=player;var row=PlayerCard(content,player,IsOnline(player.id)?"Online":"Offline",IsOnline(player.id));ActionButton(row,"Remove",new Vector2(.52f,.07f),new Vector2(.96f,.36f),()=>Friend(local.id,"remove"));}
+  foreach(var player in accepted){var local=player;bool here=IsOnline(player.id);var row=PlayerCard(content,player,here?"Online":"Offline",here);
+   if(here)ActionButton(row,"Room",new Vector2(.04f,.07f),new Vector2(.48f,.36f),()=>{Close();LiveRoom.Open(navigation,Root(),local.id,local.username);},true);   // the room straight from the friend list
+   ActionButton(row,"Remove",new Vector2(.52f,.07f),new Vector2(.96f,.36f),()=>Friend(local.id,"remove"));}
   var players=online.players??new SocialPlayer[0];Section(content,"Online",players.Length);
   if(players.Length==0)Note(content,"No players showing online");
   foreach(var player in players){var local=player;var row=PlayerCard(content,player,player.friend?"Online · Friend":player.favorite?"Online · Favourite":"Online",true);
