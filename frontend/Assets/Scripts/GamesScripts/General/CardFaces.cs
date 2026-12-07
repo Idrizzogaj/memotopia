@@ -422,7 +422,7 @@ public static class CardFaces
     private static Sprite BuildCard(string main, string sub, Color mainInk, Color subInk, bool big)
     {
         var px = new Color32[Size * Size];
-        FillRounded(px, Size, Size, 0.04f, 0.04f, 0.96f, 0.96f, 0.14f, Color.white, new Color(0.80f, 0.74f, 1f, 1f));
+        FillRounded(px, Size, Size, 0.04f, 0.04f, 0.96f, 0.96f, 0.14f, Color.white, big ? new Color(0.80f, 0.74f, 1f, 1f) : Color.white);   // words: no outline, the game's own white tile is the only frame
         float mainFit = big ? (sub != null ? 0.40f : 0.52f) : 0.30f;
         Blend(px, TextRaster.Coverage(main, Size, 0.78f, mainFit, 0.5f, sub != null ? 0.60f : 0.50f, true), mainInk);
         if (sub != null) Blend(px, TextRaster.Coverage(sub, Size, 0.70f, 0.14f, 0.5f, 0.20f, true), subInk);
