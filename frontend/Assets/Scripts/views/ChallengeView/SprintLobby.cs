@@ -190,7 +190,6 @@ public sealed class SprintLobby : MonoBehaviour {
   RenderBattle(battle);
  }
  private void RenderBattle(SprintBattleView battle){
-  if(battle.invitation=="accepted" || string.IsNullOrEmpty(battle.invitation))SprintReactions.Attach(panel.transform,battle.id);
   ClearList();detailScroll=SprintUi.Scroll(list.transform,"Match scroll",Vector2.zero,Vector2.one);BattleRow(detailScroll.content,battle);
   if(!battle.done){
    int user=GameManager.AchievementUserId;

@@ -63,7 +63,7 @@ public sealed class SprintRuntime : MonoBehaviour {
   retry=SprintUi.Button(root.transform,"Retry",new Vector2(.25f,.20f),new Vector2(.75f,.29f),()=>{retry.gameObject.SetActive(false);if(cancelling)Cancel();else if(State==null)StartCoroutine(Intro());else StartCoroutine(Submit());});retry.gameObject.SetActive(false);
   waitingBack=SprintUi.Back(root.transform,Quit);
   exitButton=SprintUi.Button(root.transform,"Leave",new Vector2(.73f,.925f),new Vector2(.98f,.975f),Quit);
-  SprintReactions.Attach(root.transform,Battle.id);
+  // The reaction bar under the game is gone: it made the game slow and the room has the chat now.
   connectionOverlay=ChainGame.Panel(root.transform,"Connection recovery",Vector2.zero,Vector2.one,new Color(1,1,1,.12f));
   var wifi=new GameObject("Connection wifi",typeof(RectTransform),typeof(CanvasRenderer),typeof(PresenceIndicator));wifi.transform.SetParent(connectionOverlay.transform,false);var wifiRect=(RectTransform)wifi.transform;wifiRect.anchorMin=wifiRect.anchorMax=new Vector2(.5f,.55f);wifiRect.sizeDelta=new Vector2(250,250);wifi.GetComponent<PresenceIndicator>().color=new Color(.8f,.05f,.12f,.24f);wifi.GetComponent<PresenceIndicator>().raycastTarget=false;
   ChainGame.Label(connectionOverlay.transform,"Connecting",new Vector2(.15f,.38f),new Vector2(.85f,.46f),44,new Color(.65f,.08f,.12f));connectionOverlay.SetActive(false);
