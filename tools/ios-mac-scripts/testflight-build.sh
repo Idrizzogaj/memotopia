@@ -26,6 +26,18 @@ cd "$REPO"
 say() { printf '\n== %s\n' "$1"; }
 fail() { printf '\nSTOPPED: %s\n' "$1"; exit 1; }
 
+# Free disk space (old exports, caches, trash, earlier upload folders). Never touches the current export or last-build/last-commit.
+clean() {
+  find "$HOME/Library/Developer/Xcode/DerivedData" "$HOME/Library/Developer/Xcode/Archives" "$HOME/Library/Developer/Xcode/iOS DeviceSupport" "$HOME/Library/Caches" "$HOME/.Trash" -mindepth 1 -maxdepth 1 -exec rm -rf {} + 2>/dev/null || true
+  find "$OUT" -maxdepth 1 \( -name 'upload-*' -o -name 'Sprint-*' -o -name 'CompileCheck' -o -name '*.xcarchive' \) -exec rm -rf {} + 2>/dev/null || true
+  find "$OUT" -maxdepth 1 -name 'TF-*' ! -name "TF-$BUILD" -exec rm -rf {} + 2>/dev/null || true
+}
+# need <GB>: stop with a clear message if the Mac has less free space than that.
+need() {
+  local free; free="$(df -g /System/Volumes/Data | awk 'NR==2{print $4}')"
+  echo "Free disk space: ${free} GB (need ${1} GB)"
+  [ "$free" -ge "$1" ] || fail "Only ${free} GB free, need ${1} GB. Free more space (Pictures, Mail, old projects) and run again."
+}
 if [ "$MODE" != finish ]; then
 say "1/7 Free disk space (old exports and caches, nothing else)"
 pgrep -f "Unity -batchmode" >/dev/null && fail "Another Unity export is running. Wait for it and run again."
@@ -67,6 +79,7 @@ say "5/7 Unlock the keychain (type the Mac password)"
 security unlock-keychain "$HOME/Library/Keychains/login.keychain-db" || fail "Keychain not unlocked"
 
 say "6/7 Build and sign the archive (5-10 minutes)"
+clean; need 8
 ARCHIVE="$OUT/Memotopia_${VERSION}_${BUILD}.xcarchive"
 xcodebuild -project "$EXPORT/Unity-iPhone.xcodeproj" -scheme Unity-iPhone -configuration Release -destination generic/platform=iOS \
   -archivePath "$ARCHIVE" -jobs 2 -allowProvisioningUpdates \
@@ -77,6 +90,8 @@ xcodebuild -project "$EXPORT/Unity-iPhone.xcodeproj" -scheme Unity-iPhone -confi
 echo "Archive OK"
 
 say "7/7 Upload to TestFlight"
+rm -rf "$HOME/Library/Developer/Xcode/DerivedData"/* 2>/dev/null || true; find "$OUT" -maxdepth 1 -name 'upload-*' -exec rm -rf {} + 2>/dev/null || true
+need 4
 PLIST="$OUT/UploadOptions-$BUILD.plist"
 cat > "$PLIST" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
