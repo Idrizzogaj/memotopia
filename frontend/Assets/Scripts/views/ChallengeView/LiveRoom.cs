@@ -193,7 +193,8 @@ public sealed class LiveRoom : MonoBehaviour {
    var pic = ChainGame.Panel(bubble.transform, "Moving picture", new Vector2(.08f, .06f), new Vector2(.92f, .94f), Color.white); var image = pic.GetComponent<Image>();
    image.sprite = RoomTalk.EmoteSprite(m.code); image.preserveAspect = true; image.raycastTarget = false; pic.AddComponent<EmoteAnim>().kind = m.code;
   } else { var text = ChainGame.Label(bubble.transform, RoomTalk.Phrase(m.code), new Vector2(.05f, 0), new Vector2(.95f, 1), 32, ChainGame.Ink); text.fontStyle = FontStyle.Bold; }
-  while (messageContent.childCount > 6) { var old = messageContent.GetChild(0).gameObject; old.SetActive(false); if (Application.isPlaying) Destroy(old); else DestroyImmediate(old); }   // newest at the bottom, older ones fall off the top
+  // Destroy only happens at the end of the frame, so the old row must leave the list first or this loop would never end.
+  while (messageContent.childCount > 6) { var old = messageContent.GetChild(0); old.SetParent(null, false); old.gameObject.SetActive(false); if (Application.isPlaying) Destroy(old.gameObject); else DestroyImmediate(old.gameObject); }   // newest at the bottom, older ones fall off the top
  }
 
  private void Proposal() {
