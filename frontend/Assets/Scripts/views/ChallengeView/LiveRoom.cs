@@ -117,7 +117,7 @@ public sealed class LiveRoom : MonoBehaviour {
   for (int i = 0; i < RoomTalk.EmoteCount; i++) {
    int code = i, col = i % 2, row = i / 2;
    var cell = ChainGame.Panel(area, "Picture " + RoomTalk.EmoteNames[i], new Vector2(col * .5f + .01f, 1f - (row + 1) * .2f + .01f), new Vector2((col + 1) * .5f - .01f, 1f - row * .2f - .01f), Paper);
-   SprintUi.Edges(cell.GetComponent<Image>());
+   SprintUi.Edges(cell.GetComponent<Image>()); cell.GetComponent<Image>().sprite = SprintUi.Pill(); cell.GetComponent<Image>().pixelsPerUnitMultiplier = .9f;
    var button = cell.AddComponent<Button>(); button.targetGraphic = cell.GetComponent<Image>(); button.transition = Selectable.Transition.None; button.onClick.AddListener(() => Say("emoji", code));
    var picture = ChainGame.Panel(cell.transform, "Moving picture", new Vector2(.04f, .04f), new Vector2(.96f, .96f), Color.white);
    var image = picture.GetComponent<Image>(); image.sprite = RoomTalk.EmoteSprite(i); image.preserveAspect = true; image.raycastTarget = false; picture.AddComponent<EmoteAnim>().kind = i;
@@ -188,7 +188,7 @@ public sealed class LiveRoom : MonoBehaviour {
  private void AddMessage(RoomMessage m) {
   bool me = m.from == (view == null ? 0 : view.me);
   var row = ChainGame.Panel(messageContent, "Message", Vector2.zero, Vector2.one, Color.clear); row.AddComponent<LayoutElement>().preferredHeight = m.kind == "emoji" ? 112 : 84;
-  var bubble = ChainGame.Panel(row.transform, "Bubble", new Vector2(me ? (m.kind == "emoji" ? .70f : .38f) : .02f, .04f), new Vector2(me ? .98f : (m.kind == "emoji" ? .30f : .62f), .96f), me ? Mine : Paper); SprintUi.Edges(bubble.GetComponent<Image>());
+  var bubble = ChainGame.Panel(row.transform, "Bubble", new Vector2(me ? (m.kind == "emoji" ? .70f : .38f) : .02f, .04f), new Vector2(me ? .98f : (m.kind == "emoji" ? .30f : .62f), .96f), me ? Mine : Paper); SprintUi.Edges(bubble.GetComponent<Image>()); bubble.GetComponent<Image>().sprite = SprintUi.Pill(); bubble.GetComponent<Image>().pixelsPerUnitMultiplier = .8f;
   if (m.kind == "emoji") {
    var pic = ChainGame.Panel(bubble.transform, "Moving picture", new Vector2(.08f, .06f), new Vector2(.92f, .94f), Color.white); var image = pic.GetComponent<Image>();
    image.sprite = RoomTalk.EmoteSprite(m.code); image.preserveAspect = true; image.raycastTarget = false; pic.AddComponent<EmoteAnim>().kind = m.code;

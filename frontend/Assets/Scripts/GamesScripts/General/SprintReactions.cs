@@ -26,7 +26,6 @@ public sealed class SprintReactions : MonoBehaviour {
    foreach(var text in button.GetComponentsInChildren<Text>())text.gameObject.SetActive(false);button.image.color=new Color32(245,239,255,255);SprintUi.Edges(button.image);Picture(button.transform,key,new Vector2(.21f,.17f),new Vector2(.79f,.83f));buttons[i]=button;
   }
   notice=ChainGame.Label(tray.transform,"",new Vector2(.66f,0),new Vector2(.99f,.24f),18,ChainGame.Ink);
-  var credit=SprintUi.Button(tray.transform,"Twemoji · CC BY4.0",new Vector2(.01f,0),new Vector2(.55f,.24f),()=>Application.OpenURL("https://github.com/twitter/twemoji/blob/v14.0.2/LICENSE-GRAPHICS"));credit.image.color=Color.clear;var label=credit.GetComponentInChildren<Text>();label.fontSize=14;label.resizeTextMaxSize=14;label.color=ChainGame.Ink;
   toastImage=Picture(transform,"happy",new Vector2(.5f,.5f),new Vector2(.5f,.5f));toast=toastImage.gameObject;toast.name="Opponent reaction";toastImage.rectTransform.sizeDelta=new Vector2(62,62);flyGroup=toast.AddComponent<CanvasGroup>();flyGroup.blocksRaycasts=false;toast.SetActive(false);
   deliveredKey="sprint.reaction.seen."+account+"."+battle;
  }

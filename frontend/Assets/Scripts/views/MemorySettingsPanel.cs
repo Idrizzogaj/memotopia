@@ -260,6 +260,9 @@ public class MemorySettingsPanel : MonoBehaviour
             if (content.Find("LicenseCredits") == null) text.name = "LicenseCredits";
             text.gameObject.GetComponent<LayoutElement>().preferredHeight = -1;
         }
+        // The reaction pictures: attribution required by CC BY 4.0 (it no longer sits under the icons in the game).
+        var emoji = Text("Emoji graphics: Twemoji, copyright Twitter, Inc. and other contributors, licensed CC BY 4.0 (creativecommons.org/licenses/by/4.0). Source: github.com/twitter/twemoji", 22, 100);
+        emoji.gameObject.GetComponent<LayoutElement>().preferredHeight = -1;
         Canvas.ForceUpdateCanvases();
     }
     private void SetDigits(int digits) { hint = null; MemorySettings.Digits = digits; CardFaces.Selected = CardFaces.Selected; Rebuild(); RefreshBars(); }

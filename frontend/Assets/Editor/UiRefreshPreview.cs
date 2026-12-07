@@ -321,6 +321,30 @@ public static class UiRefreshPreview {
   LiveRoom.Open(null, canvas.transform, 7, "QeQe1"); LiveRoom.Resume(null, canvas.transform); Canvas.ForceUpdateCanvases(); FlowValidation.Save(canvas, "room-waiting");
   Debug.Log("UI_REFRESH_PREVIEW_DONE");
  }
+ // A friend's profile with the new Room and Unfriend buttons.
+ public static void RunProfile() {
+  Assets.Script.Constants.UserConstants.s_user = new Assets.Script.Models.User { id = 5 };
+  EditorSceneManager.OpenScene("Assets/_Scenes/GameMenu.unity");
+  var canvas = Resources.FindObjectsOfTypeAll<Canvas>().First(c => c.gameObject.scene.IsValid() && c.name == "Canvas");
+  var area = canvas.gameObject.AddComponent<MobileSafeArea>(); area.Apply(new Rect(0, 102, 1179, 2277), 1179, 2556);
+  foreach (var tutorial in canvas.GetComponentsInChildren<TutorialController>(true)) tutorial.DisableTutorialObjects(true);
+  var nav = Resources.FindObjectsOfTypeAll<ChallengeNavigation>().First(n => n.gameObject.scene.IsValid());
+  var live = LiveChallenges.Attach(nav);
+  var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+  var friend = new SocialPlayer { id = 7, username = "QeQe1", accepted = true, requesterId = 5 };
+  typeof(LiveChallenges).GetField("settings", flags).SetValue(live, new SocialSettings { friends = new[] { friend } });
+  typeof(LiveChallenges).GetField("online", flags).SetValue(live, new OnlinePlayers { players = new[] { friend } });
+  typeof(LiveChallenges).GetField("account", flags).SetValue(live, 5);
+  var user = new Assets.Script.Models.User { id = 7, username = "QeQe1", avatar = "", userStatistics = new UserStatistics { level = 12, xp = 3400 } };
+  nav.goToUserProfileScreen(user, false);
+  // Show only the friend's profile screen (the player's own pages and the hub would otherwise cover it).
+  var shown = nav.challengeUserProfileScreen.transform;
+  foreach (Transform sibling in shown.parent) if (sibling != shown && sibling.gameObject.activeSelf) { Debug.Log("PROFILE_HIDE " + sibling.name); sibling.gameObject.SetActive(false); }
+  for (var up = shown; up != null && up != canvas.transform; up = up.parent) { up.gameObject.SetActive(true); foreach (Transform sibling in up.parent) if (sibling != up && sibling.gameObject.activeSelf && up.parent != canvas.transform.parent) { if (up.parent == canvas.transform) { Debug.Log("CANVAS_HIDE " + sibling.name); sibling.gameObject.SetActive(false); } } }
+  Canvas.ForceUpdateCanvases();
+  FlowValidation.Save(canvas, "profile-room");
+  Debug.Log("UI_REFRESH_PREVIEW_DONE");
+ }
  public static void RunRoom() {
   Assets.Script.Constants.UserConstants.s_user = new Assets.Script.Models.User { id = 5 };
   EditorSceneManager.OpenScene("Assets/_Scenes/GameMenu.unity");

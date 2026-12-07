@@ -44,11 +44,72 @@ public sealed class LiveChallenges : MonoBehaviour {
   var friendText=friend.GetComponentInChildren<Text>();friendText.text=relation==null?"Friend":relation.accepted?"Friends":relation.requesterId==account?"Already sent":"Request";
   friend.interactable=relation==null || (!relation.accepted && relation.requesterId!=account);
   SprintUi.Button(parent,"Block",new Vector2(.32f,.015f),new Vector2(.68f,.065f),()=>ConfirmBlock(id));
+  profileParent=parent;profileId=id;
+  var oldUnfriend=parent.Find("Unfriend");if(oldUnfriend!=null)Remove(oldUnfriend.gameObject);
+  var oldRoom=parent.Find("Room");if(oldRoom!=null)Remove(oldRoom.gameObject);
+  if(relation!=null && relation.accepted){
+   SprintUi.Button(parent,"Unfriend",new Vector2(.70f,.015f),new Vector2(.95f,.065f),()=>ConfirmUnfriend(id));
+   EnterRoomButton(parent,id,relation.username);
+  }
   var oldStatus=parent.Find("Player presence");if(oldStatus!=null)Remove(oldStatus.gameObject);
   var name=parent.GetComponentsInChildren<Text>(true).First();
   var status=ChainGame.Label(parent,"",new Vector2(.2f,.48f),new Vector2(.8f,.53f),26,Muted);status.name="Player presence";
-  if(name.transform.parent==parent){var r=status.rectTransform;var original=name.rectTransform;r.anchorMin=original.anchorMin;r.anchorMax=original.anchorMax;r.pivot=original.pivot;r.sizeDelta=original.sizeDelta;r.anchoredPosition=original.anchoredPosition-new Vector2(0,original.rect.height*.75f);}
+  if(name.transform.parent==parent){var r=status.rectTransform;var original=name.rectTransform;r.anchorMin=original.anchorMin;r.anchorMax=original.anchorMax;r.pivot=original.pivot;r.sizeDelta=original.sizeDelta;r.anchoredPosition=original.anchoredPosition-new Vector2(0,original.rect.height*1.15f);}
   Watch(status,id,"");
+ }
+ private Transform profileParent;private int profileId;
+ // "Enter Room" sits straight above the Challenge button on a friend's profile, so the room can be entered without challenging first.
+ private void EnterRoomButton(Transform parent,int id,string friendName){
+  var challenge=navigation==null?null:navigation.challengeOnProfile;
+  var button=SprintUi.Button(parent,"Room",new Vector2(.12f,.10f),new Vector2(.88f,.16f),()=>{HideInvite();if(Root()!=null)LiveRoom.Open(navigation,Root(),id,friendName);});
+  button.image.color=TrainingHubLayout.MemoryTone;
+  foreach(var label in button.GetComponentsInChildren<Text>()){label.fontSize=28;label.resizeTextMaxSize=28;label.color=Color.white;label.rectTransform.anchorMin=new Vector2(.22f,.08f);}
+    if(challenge!=null){
+   // Own row straight above Favorite + Challenge, as wide as the two together, measured from where they really are.
+   var host=(RectTransform)parent;var corners=new Vector3[4];float minX=1f,maxX=0f,top=0f,lowest=1f;
+   var favorite=navigation.addFavorite!=null?navigation.addFavorite:navigation.deleteFavorite;
+   foreach(var source in new[]{(RectTransform)challenge.transform,favorite==null?null:(RectTransform)favorite.transform}){
+    if(source==null)continue;source.GetWorldCorners(corners);
+    for(int i=0;i<4;i++){
+     var local=host.InverseTransformPoint(corners[i]);float fx=(local.x-host.rect.xMin)/host.rect.width,fy=(local.y-host.rect.yMin)/host.rect.height;
+     minX=Mathf.Min(minX,fx);maxX=Mathf.Max(maxX,fx);
+     if(source==challenge.transform){top=Mathf.Max(top,fy);lowest=Mathf.Min(lowest,fy);}
+    }
+   }
+   float h=top-lowest,gap=h*.18f;var rt=(RectTransform)button.transform;
+   rt.anchorMin=new Vector2(minX,top+gap);rt.anchorMax=new Vector2(maxX,top+gap+h*.9f);rt.offsetMin=rt.offsetMax=Vector2.zero;
+  }
+  var icon=ChainGame.Panel(button.transform,"Room icon",new Vector2(.04f,.16f),new Vector2(.21f,.84f),Color.white).GetComponent<Image>();
+  icon.sprite=RoomIcon();icon.preserveAspect=true;icon.raycastTarget=false;
+ }
+ // A speech bubble with three dots, drawn here as a shape (no picture file needed).
+ private static Sprite roomIcon;
+ private static Sprite RoomIcon(){
+  if(roomIcon!=null)return roomIcon;
+  const int N=128;var texture=new Texture2D(N,N,TextureFormat.RGBA32,false);texture.filterMode=FilterMode.Bilinear;texture.wrapMode=TextureWrapMode.Clamp;
+  var pixels=new Color32[N*N];float[] dotX={44f,64f,84f};
+  for(int y=0;y<N;y++)for(int x=0;x<N;x++){
+   float px=x+.5f,py=y+.5f;
+   float dx=Mathf.Max(Mathf.Abs(px-64f)-34f,0f),dy=Mathf.Max(Mathf.Abs(py-74f)-18f,0f);
+   float bubble=Mathf.Sqrt(dx*dx+dy*dy)-20f;                                   // rounded box, negative inside
+   float edgeLeft=px-26f,edgeSlant=-(((px-26f)*26f-(py-12f)*32f)/41.23f),edgeTop=40f-py;
+   float tail=-Mathf.Min(edgeLeft,Mathf.Min(edgeSlant,edgeTop));               // little tail at the lower left
+   float a=Mathf.Clamp01(.5f-Mathf.Min(bubble,tail));
+   foreach(float cx in dotX){float dot=Mathf.Sqrt((px-cx)*(px-cx)+(py-74f)*(py-74f))-7f;a*=Mathf.Clamp01(dot+.5f);}
+   pixels[y*N+x]=new Color32(255,255,255,(byte)Mathf.RoundToInt(a*255f));
+  }
+  texture.SetPixels32(pixels);texture.Apply(false);
+  roomIcon=Sprite.Create(texture,new Rect(0,0,N,N),new Vector2(.5f,.5f),100f);return roomIcon;
+ }
+ private void ConfirmUnfriend(int id){
+  if(Root()==null)return;var box=Dialog("Unfriend");showingInvite=-1;
+  ChainGame.Label(box,"Remove this friend?\nYou will no longer see each other online.",new Vector2(.06f,.40f),new Vector2(.94f,.80f),28,ChainGame.Ink);
+  ActionButton(box,"No",new Vector2(.05f,.08f),new Vector2(.47f,.31f),HideInvite);
+  ActionButton(box,"Unfriend",new Vector2(.53f,.08f),new Vector2(.95f,.31f),()=>{HideInvite();Unfriend(id);},true,true);
+ }
+ private void Unfriend(int id){
+  if(acting)return;acting=true;
+  api.Request<SocialSettings>("/social/friend",JsonUtility.ToJson(new SocialFriend{targetId=id,action="remove"}),value=>{acting=false;settings=value;if(profileParent!=null && profileId==id)Profile(profileParent,id);},error=>{acting=false;});
  }
  private float resumeAt;
  // After a game the room is shown again, as long as both are still in it.

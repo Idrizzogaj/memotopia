@@ -251,6 +251,15 @@ public sealed class SprintLobby : MonoBehaviour {
 
 public static class SprintUi {
  public static void Edges(Image image){image.sprite=ContentSelectorBar.Rounded();image.type=Image.Type.Sliced;image.pixelsPerUnitMultiplier=4;}
+ // The fully rounded bar every button uses (same look as Challenge and Favorite), drawn here.
+ private static Sprite pill;
+ public static Sprite Pill(){
+  if(pill!=null)return pill;
+  const int N=64;var texture=new Texture2D(N,N,TextureFormat.RGBA32,false);texture.filterMode=FilterMode.Bilinear;texture.wrapMode=TextureWrapMode.Clamp;var pixels=new Color32[N*N];
+  for(int y=0;y<N;y++)for(int x=0;x<N;x++){float dx=Mathf.Max(Mathf.Abs(x+.5f-N/2f)-(N/2f-32f),0f),dy=Mathf.Max(Mathf.Abs(y+.5f-N/2f)-(N/2f-32f),0f);float d=Mathf.Sqrt(dx*dx+dy*dy)-32f;pixels[y*N+x]=new Color32(255,255,255,(byte)Mathf.RoundToInt(Mathf.Clamp01(.5f-d)*255f));}
+  texture.SetPixels32(pixels);texture.Apply(false);
+  pill=Sprite.Create(texture,new Rect(0,0,N,N),new Vector2(.5f,.5f),100f,0,SpriteMeshType.FullRect,new Vector4(31,31,31,31));return pill;
+ }
  public static Button Back(Transform parent,UnityEngine.Events.UnityAction action){
   var original=Resources.Load<GameObject>("Prefabs/ExactFlashChainRecall").GetComponentsInChildren<Button>(true).First(b=>b.name=="Exact Quit");
   var button=UnityEngine.Object.Instantiate(original,parent,false);button.name="Original back";button.gameObject.SetActive(true);
@@ -264,7 +273,7 @@ public static class SprintUi {
   var original=Resources.Load<GameObject>("Prefabs/ExactPairsChainStudy").GetComponentsInChildren<Button>(true).First(b=>b.name=="Exact Next");
   var button=UnityEngine.Object.Instantiate(original,parent,false);button.name=caption;button.gameObject.SetActive(true);
   var rect=(RectTransform)button.transform;rect.anchorMin=min;rect.anchorMax=max;rect.offsetMin=rect.offsetMax=Vector2.zero;rect.anchoredPosition3D=new Vector3(rect.anchoredPosition.x,rect.anchoredPosition.y,0);rect.localScale=Vector3.one;rect.localRotation=Quaternion.identity;
-  button.onClick=new Button.ButtonClickedEvent();button.onClick.AddListener(action);button.transition=Selectable.Transition.None;button.image.preserveAspect=false;button.image.material=null;Edges(button.image);button.image.color=new Color32(236,232,244,255);
+  button.onClick=new Button.ButtonClickedEvent();button.onClick.AddListener(action);button.transition=Selectable.Transition.None;button.image.preserveAspect=false;button.image.material=null;Edges(button.image);button.image.sprite=Pill();button.image.pixelsPerUnitMultiplier=.6f;button.image.color=new Color32(236,232,244,255);
   foreach(var text in button.GetComponentsInChildren<Text>(true)){var bounds=text.rectTransform;bounds.anchorMin=new Vector2(.06f,.08f);bounds.anchorMax=new Vector2(.94f,.92f);bounds.offsetMin=bounds.offsetMax=Vector2.zero;text.text=caption;text.color=ChainGame.Ink;text.resizeTextForBestFit=true;text.resizeTextMinSize=14;text.resizeTextMaxSize=text.fontSize;}
   return button;
  }

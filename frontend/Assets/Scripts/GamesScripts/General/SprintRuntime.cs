@@ -24,7 +24,7 @@ public sealed class SprintRuntime : MonoBehaviour {
  private int owner;private bool transition,ending,introStarting,paced,cancelling,closed;private SprintAPI api;private GameObject quitDialog;private Button retry;
  private float progressAt;private bool progressBusy;private int liveUnits;
  private Image pulse; // live rounds: a faint green or red wash in the last ten seconds, breathing every two seconds
- private Button waitingBack;private Canvas hud;private Text timer,cue,status;private Image lead;private RectTransform paceTrack,paceCentre;private bool verticalPace;private GameObject introCover;private float cueUntil;
+ private Button waitingBack,exitButton;private Canvas hud;private Text timer,cue,status;private Image lead;private RectTransform paceTrack,paceCentre;private bool verticalPace;private GameObject introCover;private float cueUntil;
  private readonly HashSet<string> solved=new HashSet<string>();
  private SprintTrace[] opponent=new SprintTrace[0];private Action<SprintBattleView> finished;
 #if UNITY_EDITOR
@@ -62,7 +62,7 @@ public sealed class SprintRuntime : MonoBehaviour {
   introCover=ChainGame.Panel(root.transform,"Original round intro cover",Vector2.zero,Vector2.one,Color.white);cue.transform.SetAsLastSibling();
   retry=SprintUi.Button(root.transform,"Retry",new Vector2(.25f,.20f),new Vector2(.75f,.29f),()=>{retry.gameObject.SetActive(false);if(cancelling)Cancel();else if(State==null)StartCoroutine(Intro());else StartCoroutine(Submit());});retry.gameObject.SetActive(false);
   waitingBack=SprintUi.Back(root.transform,Quit);
-  SprintUi.Button(root.transform,"Give up",new Vector2(.73f,.925f),new Vector2(.98f,.975f),Quit);
+  exitButton=SprintUi.Button(root.transform,"Leave",new Vector2(.73f,.925f),new Vector2(.98f,.975f),Quit);
   SprintReactions.Attach(root.transform,Battle.id);
   connectionOverlay=ChainGame.Panel(root.transform,"Connection recovery",Vector2.zero,Vector2.one,new Color(1,1,1,.12f));
   var wifi=new GameObject("Connection wifi",typeof(RectTransform),typeof(CanvasRenderer),typeof(PresenceIndicator));wifi.transform.SetParent(connectionOverlay.transform,false);var wifiRect=(RectTransform)wifi.transform;wifiRect.anchorMin=wifiRect.anchorMax=new Vector2(.5f,.55f);wifiRect.sizeDelta=new Vector2(250,250);wifi.GetComponent<PresenceIndicator>().color=new Color(.8f,.05f,.12f,.24f);wifi.GetComponent<PresenceIndicator>().raycastTarget=false;
@@ -149,6 +149,7 @@ public sealed class SprintRuntime : MonoBehaviour {
  }
  private void Update(){
   if(GameManager.AchievementUserId!=owner){Close();return;}
+  if(exitButton!=null){var exitText=exitButton.GetComponentInChildren<Text>();string want=State==null?"Leave":"Give up";if(exitText!=null && exitText.text!=want)exitText.text=want;}   // Give up only once the round has really started
   if(State==null || ending)return;
   State.Tick(Now);int remaining=State.Remaining(Now);
   if(Battle.live && Application.internetReachability==NetworkReachability.NotReachable)SetConnecting(true);
@@ -203,7 +204,7 @@ public sealed class SprintRuntime : MonoBehaviour {
   if(quitDialog!=null)return;
   quitDialog=Instantiate(Resources.Load<GameObject>("Prefabs/GamePopUps/MidGameQuitPanel"),hud.transform,false);
   var content=quitDialog.transform.GetChild(0);var no=content.GetChild(2).GetComponent<Button>();var yes=content.GetChild(3).GetComponent<Button>();
-  foreach(var text in content.GetComponentsInChildren<Text>(true))text.text=text.text.Replace("quit?","give up?").Replace("Quit?","Give up?");
+  foreach(var text in content.GetComponentsInChildren<Text>(true))text.text=text.text.Replace("quit?",State==null?"leave?":"give up?").Replace("Quit?",State==null?"Leave?":"Give up?");
   no.onClick=new Button.ButtonClickedEvent();yes.onClick=new Button.ButtonClickedEvent();
   no.onClick.AddListener(()=>{Destroy(quitDialog);quitDialog=null;});
   yes.onClick.AddListener(()=>{Destroy(quitDialog);quitDialog=null;Cancel();});
@@ -222,6 +223,7 @@ public sealed class SprintRuntime : MonoBehaviour {
  private void OnApplicationPause(bool paused){if(Battle!=null && Battle.live && State!=null && !ending){SetConnecting(true);progressAt=0;}}
  public void Close(){
   if(closed)return;closed=true;
+  if(LiveRoom.InSession)LiveRoom.PlayedGame=true;   // after any end (finished, left, given up) the room is shown again if the friend is still there
   SetConnecting(false);
   PlayerPrefs.DeleteKey("sprint.active."+owner);PlayerPrefs.Save();
   SceneManager.sceneLoaded-=SceneLoaded;
