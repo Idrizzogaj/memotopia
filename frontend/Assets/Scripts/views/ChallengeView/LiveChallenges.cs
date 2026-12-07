@@ -207,8 +207,11 @@ public sealed class LiveChallenges : MonoBehaviour {
  // A live challenge starts in the live room: the two friends meet, say hi with the ready-made words and pictures, then start together.
  // Not friends (or not live): the challenge opens as before.
  private readonly HashSet<int> roomed=new HashSet<int>();private readonly HashSet<int> liveWith=new HashSet<int>();
+ // Remembered on the device: a battle that already opened its room never pulls the app into the room again after a restart.
+ private void MarkRoomed(int id){roomed.Add(id);PlayerPrefs.SetInt("liveroom.b."+id,1);PlayerPrefs.Save();}
+ private bool IsRoomed(int id){return roomed.Contains(id)||PlayerPrefs.HasKey("liveroom.b."+id);}
  private void EnterRoom(SprintBattleView battle,bool lobbyIfNoRoom){
-  roomed.Add(battle.id);
+  MarkRoomed(battle.id);
   var lobby=SprintLobby.Attach(navigation);
   bool mineOwner=battle.ownerId==account;int other=mineOwner?battle.recipientId:battle.ownerId;string name=mineOwner?battle.recipientName:battle.ownerName;
   var friend=(settings.friends??new SocialPlayer[0]).FirstOrDefault(p=>p.id==other && p.accepted);
@@ -220,10 +223,10 @@ public sealed class LiveChallenges : MonoBehaviour {
   liveWith.Clear();
   foreach(var b in list)if(b.live && !b.done)liveWith.Add(b.ownerId==account?b.recipientId:b.ownerId);
   if(SprintRuntime.Active || navigation==null)return;
-  var mine=list.FirstOrDefault(b=>b.live && !b.done && b.invitation=="accepted" && b.ownerId==account && !roomed.Contains(b.id) && (b.legs==null || b.legs.Length==0 || (b.legs.Last().ownerResult==null && b.legs.Last().recipientResult==null)));
+  var mine=list.FirstOrDefault(b=>b.live && !b.done && b.invitation=="accepted" && b.ownerId==account && !IsRoomed(b.id) && (b.legs==null || b.legs.Length==0 || (b.legs.Last().ownerResult==null && b.legs.Last().recipientResult==null)));
   if(mine==null)return;
   // Challenge made from the room we are in: it was agreed there, so both just start.
-  if(LiveRoom.InSession && LiveRoom.SessionId==mine.recipientId){roomed.Add(mine.id);SprintLobby.Attach(navigation).StartLive(mine);return;}
+  if(LiveRoom.InSession && LiveRoom.SessionId==mine.recipientId){MarkRoomed(mine.id);SprintLobby.Attach(navigation).StartLive(mine);return;}
   if(panel!=null || showingInvite!=0 || (LiveRoom.Current!=null && LiveRoom.Current.IsOpen))return;
   EnterRoom(mine,false);
  }
