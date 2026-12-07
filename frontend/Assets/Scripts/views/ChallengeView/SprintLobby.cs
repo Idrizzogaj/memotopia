@@ -9,6 +9,8 @@ using UnityEngine.UI;
 // One inbox for ongoing and completed games. Original game rules and receipts stay unchanged.
 public sealed class SprintLobby : MonoBehaviour {
  public static SprintBattleView Latest;
+ public static bool FromRoom;   // set by the live room when it makes a challenge
+ public void StartLive(SprintBattleView battle){if(SprintRuntime.Active || !CanStart())return;SprintRuntime.Begin(battle,null);}
  private ChallengeNavigation navigation;private SprintAPI api;private bool match,creating,refreshing,legacyRefreshing,recovering;
  private GameObject panel,list;private Text errorLabel;private Button singleButton,matchButton;private Text singleLabel,matchLabel;
  private float refreshAt;private int selectedId,requestVersion;private float activePosition=1,historyPosition=1,detailPosition=1;
@@ -33,9 +35,9 @@ public sealed class SprintLobby : MonoBehaviour {
  }
  public void Create(string game,int tier,int opponent){
   if(creating || !CanStart())return;creating=true;
-  api.Request<SprintBattleView>("",JsonUtility.ToJson(new SprintCreate{game=game,tier=tier,recipientId=opponent,mode=match?"match":"single",live=LiveChallenges.IsOnline(opponent)}),battle=>{creating=false;OpenBattle(battle);if(!battle.live && Actionable(battle) && !SprintRuntime.Active && CanStart())SprintRuntime.Begin(battle,null);},error=>{creating=false;Message(error);});
+  api.Request<SprintBattleView>("",JsonUtility.ToJson(new SprintCreate{game=game,tier=tier,recipientId=opponent,mode=match?"match":"single",live=LiveChallenges.IsOnline(opponent) || (FromRoom && LiveRoom.InSession && LiveRoom.SessionId==opponent)}),battle=>{creating=false;if(FromRoom){FromRoom=false;if(battle.live)return;}OpenBattle(battle);if(!battle.live && Actionable(battle) && !SprintRuntime.Active && CanStart())SprintRuntime.Begin(battle,null);},error=>{creating=false;FromRoom=false;Message(error);});
  }
- private void Start(){RetryPending();refreshAt=Time.unscaledTime;if(Latest!=null){var battle=Latest;Latest=null;Open();ShowBattle(battle);}}
+ private void Start(){RetryPending();refreshAt=Time.unscaledTime;if(Latest!=null && !LiveRoom.InSession){var battle=Latest;Latest=null;Open();ShowBattle(battle);}}
  private bool CanStart(){
   if(!PlayerPrefs.HasKey("sprint.pending."+GameManager.AchievementUserId) && !PlayerPrefs.HasKey("sprint.cancel."+GameManager.AchievementUserId))return true;
   Message("Sync your previous result before starting another game.");RetryPending();return false;

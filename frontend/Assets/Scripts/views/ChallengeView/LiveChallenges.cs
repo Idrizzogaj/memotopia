@@ -50,7 +50,17 @@ public sealed class LiveChallenges : MonoBehaviour {
   if(name.transform.parent==parent){var r=status.rectTransform;var original=name.rectTransform;r.anchorMin=original.anchorMin;r.anchorMax=original.anchorMax;r.pivot=original.pivot;r.sizeDelta=original.sizeDelta;r.anchoredPosition=original.anchoredPosition-new Vector2(0,original.rect.height*.75f);}
   Watch(status,id,"");
  }
+ private float resumeAt;
+ // After a game the room is shown again, as long as both are still in it.
+ private void ResumeRoom(){
+  if(!LiveRoom.InSession || SprintRuntime.Active || Time.unscaledTime<resumeAt || (LiveRoom.Current!=null && LiveRoom.Current.IsOpen))return;
+  if(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name!=SceneName.s_gameMenu)return;
+  var nav=FindObjectOfType<ChallengeNavigation>();if(nav==null)return;
+  resumeAt=Time.unscaledTime+1.5f;SprintLobby.Attach(nav);navigation=nav;
+  if(Root()!=null)LiveRoom.Resume(navigation,Root());
+ }
  private void Update(){
+  ResumeRoom();
   int user=GameManager.AchievementUserId;
   string token=PlayerPrefs.GetString("token");
   if(user!=account || token!=sessionToken){account=user;sessionToken=token;busy=polling=acting=false;loaded=false;settings=new SocialSettings();online=new OnlinePlayers();beatAt=pollAt=0;Close();HideInvite();}
@@ -75,6 +85,7 @@ public sealed class LiveChallenges : MonoBehaviour {
    RoomForOwnLiveChallenge(value.battles??new SprintBattleView[0]);
    var invite=(value.battles??new SprintBattleView[0]).FirstOrDefault(b=>!b.done&&b.invitation=="pending"&&b.recipientId==account);
    if(invite==null){if(showingInvite>0)HideInvite();return;}
+   if(LiveRoom.InSession && invite.live && invite.ownerId==LiveRoom.SessionId){if(!SprintRuntime.Active)Respond(invite,true,true);return;}   // agreed in the room: start without asking again
    if(!SprintRuntime.Active && panel==null && navigation!=null && showingInvite==0)ShowInvite(invite);
   },error=>{polling=false;});
  }
@@ -190,7 +201,7 @@ public sealed class LiveChallenges : MonoBehaviour {
   ActionButton(box,"Yes",new Vector2(.53f,.25f),new Vector2(.95f,.47f),()=>Respond(battle,true),true);
   ActionButton(box,"Block",new Vector2(.30f,.03f),new Vector2(.70f,.20f),()=>ConfirmBlock(battle.ownerId));
  }
- public void Respond(SprintBattleView battle,bool accept){if(acting)return;acting=true;api.Request<SprintBattleView>("/"+battle.id+"/respond",JsonUtility.ToJson(new SprintResponse{accept=accept}),value=>{acting=false;HideInvite();if(accept)EnterRoom(value,true);pollAt=0;},error=>{acting=false;if(notice!=null)notice.text=error;});}
+ public void Respond(SprintBattleView battle,bool accept,bool start=false){if(acting)return;acting=true;api.Request<SprintBattleView>("/"+battle.id+"/respond",JsonUtility.ToJson(new SprintResponse{accept=accept}),value=>{acting=false;HideInvite();if(accept){if(start)SprintLobby.Attach(navigation).StartLive(value);else EnterRoom(value,true);}pollAt=0;},error=>{acting=false;if(notice!=null)notice.text=error;});}
  // A live challenge starts in the live room: the two friends meet, say hi with the ready-made words and pictures, then start together.
  // Not friends (or not live): the challenge opens as before.
  private readonly HashSet<int> roomed=new HashSet<int>();private readonly HashSet<int> liveWith=new HashSet<int>();
@@ -206,9 +217,13 @@ public sealed class LiveChallenges : MonoBehaviour {
  private void RoomForOwnLiveChallenge(SprintBattleView[] list){
   liveWith.Clear();
   foreach(var b in list)if(b.live && !b.done)liveWith.Add(b.ownerId==account?b.recipientId:b.ownerId);
-  if(SprintRuntime.Active || navigation==null || panel!=null || showingInvite!=0 || (LiveRoom.Current!=null && LiveRoom.Current.IsOpen))return;
+  if(SprintRuntime.Active || navigation==null)return;
   var mine=list.FirstOrDefault(b=>b.live && !b.done && b.invitation=="accepted" && b.ownerId==account && !roomed.Contains(b.id) && (b.legs==null || b.legs.Length==0 || (b.legs.Last().ownerResult==null && b.legs.Last().recipientResult==null)));
-  if(mine!=null)EnterRoom(mine,false);
+  if(mine==null)return;
+  // Challenge made from the room we are in: it was agreed there, so both just start.
+  if(LiveRoom.InSession && LiveRoom.SessionId==mine.recipientId){roomed.Add(mine.id);SprintLobby.Attach(navigation).StartLive(mine);return;}
+  if(panel!=null || showingInvite!=0 || (LiveRoom.Current!=null && LiveRoom.Current.IsOpen))return;
+  EnterRoom(mine,false);
  }
  private static void Remove(GameObject value){if(value!=null){value.SetActive(false);CardFaces.DestroyGenerated(value);}}
  private void HideInvite(){if(banner!=null)Remove(banner);banner=null;showingInvite=0;}
