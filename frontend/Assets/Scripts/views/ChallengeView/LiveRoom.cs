@@ -66,6 +66,7 @@ public sealed class LiveRoom : MonoBehaviour {
  // The room stays the base while games are played: SessionId is the friend we are in a room with (0 = none). The room is shown again after each game.
  public static int SessionId; public static string SessionName = "";
  public static bool InSession { get { return SessionId != 0; } }
+ private int waitBattle; private SprintAPI resultApi; private float resultAt;
  private bool leftWhilePlaying, ignoreAccepted; private string lastResult = ""; private float keepAt, startedAt = -100f;
  public static void Resume(ChallengeNavigation navigation, Transform root) {
   if (!InSession || Current == null) return;
@@ -90,6 +91,8 @@ public sealed class LiveRoom : MonoBehaviour {
  }
  private void Begin(ChallengeNavigation nav, Transform root, int id, string name, bool resume = false, bool alreadyLeft = false) {
   Close(); SessionId = id; SessionName = string.IsNullOrEmpty(name) ? "Friend" : name; navigation = nav; friendId = id; friendName = string.IsNullOrEmpty(name) ? "Friend" : name; lastId = 0; first = true; finished = started = ended = false; view = null; shownProposal = ""; pollAt = 0; startedAt = -100f; ignoreAccepted = resume; if (resume) started = true; lastResult = resume ? ResultText(string.IsNullOrEmpty(name) ? "Friend" : name) : "";
+  waitBattle = 0; var lb = SprintLobby.Latest;
+  if (resume && lb != null && !lb.done) { waitBattle = lb.id; lastResult = "Waiting for the result…"; }
   panel = ChainGame.Panel(root, "Live room", Vector2.zero, Vector2.one, Color.white);
   SprintUi.Back(panel.transform, Leave);
   title = ChainGame.Label(panel.transform, friendName, new Vector2(.2f, .91f), new Vector2(.8f, .98f), 38, TrainingHubLayout.MemoryTone); title.fontStyle = FontStyle.Bold;
@@ -130,10 +133,20 @@ public sealed class LiveRoom : MonoBehaviour {
   if (panel == null) { KeepAlive(); return; }
   if (SprintRuntime.Active) { Close(); return; }
   if (Input.GetKeyDown(KeyCode.Escape)) { Leave(); return; }
+  WaitForResult();
   if (!busy && !ended && Time.unscaledTime >= pollAt) {
    pollAt = Time.unscaledTime + 1.5f; busy = true;
    api.Request<RoomView>("/" + friendId, null, v => { busy = false; Apply(v); }, error => { busy = false; Fail(error); });
   }
+ }
+ // The friend has not finished yet: ask for the result every two seconds and show it as soon as it is there.
+ private void WaitForResult() {
+  if (waitBattle == 0 || Time.unscaledTime < resultAt) return;
+  resultAt = Time.unscaledTime + 2f; if (resultApi == null) resultApi = gameObject.AddComponent<SprintAPI>(); int id = waitBattle;
+  resultApi.Request<SprintBattleView>("/" + id, null, b => {
+   if (b == null || !b.done || waitBattle != id) return;
+   SprintLobby.Latest = b; waitBattle = 0; lastResult = ResultText(friendName); shownProposal = ""; Proposal();
+  }, error => { });
  }
  // While a game is played the room is not shown, but we stay in it so the friend sees us as present.
  private void KeepAlive() {
@@ -196,7 +209,7 @@ public sealed class LiveRoom : MonoBehaviour {
   } else if (has && p.state == "accepted" && Time.unscaledTime - startedAt < 20f) {
    ChainGame.Label(proposalHost, p.from == me ? "Starting " + p.game + "…" : "Accepted. " + friendName + " is starting " + p.game + "…", Vector2.zero, Vector2.one, 26, ChainGame.Ink);
   } else {
-   string hint = has && p.state == "declined" && p.from == me ? friendName + " said no. Pick another game?" : !string.IsNullOrEmpty(lastResult) ? lastResult + ". Another game?" : "Pick a game to play together";
+   string hint = has && p.state == "declined" && p.from == me ? friendName + " said no. Pick another game?" : !string.IsNullOrEmpty(lastResult) ? lastResult + (lastResult.EndsWith("…") ? "" : " Another game?") : "Pick a game to play together";
    ChainGame.Label(proposalHost, hint, new Vector2(0, .52f), Vector2.one, 24, Muted);
    for (int i = 0; i < RoomTalk.Games.Length; i++) {   // small, discreet buttons: everyone knows the games by now
     string game = RoomTalk.Games[i];
