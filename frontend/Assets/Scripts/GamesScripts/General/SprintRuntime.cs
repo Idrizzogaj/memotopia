@@ -48,7 +48,8 @@ public sealed class SprintRuntime : MonoBehaviour {
  }
  private void BuildHud(){
   var root=new GameObject("Sprint HUD",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));root.transform.SetParent(transform,false);
-  hud=root.GetComponent<Canvas>();hud.renderMode=RenderMode.ScreenSpaceOverlay;hud.sortingOrder=100;
+  hud=root.GetComponent<Canvas>();hud.renderMode=RenderMode.ScreenSpaceOverlay;hud.sortingOrder=28000;   // above every screen of the menu/game scenes, so nothing underneath can show through the white intro cover
+ 
   var scaler=root.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(800,1400);
   pulse=ChainGame.Panel(root.transform,"Live pulse",Vector2.zero,Vector2.one,Color.clear).GetComponent<Image>();pulse.raycastTarget=false;pulse.transform.SetAsFirstSibling();
   timer=ChainGame.Label(root.transform,"90",new Vector2(.43f,.91f),new Vector2(.57f,.96f),38,ChainGame.Ink);timer.gameObject.SetActive(Game=="Chain" || Game=="Says");
@@ -125,11 +126,11 @@ public sealed class SprintRuntime : MonoBehaviour {
    cue.text="Neurons on the ready";long until=Math.Min(target,Now+2000);
    while(Now<until)yield return null;
   }
-  while(Battle.live && Now<target){cue.text=Mathf.CeilToInt((target-Now)/1000f).ToString();yield return null;}
+  while(Battle.live && Now<target){long rem=target-Now;cue.text=rem<=600?"GO!":Mathf.CeilToInt((rem-600)/1000f).ToString();yield return null;}   // GO! is said on the cover, the game appears at the same moment
   State=new ChallengeSprintState(Game,Battle.tier,target);
   introCover.SetActive(false);
   waitingBack.gameObject.SetActive(false);
-  cue.text="GO!";cueUntil=Time.realtimeSinceStartup+.6f;
+  cue.text="";cueUntil=0;
  }
  public static IEnumerator ReadyIntro(){if(Active)yield return Current.Intro();}
  public bool Turn(){return Ready && State.Turn(Now);}
