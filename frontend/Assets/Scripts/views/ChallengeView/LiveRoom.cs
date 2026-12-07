@@ -61,12 +61,15 @@ public sealed class LiveRoom : MonoBehaviour {
  private RoomView view; private string shownProposal = "";
  private static readonly Color Paper = new Color32(246, 243, 252, 255), Muted = new Color32(102, 94, 119, 255), Mine = new Color32(214, 238, 247, 255);
 
- public static void Open(ChallengeNavigation navigation, Transform root, int id, string name) {
+ // onStart is set for a live challenge: the room is then the place the two players meet first, and "Start the challenge" calls it.
+ private Action onStart; private string battleGame;
+ public static void Open(ChallengeNavigation navigation, Transform root, int id, string name, Action onStart = null, string game = null) {
   if (Current == null) {
    var host = new GameObject("Live Room"); if (Application.isPlaying) DontDestroyOnLoad(host);
    Current = host.AddComponent<LiveRoom>(); Current.api = host.AddComponent<SprintAPI>(); Current.api.route = "/live-room";
   }
   Current.Begin(navigation, root, id, name);
+  Current.onStart = onStart; Current.battleGame = game; Current.shownProposal = ""; Current.Proposal();
  }
  // Lets the Online panel know without a request which friend rooms are waiting (see LiveChallenges).
  public static void Waiting(Action<RoomList> done, SprintAPI source) { source.Request<RoomList>("", null, done, error => { }); }
@@ -129,7 +132,7 @@ public sealed class LiveRoom : MonoBehaviour {
   foreach (var m in v.messages ?? new RoomMessage[0]) { if (m.id <= lastId) continue; lastId = m.id; AddMessage(m); }
   first = false; Proposal();
   var p = v.proposal;
-  if (p != null && p.state == "accepted" && !string.IsNullOrEmpty(p.game) && p.from == v.me && !started) { started = true; StartGame(p.game); }
+  if (onStart == null && p != null && p.state == "accepted" && !string.IsNullOrEmpty(p.game) && p.from == v.me && !started) { started = true; StartGame(p.game); }
  }
 
  private void AddMessage(RoomMessage m) {
@@ -146,8 +149,16 @@ public sealed class LiveRoom : MonoBehaviour {
  private void Proposal() {
   if (proposalHost == null) return;
   var p = view == null ? null : view.proposal; bool has = p != null && !string.IsNullOrEmpty(p.game); int me = view == null ? 0 : view.me;
-  string key = ended + "|" + (has ? p.from + p.game + p.state : "none"); if (key == shownProposal) return; shownProposal = key;
+  bool here = view != null && view.otherPresent;
+  string key = onStart != null ? "battle|" + ended + "|" + here : ended + "|" + (has ? p.from + p.game + p.state : "none"); if (key == shownProposal) return; shownProposal = key;
   for (int i = proposalHost.childCount - 1; i >= 0; i--) { var old = proposalHost.GetChild(i).gameObject; old.SetActive(false); Destroy(old); }
+  if (onStart != null) {   // live challenge: say hi first, then start together
+   string head = string.IsNullOrEmpty(battleGame) ? "Live challenge" : "Live challenge · " + battleGame;
+   if (ended) ChainGame.Label(proposalHost, friendName + " left. You can still open the challenge.", new Vector2(0, .58f), Vector2.one, 24, Muted);
+   else ChainGame.Label(proposalHost, here ? head : "Waiting for " + friendName + " to join…", new Vector2(0, .58f), Vector2.one, 28, ChainGame.Ink).fontStyle = FontStyle.Bold;
+   if (here || ended) { var go = SprintUi.Button(proposalHost, ended ? "Open the challenge" : "Start the challenge", new Vector2(.08f, 0), new Vector2(.92f, .55f), StartBattle); go.image.color = TrainingHubLayout.MemoryTone; foreach (var l in go.GetComponentsInChildren<Text>()) l.color = Color.white; }
+   return;
+  }
   if (ended) { ChainGame.Label(proposalHost, "Closed. Tap the arrow to go back.", Vector2.zero, Vector2.one, 28, Muted); return; }
   if (has && p.state == "pending" && p.from != me) {
    ChainGame.Label(proposalHost, friendName + " wants to play " + p.game, new Vector2(0, .52f), Vector2.one, 30, ChainGame.Ink).fontStyle = FontStyle.Bold;
@@ -177,6 +188,8 @@ public sealed class LiveRoom : MonoBehaviour {
  private void CloseChooser() { if (chooser != null) { chooser.SetActive(false); Destroy(chooser); chooser = null; } }
  private void Propose(string game) { api.Request<RoomView>("/" + friendId + "/propose", JsonUtility.ToJson(new RoomPropose { game = game }), v => { pollAt = 0; Apply(v); }, Fail); }
  private void Respond(bool accept) { api.Request<RoomView>("/" + friendId + "/respond", JsonUtility.ToJson(new RoomRespond { accept = accept }), v => { pollAt = 0; Apply(v); }, Fail); }
+
+ private void StartBattle() { var go = onStart; onStart = null; Close(); if (go != null) go(); }
 
  private void StartGame(string game) {
   var navigationRef = navigation; int id = friendId; string name = friendName; Close();

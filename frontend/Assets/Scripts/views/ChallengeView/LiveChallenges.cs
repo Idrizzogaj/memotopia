@@ -72,6 +72,7 @@ public sealed class LiveChallenges : MonoBehaviour {
   if(Time.unscaledTime>=roomAt){roomAt=Time.unscaledTime+4;LiveRoom.Waiting(list=>RoomWaitingFound(list),roomApi);}
   api.Request<SprintBattleList>("",null,value=>{
    polling=false;
+   RoomForOwnLiveChallenge(value.battles??new SprintBattleView[0]);
    var invite=(value.battles??new SprintBattleView[0]).FirstOrDefault(b=>!b.done&&b.invitation=="pending"&&b.recipientId==account);
    if(invite==null){if(showingInvite>0)HideInvite();return;}
    if(!SprintRuntime.Active && panel==null && navigation!=null && showingInvite==0)ShowInvite(invite);
@@ -172,7 +173,8 @@ public sealed class LiveChallenges : MonoBehaviour {
  private void Block(int id,bool blocked){if(acting)return;acting=true;api.Request<SocialSettings>("/social/block",JsonUtility.ToJson(new SocialBlock{targetId=id,blocked=blocked}),value=>{acting=false;settings=value;HideInvite();pollAt=0;if(panel!=null)Render();},error=>{acting=false;if(notice!=null)notice.text=error;});}
  private void RoomWaitingFound(RoomList list){
   if(list==null || list.rooms==null || list.rooms.Length==0 || SprintRuntime.Active || navigation==null || showingInvite!=0 || panel!=null || (LiveRoom.Current!=null && LiveRoom.Current.IsOpen))return;
-  var waiting=list.rooms[0];float last;if(roomAsked.TryGetValue(waiting.otherId,out last) && Time.unscaledTime-last<90)return;
+  var waiting=list.rooms[0];if(liveWith.Contains(waiting.otherId))return;   // a live challenge with this friend opens the room by itself
+  float last;if(roomAsked.TryGetValue(waiting.otherId,out last) && Time.unscaledTime-last<90)return;
   var friend=(settings.friends??new SocialPlayer[0]).FirstOrDefault(p=>p.id==waiting.otherId && p.accepted);if(friend==null)return;
   roomAsked[waiting.otherId]=Time.unscaledTime;
   var box=Dialog("Room");showingInvite=-2;
@@ -188,7 +190,26 @@ public sealed class LiveChallenges : MonoBehaviour {
   ActionButton(box,"Yes",new Vector2(.53f,.25f),new Vector2(.95f,.47f),()=>Respond(battle,true),true);
   ActionButton(box,"Block",new Vector2(.30f,.03f),new Vector2(.70f,.20f),()=>ConfirmBlock(battle.ownerId));
  }
- public void Respond(SprintBattleView battle,bool accept){if(acting)return;acting=true;api.Request<SprintBattleView>("/"+battle.id+"/respond",JsonUtility.ToJson(new SprintResponse{accept=accept}),value=>{acting=false;HideInvite();if(accept){var lobby=SprintLobby.Attach(navigation);lobby.OpenBattle(value);}pollAt=0;},error=>{acting=false;if(notice!=null)notice.text=error;});}
+ public void Respond(SprintBattleView battle,bool accept){if(acting)return;acting=true;api.Request<SprintBattleView>("/"+battle.id+"/respond",JsonUtility.ToJson(new SprintResponse{accept=accept}),value=>{acting=false;HideInvite();if(accept)EnterRoom(value,true);pollAt=0;},error=>{acting=false;if(notice!=null)notice.text=error;});}
+ // A live challenge starts in the live room: the two friends meet, say hi with the ready-made words and pictures, then start together.
+ // Not friends (or not live): the challenge opens as before.
+ private readonly HashSet<int> roomed=new HashSet<int>();private readonly HashSet<int> liveWith=new HashSet<int>();
+ private void EnterRoom(SprintBattleView battle,bool lobbyIfNoRoom){
+  roomed.Add(battle.id);
+  var lobby=SprintLobby.Attach(navigation);
+  bool mineOwner=battle.ownerId==account;int other=mineOwner?battle.recipientId:battle.ownerId;string name=mineOwner?battle.recipientName:battle.ownerName;
+  var friend=(settings.friends??new SocialPlayer[0]).FirstOrDefault(p=>p.id==other && p.accepted);
+  if(!battle.live || friend==null || Root()==null){if(lobbyIfNoRoom)lobby.OpenBattle(battle);return;}
+  var game=battle.legs!=null && battle.legs.Length>0?battle.legs.Last().game:"";
+  LiveRoom.Open(navigation,Root(),other,string.IsNullOrEmpty(name)?friend.username:name,()=>lobby.OpenBattle(battle),game);
+ }
+ private void RoomForOwnLiveChallenge(SprintBattleView[] list){
+  liveWith.Clear();
+  foreach(var b in list)if(b.live && !b.done)liveWith.Add(b.ownerId==account?b.recipientId:b.ownerId);
+  if(SprintRuntime.Active || navigation==null || panel!=null || showingInvite!=0 || (LiveRoom.Current!=null && LiveRoom.Current.IsOpen))return;
+  var mine=list.FirstOrDefault(b=>b.live && !b.done && b.invitation=="accepted" && b.ownerId==account && !roomed.Contains(b.id) && (b.legs==null || b.legs.Length==0 || (b.legs.Last().ownerResult==null && b.legs.Last().recipientResult==null)));
+  if(mine!=null)EnterRoom(mine,false);
+ }
  private static void Remove(GameObject value){if(value!=null){value.SetActive(false);CardFaces.DestroyGenerated(value);}}
  private void HideInvite(){if(banner!=null)Remove(banner);banner=null;showingInvite=0;}
  private void Close(){if(panel!=null)Remove(panel);panel=null;content=null;notice=null;}
