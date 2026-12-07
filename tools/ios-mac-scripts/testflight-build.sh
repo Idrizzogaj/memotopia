@@ -7,7 +7,7 @@ set -euo pipefail
 MODE="${1:-all}"
 REPO="$HOME/Projects/memotopia"
 BRANCH="origin/codex/ui-refresh"
-VERSION="2.2.0"
+VERSION="2.2.1"
 BUILD="$(date +%Y%m%d%H)"          # e.g. 2026120209, one per hour
 LASTF="$HOME/Projects/memotopia/ios-build/last-build.txt"
 # Apple refuses a build number that was used before (a second build in the same hour): always go one above the last one.
