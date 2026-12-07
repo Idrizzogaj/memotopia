@@ -66,6 +66,8 @@ public sealed class LiveRoom : MonoBehaviour {
  // The room stays the base while games are played: SessionId is the friend we are in a room with (0 = none). The room is shown again after each game.
  public static int SessionId; public static string SessionName = "";
  public static bool InSession { get { return SessionId != 0; } }
+ public static bool PlayedGame; public static float HiddenAt;   // the room is shown again after a game (or if nothing started within 25 s)
+ public static bool ShouldReturn { get { return InSession && (PlayedGame || Time.unscaledTime - HiddenAt > 25f); } }
  private int waitBattle; private SprintAPI resultApi; private float resultAt;
  private bool leftWhilePlaying, ignoreAccepted; private string lastResult = ""; private float keepAt, startedAt = -100f;
  public static void Resume(ChallengeNavigation navigation, Transform root) {
@@ -90,7 +92,7 @@ public sealed class LiveRoom : MonoBehaviour {
   return b.winner == 0 ? "Last game: a draw" : b.winner == me ? "Last game: you won!" : "Last game: " + friend + " won";
  }
  private void Begin(ChallengeNavigation nav, Transform root, int id, string name, bool resume = false, bool alreadyLeft = false) {
-  Close(); SessionId = id; SessionName = string.IsNullOrEmpty(name) ? "Friend" : name; navigation = nav; friendId = id; friendName = string.IsNullOrEmpty(name) ? "Friend" : name; lastId = 0; first = true; finished = started = ended = false; view = null; shownProposal = ""; pollAt = 0; startedAt = -100f; ignoreAccepted = resume; if (resume) started = true; lastResult = resume ? ResultText(string.IsNullOrEmpty(name) ? "Friend" : name) : "";
+  Close(); PlayedGame = false; SessionId = id; SessionName = string.IsNullOrEmpty(name) ? "Friend" : name; navigation = nav; friendId = id; friendName = string.IsNullOrEmpty(name) ? "Friend" : name; lastId = 0; first = true; finished = started = ended = false; view = null; shownProposal = ""; pollAt = 0; startedAt = -100f; ignoreAccepted = resume; if (resume) started = true; lastResult = resume ? ResultText(string.IsNullOrEmpty(name) ? "Friend" : name) : "";
   waitBattle = 0; var lb = SprintLobby.Latest;
   if (resume && lb != null && !lb.done) { waitBattle = lb.id; lastResult = "Waiting for the result…"; }
   panel = ChainGame.Panel(root, "Live room", Vector2.zero, Vector2.one, Color.white);
@@ -103,7 +105,7 @@ public sealed class LiveRoom : MonoBehaviour {
   messageContent.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.LowerCenter;
   var host = ChainGame.Panel(panel.transform, "Game bar", new Vector2(.05f, .405f), new Vector2(.95f, .51f), Color.clear); proposalHost = host.transform;
   BuildEmotes(); BuildPhrases(); Proposal();
-  if (alreadyLeft) { ended = true; status.text = friendName + " has left the room"; status.color = new Color32(234, 24, 100, 255); SessionId = 0; Proposal(); return; }
+  if (alreadyLeft) { ended = true; status.text = friendName + " has left the room"; status.color = new Color32(234, 24, 100, 255); SessionId = 0; DimTalk(); Proposal(); return; }
   busy = true;
   Action enter = () => api.Request<RoomView>("/" + friendId + "/enter", "{}", v => { busy = false; Apply(v); }, e => { busy = false; Fail(e); });
   // Coming back after a game: carry on in the same room if it is still there, otherwise a new empty one opens.
@@ -129,9 +131,17 @@ public sealed class LiveRoom : MonoBehaviour {
   }
  }
 
+ // The friend has left: words and pictures are greyed out, nothing more can be sent or proposed.
+ private void DimTalk() {
+  if (panel == null) return;
+  foreach (var name in new[] { "Pictures", "Words" }) {
+   var part = panel.transform.Find(name); if (part == null) continue;
+   var group = part.GetComponent<CanvasGroup>(); if (group == null) group = part.gameObject.AddComponent<CanvasGroup>(); group.alpha = .38f; group.interactable = false; group.blocksRaycasts = false;
+  }
+ }
  private void Update() {
   if (panel == null) { KeepAlive(); return; }
-  if (SprintRuntime.Active) { Close(); return; }
+  if (SprintRuntime.Active) { PlayedGame = InSession; Close(); return; }
   if (Input.GetKeyDown(KeyCode.Escape)) { Leave(); return; }
   WaitForResult();
   if (!busy && !ended && Time.unscaledTime >= pollAt) {
@@ -150,6 +160,7 @@ public sealed class LiveRoom : MonoBehaviour {
  }
  // While a game is played the room is not shown, but we stay in it so the friend sees us as present.
  private void KeepAlive() {
+  if (InSession && SprintRuntime.Active) PlayedGame = true;
   if (!InSession || busy || leftWhilePlaying || Time.unscaledTime < keepAt) return;
   keepAt = Time.unscaledTime + 4f; busy = true; int id = SessionId;
   api.Request<RoomView>("/" + id, null, v => { busy = false; if (v != null && v.leftBy != 0 && v.leftBy != v.me && InSession) leftWhilePlaying = true; }, error => { busy = false; });
@@ -163,7 +174,7 @@ public sealed class LiveRoom : MonoBehaviour {
 
  private void Apply(RoomView v) {
   if (panel == null || v == null) return; view = v;
-  if (v.leftBy != 0 && v.leftBy != v.me) { ended = true; status.text = friendName + " has left the room"; status.color = new Color32(234, 24, 100, 255); SessionId = 0; }
+  if (v.leftBy != 0 && v.leftBy != v.me) { ended = true; status.text = friendName + " has left the room"; status.color = new Color32(234, 24, 100, 255); SessionId = 0; DimTalk(); }
   else status.text = v.otherPresent ? friendName + " is here" : "Waiting for " + friendName + "…";
   if (!ended) status.color = v.otherPresent ? (Color)new Color32(46, 150, 90, 255) : Muted;
   foreach (var m in v.messages ?? new RoomMessage[0]) { if (m.id <= lastId) continue; lastId = m.id; AddMessage(m); }
@@ -198,7 +209,7 @@ public sealed class LiveRoom : MonoBehaviour {
    if (here || ended) { var go = SprintUi.Button(proposalHost, ended ? "Open the challenge" : "Start the challenge", new Vector2(.08f, 0), new Vector2(.92f, .55f), StartBattle); go.image.color = TrainingHubLayout.MemoryTone; foreach (var l in go.GetComponentsInChildren<Text>()) l.color = Color.white; }
    return;
   }
-  if (ended) { ChainGame.Label(proposalHost, friendName + " has left the room. Tap the arrow to go back.", Vector2.zero, Vector2.one, 26, Muted); return; }
+  if (ended) { ChainGame.Label(proposalHost, "Tap the arrow to go back.", Vector2.zero, Vector2.one, 26, Muted); return; }
   if (has && p.state == "pending" && p.from != me) {
    ChainGame.Label(proposalHost, friendName + " wants to play " + p.game, new Vector2(0, .5f), Vector2.one, 28, ChainGame.Ink).fontStyle = FontStyle.Bold;
    var yes = SprintUi.Button(proposalHost, "Play", new Vector2(.12f, 0), new Vector2(.48f, .46f), () => Respond(true)); yes.image.color = TrainingHubLayout.MemoryTone; foreach (var l in yes.GetComponentsInChildren<Text>()) l.color = Color.white;
@@ -232,7 +243,7 @@ public sealed class LiveRoom : MonoBehaviour {
  private void Propose(string game) { lastResult = ""; api.Request<RoomView>("/" + friendId + "/propose", JsonUtility.ToJson(new RoomPropose { game = game }), v => { pollAt = 0; Apply(v); }, Fail); }
  private void Respond(bool accept) { api.Request<RoomView>("/" + friendId + "/respond", JsonUtility.ToJson(new RoomRespond { accept = accept }), v => { pollAt = 0; Apply(v); }, Fail); }
 
- private void StartBattle() { var go = onStart; onStart = null; Close(); if (go != null) go(); }
+ private void StartBattle() { var go = onStart; onStart = null; Close(); HiddenAt = float.MaxValue; if (go != null) go(); }   // the challenge screen is shown now: no timeout
 
  private void StartGame(string game) {
   var navigationRef = navigation; int id = friendId; string name = friendName; Close();
@@ -247,6 +258,6 @@ public sealed class LiveRoom : MonoBehaviour {
   if (announce) api.Request<RoomView>("/" + id + "/leave", "{}", v => { }, error => { });
   Close();
  }
- public void Close() { CloseChooser(); if (panel != null) { panel.SetActive(false); Destroy(panel); } panel = null; messageContent = proposalHost = null; busy = false; }
+ public void Close() { HiddenAt = Time.unscaledTime; CloseChooser(); if (panel != null) { panel.SetActive(false); Destroy(panel); } panel = null; messageContent = proposalHost = null; busy = false; }
  void OnDestroy() { if (Current == this) Current = null; }
 }

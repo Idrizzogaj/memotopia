@@ -53,7 +53,7 @@ public sealed class LiveChallenges : MonoBehaviour {
  private float resumeAt;
  // After a game the room is shown again, as long as both are still in it.
  private void ResumeRoom(){
-  if(!LiveRoom.InSession || SprintRuntime.Active || Time.unscaledTime<resumeAt || (LiveRoom.Current!=null && LiveRoom.Current.IsOpen))return;
+  if(!LiveRoom.ShouldReturn || SprintRuntime.Active || Time.unscaledTime<resumeAt || (LiveRoom.Current!=null && LiveRoom.Current.IsOpen))return;
   if(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name!=SceneName.s_gameMenu)return;
   var nav=FindObjectOfType<ChallengeNavigation>();if(nav==null)return;
   resumeAt=Time.unscaledTime+1.5f;SprintLobby.Attach(nav);navigation=nav;

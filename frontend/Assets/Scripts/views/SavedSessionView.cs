@@ -128,7 +128,7 @@ public sealed class SavedSessionView : MonoBehaviour
         StartupTip.Begin();
         var overlay = StartupOverlay.Ensure();
         var root = overlay.gameObject;
-        var view = root.GetComponent<SavedSessionView>() ?? root.AddComponent<SavedSessionView>();
+        var view = root.GetComponent<SavedSessionView>(); if (view == null) view = root.AddComponent<SavedSessionView>();
         view.overlay = overlay;
         if (view.status == null)
         {
