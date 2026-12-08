@@ -176,7 +176,7 @@ public sealed class LiveRoom : MonoBehaviour {
  private void Apply(RoomView v) {
   if (panel == null || v == null) return; view = v;
   if (v.leftBy != 0 && v.leftBy != v.me) { ended = true; status.text = friendName + " has left the room"; status.color = new Color32(234, 24, 100, 255); SessionId = 0; DimTalk(); }
-  else status.text = v.otherPresent ? friendName + " is here" : "Waiting for " + friendName + "…";
+  else status.text = v.otherPresent ? friendName + " is here" : friendName + " is not here yet - you can wait";
   if (!ended) status.color = v.otherPresent ? (Color)new Color32(46, 150, 90, 255) : Muted;
   foreach (var m in v.messages ?? new RoomMessage[0]) { if (m.id <= lastId) continue; lastId = m.id; AddMessage(m); }
   var p = v.proposal;
