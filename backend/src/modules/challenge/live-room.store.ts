@@ -55,7 +55,11 @@ export class LiveRoomStore {
             // The one who left comes straight back while the friend is still in the room: same room again, nothing to tell.
             const other_ = r.a === me ? r.b : r.a;
             const o = r.seen[other_];
-            if (r.leftBy === me && o !== undefined && this.now() - o <= PRESENT_MS) { r.leftBy = 0; r.leftAt = 0; }
+            if (r.leftBy === me && o !== undefined && this.now() - o <= PRESENT_MS) {
+                r.leftBy = 0; r.leftAt = 0;
+                // The game that was accepted before has been played (or abandoned): it must never start again just because someone steps back in.
+                if (r.proposal && r.proposal.state === 'accepted') r.proposal = null;
+            }
             else { this.rooms.delete(k); r = undefined; }
         }
         if (!r) {

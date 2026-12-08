@@ -97,6 +97,15 @@ describe('LiveRoomStore', () => {
         expect(s.view(2, 1).leftBy).toBe(0);
     });
 
+    it('an accepted game does not come back when the leaver steps in again (no restart loop)', () => {
+        s.enter(1, 2); s.enter(2, 1); s.propose(1, 2, 'Pairs'); s.respond(2, 1, true); s.leave(1, 2);
+        t += 2000;
+        s.view(2, 1);
+        const v = s.enter(1, 2);
+        expect(v.proposal).toBeNull();
+        expect(s.view(2, 1).proposal).toBeNull();
+    });
+
     it('sweeps idle rooms after 120 s and 404s', () => {
         s.enter(1, 2); s.enter(3, 4);
         t += 119000;

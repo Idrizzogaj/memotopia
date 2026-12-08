@@ -66,8 +66,10 @@ public sealed class LiveRoom : MonoBehaviour {
  // The room stays the base while games are played: SessionId is the friend we are in a room with (0 = none). The room is shown again after each game.
  public static int SessionId; public static string SessionName = "";
  public static bool InSession { get { return SessionId != 0; } }
- public static bool PlayedGame; public static float HiddenAt;   // the room is shown again after a game (or if nothing started within 25 s)
- public static bool ShouldReturn { get { return InSession && (PlayedGame || Time.unscaledTime - HiddenAt > 25f); } }
+ public static bool PlayedGame; public static float HiddenAt;   // the room is shown again after a game (or a few seconds after it was hidden by something else, e.g. an invitation)
+ // The accepted question has been played (or is stale): it never starts a game again, however often the room is entered. A new question clears it.
+ public static bool Consumed;
+ public static bool ShouldReturn { get { return InSession && (PlayedGame || Time.unscaledTime - HiddenAt > 4f); } }
  private int waitBattle; private SprintAPI resultApi; private float resultAt;
  private bool leftWhilePlaying, ignoreAccepted; private string lastResult = ""; private float keepAt, startedAt = -100f;
  public static void Resume(ChallengeNavigation navigation, Transform root) {
@@ -103,7 +105,7 @@ public sealed class LiveRoom : MonoBehaviour {
   var fitter = messageContent.GetComponent<ContentSizeFitter>(); if (fitter != null) { if (Application.isPlaying) Destroy(fitter); else DestroyImmediate(fitter); }
   var box = (RectTransform)messageContent; box.anchorMin = Vector2.zero; box.anchorMax = Vector2.one; box.pivot = new Vector2(.5f, .5f); box.offsetMin = box.offsetMax = Vector2.zero;
   messageContent.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.LowerCenter;
-  var host = ChainGame.Panel(panel.transform, "Game bar", new Vector2(.05f, .405f), new Vector2(.95f, .51f), Color.clear); proposalHost = host.transform;
+  var host = ChainGame.Panel(panel.transform, "Game bar", new Vector2(.05f, .395f), new Vector2(.95f, .515f), Color.clear); proposalHost = host.transform;
   BuildEmotes(); BuildPhrases(); Proposal();
   if (alreadyLeft) { ended = true; status.text = friendName + " has left the room"; status.color = new Color32(234, 24, 100, 255); SessionId = 0; DimTalk(); Proposal(); return; }
   busy = true;
@@ -141,7 +143,7 @@ public sealed class LiveRoom : MonoBehaviour {
  }
  private void Update() {
   if (panel == null) { KeepAlive(); return; }
-  if (SprintRuntime.Active) { PlayedGame = InSession; Close(); return; }
+  if (SprintRuntime.Active) { PlayedGame = InSession; Consumed = true; Close(); return; }
   if (Input.GetKeyDown(KeyCode.Escape)) { Leave(); return; }
   WaitForResult();
   if (!busy && !ended && Time.unscaledTime >= pollAt) {
@@ -177,11 +179,14 @@ public sealed class LiveRoom : MonoBehaviour {
   else status.text = v.otherPresent ? friendName + " is here" : "Waiting for " + friendName + "…";
   if (!ended) status.color = v.otherPresent ? (Color)new Color32(46, 150, 90, 255) : Muted;
   foreach (var m in v.messages ?? new RoomMessage[0]) { if (m.id <= lastId) continue; lastId = m.id; AddMessage(m); }
-  first = false; Proposal();
   var p = v.proposal;
-  if (p != null && p.state == "pending") { ignoreAccepted = false; started = false; startedAt = -100f; }   // a new question: an old accepted one no longer counts
-  if (p != null && p.state == "accepted" && startedAt < 0f && !ignoreAccepted) startedAt = Time.unscaledTime;
-  if (onStart == null && p != null && p.state == "accepted" && !string.IsNullOrEmpty(p.game) && p.from == v.me && !started) { started = true; StartGame(p.game); }
+  // Seen for the first time when the room is entered: an accepted question that old was played (or abandoned) before, so it must not start the game again.
+  if (first && p != null && p.state == "accepted") Consumed = true;
+  if (p != null && p.state == "pending") { ignoreAccepted = false; started = false; startedAt = -100f; Consumed = false; }   // a new question: an old accepted one no longer counts
+  first = false;
+  if (p != null && p.state == "accepted" && startedAt < 0f && !ignoreAccepted && !Consumed) startedAt = Time.unscaledTime;
+  Proposal();
+  if (onStart == null && p != null && p.state == "accepted" && !string.IsNullOrEmpty(p.game) && p.from == v.me && !started && !Consumed) { started = true; StartGame(p.game); }
  }
 
  private void AddMessage(RoomMessage m) {
@@ -200,7 +205,8 @@ public sealed class LiveRoom : MonoBehaviour {
   if (proposalHost == null) return;
   var p = view == null ? null : view.proposal; bool has = p != null && !string.IsNullOrEmpty(p.game); int me = view == null ? 0 : view.me;
   bool here = view != null && view.otherPresent;
-  string key = onStart != null ? "battle|" + ended + "|" + here : ended + "|" + (has ? p.from + p.game + p.state : "none") + "|" + lastResult; if (key == shownProposal) return; shownProposal = key;
+  bool starting = has && p.state == "accepted" && !Consumed && Time.unscaledTime - startedAt < 30f;   // the game is on its way: no game buttons meanwhile
+  string key = onStart != null ? "battle|" + ended + "|" + here : ended + "|" + (has ? p.from + p.game + p.state : "none") + "|" + lastResult + "|" + starting; if (key == shownProposal) return; shownProposal = key;
   for (int i = proposalHost.childCount - 1; i >= 0; i--) { var old = proposalHost.GetChild(i).gameObject; old.SetActive(false); Destroy(old); }
   if (onStart != null) {   // live challenge: say hi first, then start together
    string head = string.IsNullOrEmpty(battleGame) ? "Live challenge" : "Live challenge · " + battleGame;
@@ -217,16 +223,18 @@ public sealed class LiveRoom : MonoBehaviour {
    foreach (var b in new[] { yes, no }) foreach (var l in b.GetComponentsInChildren<Text>()) { l.resizeTextForBestFit = false; l.fontSize = 24; }
   } else if (has && p.state == "pending") {
    ChainGame.Label(proposalHost, "Waiting for " + friendName + " to answer: " + p.game, Vector2.zero, Vector2.one, 26, ChainGame.Ink);
-  } else if (has && p.state == "accepted" && Time.unscaledTime - startedAt < 20f) {
+  } else if (starting) {
    ChainGame.Label(proposalHost, p.from == me ? "Starting " + p.game + "…" : "Accepted. " + friendName + " is starting " + p.game + "…", Vector2.zero, Vector2.one, 26, ChainGame.Ink);
   } else {
    string hint = has && p.state == "declined" && p.from == me ? friendName + " said no. Pick another game?" : !string.IsNullOrEmpty(lastResult) ? lastResult + (lastResult.EndsWith("…") ? "" : " Another game?") : "Pick a game to play together";
-   ChainGame.Label(proposalHost, hint, new Vector2(0, .52f), Vector2.one, 24, Muted);
-   for (int i = 0; i < RoomTalk.Games.Length; i++) {   // small, discreet buttons: everyone knows the games by now
+   ChainGame.Label(proposalHost, hint, new Vector2(0, .62f), Vector2.one, 24, Muted);
+   const float w = .155f, gap = .05f; float x0 = (1f - (4 * w + 3 * gap)) / 2f;
+   for (int i = 0; i < RoomTalk.Games.Length; i++) {   // square tiles in the games' own colours, like the game cards everywhere else
     string game = RoomTalk.Games[i];
-    var chip = SprintUi.Button(proposalHost, game, new Vector2(i * .25f + .005f, 0), new Vector2(i * .25f + .245f, .46f), () => Propose(game));
+    var chip = SprintUi.Button(proposalHost, game, new Vector2(x0 + i * (w + gap), 0), new Vector2(x0 + i * (w + gap) + w, .54f), () => Propose(game));
     foreach (var l in chip.GetComponentsInChildren<Text>()) { l.resizeTextForBestFit = false; l.fontSize = 24; l.text = ""; }   // the game's own icon instead of its name
-    chip.image.color = TrainingHubLayout.MemoryTone;   // the icons are made for the purple game tiles (white parts)
+    chip.image.sprite = UiArt.Soft(); chip.image.type = Image.Type.Sliced; chip.image.pixelsPerUnitMultiplier = 2.6f;
+    chip.image.color = TrainingHubLayout.GameTone(i);   // Pairs, Boxes, Flash, Chain: same order as the game cards
     var icon = UiArt.IconImage(chip.transform, "memory_" + game.ToLowerInvariant(), new Vector2(.14f, .06f), new Vector2(.86f, .94f));
     if (!icon.enabled) foreach (var l in chip.GetComponentsInChildren<Text>()) l.text = game;   // no icon found: keep the name
    }

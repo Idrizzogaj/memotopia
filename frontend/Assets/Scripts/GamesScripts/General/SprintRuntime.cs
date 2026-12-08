@@ -122,11 +122,18 @@ public sealed class SprintRuntime : MonoBehaviour {
   long start=owner==Battle.ownerId?Battle.legs[LegIndex].ownerStart:Battle.legs[LegIndex].recipientStart;
   long target=Now+(start-Battle.serverTime)-Battle.roundTripMs/2;
   if(Battle.live){
-   // The common server deadline stays fixed while the ready cue is shown.
-   cue.text="Neurons on the ready";long until=Math.Min(target,Now+2000);
-   while(Now<until)yield return null;
+   // One clock for the whole run-up, driven by the common server deadline: "Neurons on the ready", then 3 - 2 - 1 - GO! with a pop on every change.
+   // GO! is said on the cover; the game appears at the same moment.
+   int lastDigit=-1;float popAt=0;
+   while(Now<target){
+    long rem=target-Now;int digit=-1;
+    if(rem>3500)cue.text="Neurons on the ready";else if(rem>500){digit=(int)((rem+499)/1000);cue.text=digit.ToString();}else{digit=0;cue.text="GO!";}
+    if(digit!=lastDigit){lastDigit=digit;popAt=Time.realtimeSinceStartup;}
+    float k=digit>=0?Mathf.Clamp01(1f-(Time.realtimeSinceStartup-popAt)/.4f):0f;cue.rectTransform.localScale=Vector3.one*(1f+.4f*k*k);
+    yield return null;
+   }
+   cue.rectTransform.localScale=Vector3.one;
   }
-  while(Battle.live && Now<target){long rem=target-Now;cue.text=rem<=600?"GO!":Mathf.CeilToInt((rem-600)/1000f).ToString();yield return null;}   // GO! is said on the cover, the game appears at the same moment
   State=new ChallengeSprintState(Game,Battle.tier,target);
   introCover.SetActive(false);
   waitingBack.gameObject.SetActive(false);
@@ -157,7 +164,8 @@ public sealed class SprintRuntime : MonoBehaviour {
   if(connecting && State.Finished){Cancel(true);return;}
   timer.text=Mathf.CeilToInt(remaining/1000f).ToString();
   string announcement=ChallengeSprintRules.Cue(lastRemaining,remaining);lastRemaining=remaining;
-  if(announcement!=null){cue.text=announcement;cueUntil=Time.realtimeSinceStartup+1;}
+  // No text in the middle of the game: "Half time" and "10" are two quick pulses, the last three seconds are three pulses.
+  if(announcement=="Half time!" || announcement=="10!")doublePulseAt=Time.realtimeSinceStartup;
   if(Time.realtimeSinceStartup>cueUntil)cue.text="";
   int own=ChallengeSprintRules.Units(Game,State.Stage,State.Correct);
   if(Battle.live && !progressBusy && Time.unscaledTime>=progressAt){
@@ -170,7 +178,13 @@ public sealed class SprintRuntime : MonoBehaviour {
    },error=>{if(this==null || closed)return;progressBusy=false;SetConnecting(true);},3);
   }
   int gap=own-(Battle.live?liveUnits:ChallengeSprintRules.OpponentAt(opponent,90000-remaining));
-  if(pulse!=null){if(Battle.live && remaining>0 && remaining<=10000 && gap!=0){float breath=.5f+.5f*Mathf.Sin(Time.unscaledTime*Mathf.PI);pulse.color=gap>0?new Color(.1f,.75f,.3f,Mathf.Lerp(.05f,.2f,breath)):new Color(.9f,.15f,.2f,Mathf.Lerp(.05f,.2f,breath));}else pulse.color=Color.clear;}
+  float dt=Time.realtimeSinceStartup-doublePulseAt,dp=Mathf.Max(Mathf.Pow(1f-Mathf.Clamp01(dt/.22f),2f),dt>=.3f?Mathf.Pow(1f-Mathf.Clamp01((dt-.3f)/.22f),2f):0f);
+  if(pulse!=null && dt<.6f && remaining>3000){pulse.color=new Color(.42f,.11f,.88f,.38f*dp);}
+  else if(pulse!=null && remaining>0 && remaining<=3000){   // 3 - 2 - 1: one clear pulse of the whole screen edge-to-edge on every second, so the last three seconds can be felt without reading
+   float since=1f-(remaining%1000)/1000f;if(remaining%1000==0)since=0;float beat=Mathf.Pow(1f-Mathf.Clamp01(since/.6f),2f);
+   pulse.color=new Color(1f,.55f,.1f,.42f*beat);
+  }
+  else if(pulse!=null){if(Battle.live && remaining>0 && remaining<=10000 && gap!=0){float breath=.5f+.5f*Mathf.Sin(Time.unscaledTime*Mathf.PI);pulse.color=gap>0?new Color(.1f,.75f,.3f,Mathf.Lerp(.05f,.2f,breath)):new Color(.9f,.15f,.2f,Mathf.Lerp(.05f,.2f,breath));}else pulse.color=Color.clear;}
   if(paced || Battle.live){float fraction=Mathf.Clamp(gap/20f,-1,1);lead.rectTransform.anchorMin=verticalPace?new Vector2(0,.5f+Mathf.Min(0,fraction)*.5f):new Vector2(.5f+Mathf.Min(0,fraction)*.5f,0);lead.rectTransform.anchorMax=verticalPace?new Vector2(1,.5f+Mathf.Max(0,fraction)*.5f):new Vector2(.5f+Mathf.Max(0,fraction)*.5f,1);lead.color=Color.Lerp(new Color(.65f,.65f,.65f),gap>=0?new Color(.05f,.7f,.25f):new Color(.9f,.1f,.15f),Mathf.Abs(fraction));status.text=gap==0?"Level":gap>0?"Ahead +"+gap:"Behind "+gap;}
   else status.text="Set the pace!";
   if(State.Finished){if(connecting)Cancel(true);else{ending=true;StartCoroutine(Submit());}}
@@ -182,10 +196,14 @@ public sealed class SprintRuntime : MonoBehaviour {
   if(vertical){paceTrack.anchorMin=new Vector2(.98f,.32f);paceTrack.anchorMax=new Vector2(.99f,.78f);paceCentre.anchorMin=new Vector2(-.4f,.497f);paceCentre.anchorMax=new Vector2(1.4f,.503f);label.anchorMin=label.anchorMax=new Vector2(.95f,.55f);label.sizeDelta=new Vector2(330,24);label.anchoredPosition=Vector2.zero;label.localRotation=Quaternion.Euler(0,0,90);status.fontSize=20;status.color=Game=="Flash"?ChainGame.Ink:Color.white;}
   else{paceTrack.anchorMin=new Vector2(.18f,.90f);paceTrack.anchorMax=new Vector2(.82f,.908f);paceCentre.anchorMin=new Vector2(.497f,-.4f);paceCentre.anchorMax=new Vector2(.503f,1.4f);label.localRotation=Quaternion.identity;label.anchorMin=new Vector2(.1f,.86f);label.anchorMax=new Vector2(.9f,.90f);label.offsetMin=label.offsetMax=Vector2.zero;status.fontSize=22;status.color=ChainGame.Ink;}
  }
- private int lastRemaining=90000;
+ private int lastRemaining=90000;private float doublePulseAt=-10f;
  private IEnumerator Submit(){
   if(quitDialog!=null){Destroy(quitDialog);quitDialog=null;}
-  cue.text="BRAINS OUT!";
+  cue.text="BRAINS OUT!";cue.rectTransform.localScale=Vector3.one;
+  // Time is up: the game underneath must stop at once (Flash kept showing its pictures while the result was sent) and is hidden behind a white cover.
+  foreach(var game in FindObjectsOfType<GamesScript>())if(game.gameObject.scene==SceneManager.GetActiveScene()){game.StopAllCoroutines();game.enabled=false;}
+  if(chainGame!=null)chainGame.enabled=false;
+  if(introCover!=null){introCover.SetActive(true);cue.transform.SetAsLastSibling();}
   foreach(var canvas in FindObjectsOfType<Canvas>())if(canvas.gameObject.scene==SceneManager.GetActiveScene()){var group=canvas.GetComponent<CanvasGroup>();if(group==null)group=canvas.gameObject.AddComponent<CanvasGroup>();group.interactable=false;group.blocksRaycasts=false;}
   string payload=JsonUtility.ToJson(new SprintSubmit{legIndex=LegIndex,result=State.Result()});
   PlayerPrefs.SetString("sprint.pending."+owner,JsonUtility.ToJson(Battle)+"\n"+payload);PlayerPrefs.Save();
@@ -282,6 +300,6 @@ public sealed class ResultCover : MonoBehaviour
   }
   bool menu = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "GameMenu";
   bool roomUp = !LiveRoom.ShouldReturn || (LiveRoom.Current != null && LiveRoom.Current.IsOpen);
-  if ((menu && elapsed >= 2.2f && roomUp) || elapsed > 9f) fadeFrom = Time.unscaledTime;
+  if ((menu && elapsed >= 2.2f && roomUp) || elapsed > (LiveRoom.InSession ? 20f : 9f)) fadeFrom = Time.unscaledTime;   // in a room the cover waits for the room, never shows the plain menu in between
  }
 }

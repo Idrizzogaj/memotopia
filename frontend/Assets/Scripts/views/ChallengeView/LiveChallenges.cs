@@ -115,6 +115,7 @@ public sealed class LiveChallenges : MonoBehaviour {
  // After a game the room is shown again, as long as both are still in it.
  private void ResumeRoom(){
   if(!LiveRoom.ShouldReturn || SprintRuntime.Active || Time.unscaledTime<resumeAt || (LiveRoom.Current!=null && LiveRoom.Current.IsOpen))return;
+  if(showingInvite!=0 || panel!=null)return;   // an invitation or the Online list is on screen: the room comes back when it is closed
   if(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name!=SceneName.s_gameMenu)return;
   var nav=FindObjectOfType<ChallengeNavigation>();
   if(nav==null)foreach(var any in Resources.FindObjectsOfTypeAll<ChallengeNavigation>())if(any.gameObject.scene.IsValid()){nav=any;break;}   // also when its screen is not the one shown
