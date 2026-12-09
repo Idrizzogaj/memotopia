@@ -169,7 +169,7 @@ public sealed class SprintRuntime : MonoBehaviour {
   // No text in the middle of the game: "Half time" and "10" are two quick pulses, the last three seconds are three pulses.
   if(announcement=="Half time!")doublePulseAt=Time.realtimeSinceStartup;
   if(Time.realtimeSinceStartup>cueUntil)cue.text="";
-  int own=State.Net;   // every wrong tap costs one point
+  int own=State.NetRaw;   // every wrong tap costs one point, also below zero
   if(own>progressPeak)progressPeak=own;   // the server only accepts rising progress: the friend sees the peak, the final result carries the penalties
   if(Battle.live && !progressBusy && Time.unscaledTime>=progressAt){
    progressAt=Time.unscaledTime+1;progressBusy=true;
