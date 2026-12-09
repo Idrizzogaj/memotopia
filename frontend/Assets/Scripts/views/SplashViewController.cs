@@ -19,6 +19,10 @@ public class SplashViewController : MonoBehaviour
         AsyncOperation load = SceneManager.LoadSceneAsync("LoginScene");
         load.allowSceneActivation = false;
         VideoPlayer film = FindObjectOfType<VideoPlayer>();
+        // The tip is typed while the drop film plays, so the next screen follows soon after the text is done.
+        StartupTip.Reset();
+        StartupTip.Begin();
+        var overlay = StartupOverlay.Ensure(false);
         float waited = 0f;
         while (waited < MaxFilmSeconds)
         {
@@ -27,10 +31,8 @@ public class SplashViewController : MonoBehaviour
             if (finished) break;
             yield return null;
         }
-        // Stay on the yellow end frame and write the tip.
-        StartupTip.Reset();
-        StartupTip.Begin();
-        StartupOverlay.Ensure();
+        // Stay on the yellow end frame until the tip is written.
+        overlay.ShowBackdrop(true);
         float tipWaited = 0f;
         while ((!StartupTip.Typed || load.progress < 0.9f) && tipWaited < MaxTipSeconds)
         {

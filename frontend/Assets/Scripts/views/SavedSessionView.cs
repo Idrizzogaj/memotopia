@@ -43,7 +43,16 @@ public sealed class StartupOverlay : MonoBehaviour
     public RectTransform Root { get { return (RectTransform)transform; } }
     public Text Tip { get; private set; }
 
-    public static StartupOverlay Ensure()
+    private GameObject ground, logo;
+
+    // While the drop film plays in the start scene only the tip is shown (typed over the film); the yellow ground and the logo frame follow when the film ends.
+    public void ShowBackdrop(bool on)
+    {
+        if (ground != null) ground.SetActive(on);
+        if (logo != null) logo.SetActive(on);
+    }
+
+    public static StartupOverlay Ensure(bool backdrop = true)
     {
         if (instance != null) return instance;
         var go = new GameObject("Start-up screen", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -84,8 +93,12 @@ public sealed class StartupOverlay : MonoBehaviour
             }
         }
 
+        instance.ground = ground;
+        instance.logo = go.transform.Find("Logo") != null ? go.transform.Find("Logo").gameObject : null;
         instance.Tip = ChainGame.Label(go.transform, "", new Vector2(.08f, .13f), new Vector2(.92f, .28f), 34, new Color32(24, 24, 24, 255));
         instance.Tip.supportRichText = true;
+        instance.Tip.raycastTarget = false;
+        if (!backdrop) instance.ShowBackdrop(false);
         SceneManager.sceneLoaded += instance.OnSceneLoaded;
         return instance;
     }
