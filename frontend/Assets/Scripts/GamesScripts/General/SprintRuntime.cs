@@ -57,10 +57,10 @@ public sealed class SprintRuntime : MonoBehaviour {
   timer=ChainGame.Label(root.transform,"90",new Vector2(.43f,.91f),new Vector2(.57f,.96f),38,ChainGame.Ink);timer.gameObject.SetActive(Game=="Chain" || Game=="Says");
   status=ChainGame.Label(root.transform,"",new Vector2(.1f,.86f),new Vector2(.9f,.90f),22,ChainGame.Ink);
   cue=ChainGame.Label(root.transform,"",new Vector2(.05f,.40f),new Vector2(.95f,.63f),72,ChainGame.Ink);cue.fontStyle=FontStyle.Bold;
-  var track=ChainGame.Panel(root.transform,"Opponent pace",new Vector2(.18f,.90f),new Vector2(.82f,.908f),new Color(.8f,.8f,.8f));
+  var track=ChainGame.Panel(root.transform,"Opponent pace",new Vector2(.18f,.90f),new Vector2(.82f,.908f),Color.clear);   // the thin bar is gone: the frame and the number show the lead
   paceTrack=(RectTransform)track.transform;
   lead=ChainGame.Panel(track.transform,"Lead",new Vector2(.5f,0),new Vector2(.5f,1),Color.green).GetComponent<Image>();lead.raycastTarget=false;
-  var centre=ChainGame.Panel(track.transform,"Centre",new Vector2(.497f,-.4f),new Vector2(.503f,1.4f),ChainGame.Ink);centre.GetComponent<Image>().raycastTarget=false;track.GetComponent<Image>().raycastTarget=false;
+  var centre=ChainGame.Panel(track.transform,"Centre",new Vector2(.497f,-.4f),new Vector2(.503f,1.4f),Color.clear);centre.GetComponent<Image>().raycastTarget=false;track.GetComponent<Image>().raycastTarget=false;
   paceCentre=(RectTransform)centre.transform;
   introCover=ChainGame.Panel(root.transform,"Original round intro cover",Vector2.zero,Vector2.one,Color.white);cue.transform.SetAsLastSibling();
   retry=SprintUi.Button(root.transform,"Retry",new Vector2(.25f,.20f),new Vector2(.75f,.29f),()=>{retry.gameObject.SetActive(false);if(cancelling)Cancel();else if(State==null)StartCoroutine(Intro());else StartCoroutine(Submit());});retry.gameObject.SetActive(false);
@@ -169,10 +169,11 @@ public sealed class SprintRuntime : MonoBehaviour {
   // No text in the middle of the game: "Half time" and "10" are two quick pulses, the last three seconds are three pulses.
   if(announcement=="Half time!")doublePulseAt=Time.realtimeSinceStartup;
   if(Time.realtimeSinceStartup>cueUntil)cue.text="";
-  int own=ChallengeSprintRules.Units(Game,State.Stage,State.Correct);
+  int own=State.Net;   // every wrong tap costs one point
+  if(own>progressPeak)progressPeak=own;   // the server only accepts rising progress: the friend sees the peak, the final result carries the penalties
   if(Battle.live && !progressBusy && Time.unscaledTime>=progressAt){
    progressAt=Time.unscaledTime+1;progressBusy=true;
-   api.Request<SprintBattleView>("/"+Battle.id+"/progress",JsonUtility.ToJson(new SprintProgress{legIndex=LegIndex,ms=90000-remaining,units=own}),value=>{
+   api.Request<SprintBattleView>("/"+Battle.id+"/progress",JsonUtility.ToJson(new SprintProgress{legIndex=LegIndex,ms=90000-remaining,units=progressPeak}),value=>{
     if(this==null || closed)return;progressBusy=false;
     if(connecting && State.Remaining(Now)<=0){Cancel(true);return;}
     SetConnecting(false);Battle=value;var leg=value.legs[LegIndex];liveUnits=owner==value.ownerId?leg.recipientUnits:leg.ownerUnits;
@@ -181,13 +182,17 @@ public sealed class SprintRuntime : MonoBehaviour {
   }
   int gap=own-(Battle.live?liveUnits:ChallengeSprintRules.OpponentAt(opponent,90000-remaining));
   float dt=Time.realtimeSinceStartup-doublePulseAt,dp=Mathf.Max(Mathf.Pow(1f-Mathf.Clamp01(dt/.5f),2f),dt>=.65f?Mathf.Pow(1f-Mathf.Clamp01((dt-.65f)/.5f),2f):0f);
-  if(pulse!=null && dt<1.2f && remaining>3000){pulse.color=new Color(.42f,.11f,.88f,.38f*dp);SetFrame(Color.clear);}
-  else if(pulse!=null && remaining>0 && remaining<=3000){SetFrame(Color.clear);   // 3 - 2 - 1: one clear pulse of the whole screen edge-to-edge on every second, so the last three seconds can be felt without reading
+  if(pulse!=null && dt<1.2f && remaining>3000){pulse.color=new Color(.42f,.11f,.88f,.38f*dp);}
+  else if(pulse!=null && remaining>0 && remaining<=3000){   // 3 - 2 - 1: one clear pulse of the whole screen edge-to-edge on every second, so the last three seconds can be felt without reading
    float since=1f-(remaining%1000)/1000f;if(remaining%1000==0)since=0;float beat=Mathf.Pow(1f-Mathf.Clamp01(since/.6f),2f);
    pulse.color=new Color(1f,.55f,.1f,.42f*beat);
   }
-  else if(pulse!=null){if(Battle.live && remaining>0 && remaining<=10000 && gap!=0){float breath=.5f+.5f*Mathf.Sin(Time.unscaledTime*Mathf.PI*.8f);Color tone=gap>0?new Color(0f,.72f,.2f):new Color(.95f,.08f,.12f);pulse.color=new Color(tone.r,tone.g,tone.b,Mathf.Lerp(.05f,.14f,breath));SetFrame(new Color(tone.r,tone.g,tone.b,Mathf.Lerp(.75f,1f,breath)));}else{pulse.color=Color.clear;SetFrame(Color.clear);}}
-  if(paced || Battle.live){float fraction=Mathf.Clamp(gap/20f,-1,1);lead.rectTransform.anchorMin=verticalPace?new Vector2(0,.5f+Mathf.Min(0,fraction)*.5f):new Vector2(.5f+Mathf.Min(0,fraction)*.5f,0);lead.rectTransform.anchorMax=verticalPace?new Vector2(1,.5f+Mathf.Max(0,fraction)*.5f):new Vector2(.5f+Mathf.Max(0,fraction)*.5f,1);lead.color=Color.Lerp(new Color(.65f,.65f,.65f),gap>=0?new Color(.05f,.7f,.25f):new Color(.9f,.1f,.15f),Mathf.Abs(fraction));status.text=gap==0?"Level":gap>0?"Ahead +"+gap:"Behind "+gap;}
+  else if(pulse!=null){if(Battle.live && remaining>0 && remaining<=10000 && gap!=0){float breath=.5f+.5f*Mathf.Sin(Time.unscaledTime*Mathf.PI*.8f);Color tone=gap>0?new Color(0f,.72f,.2f):new Color(.95f,.08f,.12f);pulse.color=new Color(tone.r,tone.g,tone.b,Mathf.Lerp(.05f,.14f,breath));}else pulse.color=Color.clear;}
+  // The whole playing area is framed in the lead colour: green ahead, red behind, grey level. The number sits by the clock: +4, −3 or =.
+  leadShown=paced || Battle.live;
+  statusTone=!leadShown?ChainGame.Ink:gap>0?new Color(.05f,.5f,.25f):gap<0?new Color(.78f,.15f,.2f):new Color(.42f,.4f,.5f);
+  SetFrame(!leadShown?Color.clear:gap>0?new Color(.13f,.72f,.38f,.92f):gap<0?new Color(.9f,.24f,.3f,.92f):new Color(.66f,.64f,.74f,.8f));   // sharp but not harsh: clear, slightly softened tones
+  if(paced || Battle.live){float fraction=Mathf.Clamp(gap/20f,-1,1);lead.rectTransform.anchorMin=verticalPace?new Vector2(0,.5f+Mathf.Min(0,fraction)*.5f):new Vector2(.5f+Mathf.Min(0,fraction)*.5f,0);lead.rectTransform.anchorMax=verticalPace?new Vector2(1,.5f+Mathf.Max(0,fraction)*.5f):new Vector2(.5f+Mathf.Max(0,fraction)*.5f,1);lead.color=Color.clear;status.text=gap==0?"=":gap>0?"+"+gap:"−"+(-gap);}
   else status.text="Set the pace!";
   if(State.Finished){if(connecting)Cancel(true);else{ending=true;StartCoroutine(Submit());}}
  }
@@ -195,10 +200,10 @@ public sealed class SprintRuntime : MonoBehaviour {
   if(hud==null || paceTrack==null || status==null)return;var space=(RectTransform)hud.transform;bool vertical=space.rect.height<space.rect.width*1.6f;
   if(vertical!=verticalPace){var a=lead.rectTransform.anchorMin;var b=lead.rectTransform.anchorMax;lead.rectTransform.anchorMin=new Vector2(a.y,a.x);lead.rectTransform.anchorMax=new Vector2(b.y,b.x);verticalPace=vertical;}
   var label=status.rectTransform;
-  if(vertical){paceTrack.anchorMin=new Vector2(.98f,.32f);paceTrack.anchorMax=new Vector2(.99f,.78f);paceCentre.anchorMin=new Vector2(-.4f,.497f);paceCentre.anchorMax=new Vector2(1.4f,.503f);label.anchorMin=label.anchorMax=new Vector2(.95f,.55f);label.sizeDelta=new Vector2(330,24);label.anchoredPosition=Vector2.zero;label.localRotation=Quaternion.Euler(0,0,90);status.fontSize=20;status.color=Game=="Flash"?ChainGame.Ink:Color.white;}
-  else{paceTrack.anchorMin=new Vector2(.18f,.90f);paceTrack.anchorMax=new Vector2(.82f,.908f);paceCentre.anchorMin=new Vector2(.497f,-.4f);paceCentre.anchorMax=new Vector2(.503f,1.4f);label.localRotation=Quaternion.identity;label.anchorMin=new Vector2(.1f,.86f);label.anchorMax=new Vector2(.9f,.90f);label.offsetMin=label.offsetMax=Vector2.zero;status.fontSize=22;status.color=ChainGame.Ink;}
+  if(vertical){paceTrack.anchorMin=new Vector2(.98f,.32f);paceTrack.anchorMax=new Vector2(.99f,.78f);paceCentre.anchorMin=new Vector2(-.4f,.497f);paceCentre.anchorMax=new Vector2(1.4f,.503f);label.anchorMin=label.anchorMax=new Vector2(.95f,.55f);label.sizeDelta=new Vector2(330,24);label.anchoredPosition=Vector2.zero;label.localRotation=Quaternion.Euler(0,0,90);status.fontSize=status.resizeTextMaxSize=leadShown?44:20;status.fontStyle=leadShown?FontStyle.Bold:FontStyle.Normal;status.color=leadShown?statusTone:(Game=="Flash"?ChainGame.Ink:Color.white);}
+  else{paceTrack.anchorMin=new Vector2(.18f,.90f);paceTrack.anchorMax=new Vector2(.82f,.908f);paceCentre.anchorMin=new Vector2(.497f,-.4f);paceCentre.anchorMax=new Vector2(.503f,1.4f);label.localRotation=Quaternion.identity;label.anchorMin=new Vector2(.3f,leadShown?.835f:.86f);label.anchorMax=new Vector2(.7f,leadShown?.905f:.90f);label.offsetMin=label.offsetMax=Vector2.zero;status.fontSize=status.resizeTextMaxSize=leadShown?64:22;status.fontStyle=leadShown?FontStyle.Bold:FontStyle.Normal;status.color=statusTone;}
  }
- private Image[] edges;private void SetFrame(Color c){if(edges!=null)foreach(var e in edges)if(e!=null)e.color=c;}
+ private bool leadShown;private Color statusTone=Color.black;private int progressPeak;private Image[] edges;private void SetFrame(Color c){if(edges!=null)foreach(var e in edges)if(e!=null)e.color=c;}
  private int lastRemaining=90000;private float doublePulseAt=-10f;
  private IEnumerator Submit(){
   if(quitDialog!=null){Destroy(quitDialog);quitDialog=null;}

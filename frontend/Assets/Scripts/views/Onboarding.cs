@@ -32,7 +32,7 @@ public static class Onboarding
             new Step("Challenge a friend", "Play against your friends. You play your part and send it on, if they accept, then they play theirs.", null),
             new Step("Choose a game", "Tap a game to start. Challenges are played with pictures.", "Paris"),
             new Step("Pick someone", "Next you pick a friend, play your round and it is sent on. Your friend answers with Yes or No.", null),
-            new Step("Play live", "Both online? Play live. In the last 10 seconds of a live challenge, the screen pulses green if you are ahead and red if you are behind.", null),
+            new Step("Play live", "Both online? Play live. A green frame around the game shows you are ahead. Red means you are trailing, so speed up your neurons! Grey (=) means level, and the number tells you by how many points. Every wrong tap costs one point, and the last three seconds pulse.", null),
             new Step("Free and Premium", "Free accounts can start 3 challenges a day. Premium gives you unlimited challenges.", null),
             new Step("Who wins?", "The most correct answers wins, and the fastest time breaks a tie. Finished matches are removed after a week.", null) } },
         new Tour { Name = "statistics", Root = m => m.statisticsScreen.transform, Steps = new[] {

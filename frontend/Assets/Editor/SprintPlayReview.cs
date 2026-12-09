@@ -4,6 +4,7 @@ using UnityEngine;
 [InitializeOnLoad] public static class SprintPlayReview {
  static SprintPlayReview(){EditorApplication.playModeStateChanged+=Changed;EditorApplication.update+=Watch;}
  public static void RunSays(){SessionState.SetBool("SprintSaysOnly",true);Run();}
+ public static void RunLiveShots(){SessionState.SetBool("SprintLiveShots",true);RunLive();}
  public static void RunLive(){SessionState.SetBool("SprintLiveOnly",true);Run();}
  public static void Run(){
   SessionState.SetBool("SprintPlayOldOptionsEnabled",EditorSettings.enterPlayModeOptionsEnabled);SessionState.SetInt("SprintPlayOldOptions",(int)EditorSettings.enterPlayModeOptions);

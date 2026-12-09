@@ -120,7 +120,8 @@ public sealed class SprintPlayDriver : MonoBehaviour {
   SprintRuntime.Begin(battle,null);yield return Wait(()=>battle.legs[0].liveStart>0,"Live readiness receipt");
   Check(SprintRuntime.Current.State==null,"Live countdown cannot start gameplay early");now=4000;
   yield return Wait(()=>SprintRuntime.Current!=null && SprintRuntime.Current.Ready,"Live shared start");Check(SprintRuntime.Current.ClockText=="90","Shared start has90seconds");
-  now=5000;yield return new WaitForSecondsRealtime(1.2f);Check(((Text)Field(SprintRuntime.Current,"status")).text=="Behind -2","Live opponent progress reaches the original HUD");
+  now=5000;yield return new WaitForSecondsRealtime(1.2f);Check(((Text)Field(SprintRuntime.Current,"status")).text=="−2","Live opponent progress reaches the original HUD");
+  if(SessionState.GetBool("SprintLiveShots",false)){CaptureReactionLayout("lead-behind");for(int s=0;s<5;s++)SprintRuntime.Current.Solve("shot");yield return new WaitForSecondsRealtime(2f);for(int s=0;s<7;s++)SprintRuntime.Current.Solve("shot");yield return new WaitForSecondsRealtime(2.5f);CaptureReactionLayout("lead-ahead");}
   var liveRuntime=SprintRuntime.Current;networkOffline=true;now=34000;yield return new WaitForSecondsRealtime(1.3f);
   Check(!liveRuntime.Ready && (bool)Field(liveRuntime,"connecting"),"Connection loss blocks input");Check(((GameObject)Field(liveRuntime,"connectionOverlay")).activeSelf,"Large Connecting wifi overlay visible");
   int before=liveRuntime.State.Correct;liveRuntime.Solve("offline input");Check(before==liveRuntime.State.Correct,"No offline progress");

@@ -7,7 +7,7 @@ using UnityEngine.UI;
 // The same tip continues from the start scene into the login scene.
 public static class StartupTip
 {
-    public const float CharsPerSecond = 40f, HoldSeconds = 3f;
+    public const float CharsPerSecond = 40f, HoldSeconds = 1.2f;   // typed out, then at most about a second and a half before the next screen
     public static string Text;
     public static float StartedAt = -1f;
 

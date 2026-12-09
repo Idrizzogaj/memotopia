@@ -64,5 +64,13 @@ public sealed class ChallengeSprintState {
   if(Correct==ChallengeSprintRules.StageSize(Game,Stage)){rounds.Add(lastElapsed-roundStarted);roundStarted=lastElapsed;Stage++;Correct=0;return true;}
   return false;
  }
- public SprintResult Result(){return new SprintResult{completed=Stage,correct=Correct,turns=Turns,errors=Errors,roundMs=rounds.ToArray(),trace=trace.Select(p=>new SprintTrace{ms=p.ms,units=p.units}).ToArray()};}
+ // Every wrong tap costs one point (Pairs has no wrong taps, only flips). The score is the replay cut back by the errors: stage progress itself is untouched,
+ // so the board never gets stuck, and the result stays a valid prefix of the replay for the server (completed/correct/trace/roundMs all agree).
+ public int Total {get{return ChallengeSprintRules.Units(Game,Stage,Correct);}}
+ public int Net {get{return Math.Max(0,Total-(Game=="Pairs"?0:Errors));}}
+ public SprintResult Result(){
+  int left=Net,done=0;while(left>=ChallengeSprintRules.StageSize(Game,done)){left-=ChallengeSprintRules.StageSize(Game,done);done++;}
+  int points=Net;
+  return new SprintResult{completed=done,correct=left,turns=Turns,errors=Errors,roundMs=rounds.Take(done).ToArray(),trace=trace.Take(points).Select(p=>new SprintTrace{ms=p.ms,units=p.units}).ToArray()};
+ }
 }
