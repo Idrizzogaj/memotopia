@@ -28,13 +28,45 @@ public static class GlobalTop100
             var list = result == null || result.statistics == null ? new UserStatistics[0] : result.statistics.Where(s => s != null && s.user != null).ToArray();
             status.gameObject.SetActive(list.Length == 0);
             if (list.Length == 0) { status.text = "No players yet"; return; }
-            for (int i = 0; i < list.Length && i < Shown; i++) Row(scroll.content, list[i], i + 1, owner);
+            for (int i = 0; i < list.Length && i < Shown; i++) Row(scroll.content, list[i], i + 1, owner, menu, overlay);
             int own = System.Array.FindIndex(list, s => s.user.ID == owner);
-            if (own >= Shown) Row(scroll.content, list[own], own + 1, owner);
+            if (own >= Shown) Row(scroll.content, list[own], own + 1, owner, menu, overlay);
         }, error => { if (overlay != null) status.text = "Could not load the list"; });
     }
 
-    static void Row(Transform parent, UserStatistics player, int rank, int owner)
+    // Tapping another player opens a small card with "Visit profile". The profile page lives in the Challenge part of the app,
+    // so the usual Challenge check (free accounts: 3 a day) runs first; if it opens a popup instead, nothing more happens.
+    static void Card(GameObject overlay, MenuNavigation menu, UserStatistics player)
+    {
+        var old = overlay.transform.Find("Profile card"); if (old != null) Object.Destroy(old.gameObject);
+        var dim = ChainGame.Panel(overlay.transform, "Profile card", Vector2.zero, Vector2.one, new Color(0, 0, 0, .45f));
+        var close = dim.AddComponent<Button>(); close.transition = Selectable.Transition.None; close.onClick.AddListener(() => Object.Destroy(dim));
+        var card = ChainGame.Panel(dim.transform, "Card", new Vector2(.08f, .34f), new Vector2(.92f, .66f), Color.white);
+        card.GetComponent<Image>().sprite = UiArt.Soft(); card.GetComponent<Image>().type = Image.Type.Sliced; card.GetComponent<Image>().pixelsPerUnitMultiplier = 3f;
+        var avatar = ChainGame.Panel(card.transform, "Avatar", new Vector2(.05f, .52f), new Vector2(.25f, .92f), Color.white).GetComponent<Image>();
+        avatar.sprite = Resources.Load<Sprite>("Memotopia_UI/AccountAndSettings/" + player.user.Avatar); avatar.preserveAspect = true; avatar.raycastTarget = false; avatar.enabled = avatar.sprite != null;
+        var name = ChainGame.Label(card.transform, player.user.username, new Vector2(.28f, .62f), new Vector2(.95f, .92f), 38, ChainGame.Ink); name.alignment = TextAnchor.MiddleLeft; name.fontStyle = FontStyle.Bold;
+        var xp = ChainGame.Label(card.transform, "Level " + player.level + " · " + player.xp + " xp", new Vector2(.28f, .50f), new Vector2(.95f, .63f), 26, new Color32(120, 120, 135, 255)); xp.alignment = TextAnchor.MiddleLeft;
+        var visit = SprintUi.Button(card.transform, "Visit profile", new Vector2(.06f, .08f), new Vector2(.62f, .40f), () => { Object.Destroy(overlay); menu.StartCoroutine(Visit(menu, player)); });
+        visit.image.color = TrainingHubLayout.MemoryTone;
+        foreach (var label in visit.GetComponentsInChildren<Text>()) label.color = Color.white;
+        SprintUi.Button(card.transform, "Close", new Vector2(.66f, .08f), new Vector2(.94f, .40f), () => Object.Destroy(dim));
+    }
+
+    static System.Collections.IEnumerator Visit(MenuNavigation menu, UserStatistics player)
+    {
+        if (menu.statisticsScreen != null) menu.statisticsScreen.SetActive(false);   // the list was opened from Statistics: leave that screen behind
+        menu.GoToChallenge();
+        float waited = 0f;
+        while (menu != null && !menu.challengeScreen.activeSelf && waited < 12f) { waited += Time.unscaledDeltaTime; yield return null; }
+        if (menu == null || !menu.challengeScreen.activeSelf) yield break;
+        var navigation = menu.GetComponent<ChallengeNavigation>();
+        if (navigation == null) yield break;
+        var user = player.user; if (user.userStatistics == null) user.userStatistics = player;
+        navigation.goToUserProfileScreen(user, false);
+    }
+
+    static void Row(Transform parent, UserStatistics player, int rank, int owner, MenuNavigation menu, GameObject overlay)
     {
         bool mine = player.user.ID == owner;
         // Gold, silver and bronze for the first three places.
@@ -42,7 +74,8 @@ public static class GlobalTop100
         Color rowTone = rank == 1 ? (Color)new Color32(255, 232, 150, 255) : rank == 2 ? (Color)new Color32(228, 232, 242, 255) : rank == 3 ? (Color)new Color32(246, 214, 182, 255) : (Color)new Color32(245, 243, 255, 255);
         Color tone = mine ? (Color)new Color32(214, 198, 255, 255) : rowTone;
         var go = ChainGame.Panel(parent, "Rank " + rank, Vector2.zero, Vector2.one, tone);
-        go.GetComponent<Image>().sprite = UiArt.Soft(); go.GetComponent<Image>().type = Image.Type.Sliced; go.GetComponent<Image>().pixelsPerUnitMultiplier = 3f; go.GetComponent<Image>().raycastTarget = false;
+        go.GetComponent<Image>().sprite = UiArt.Soft(); go.GetComponent<Image>().type = Image.Type.Sliced; go.GetComponent<Image>().pixelsPerUnitMultiplier = 3f; go.GetComponent<Image>().raycastTarget = !mine;
+        if (!mine) { var tap = go.AddComponent<Button>(); tap.transition = Selectable.Transition.None; tap.onClick.AddListener(() => Card(overlay, menu, player)); }
         go.AddComponent<LayoutElement>().preferredHeight = rank == 1 ? 128 : rank <= 3 ? 108 : 92;
         Color ink = mine ? (Color)new Color32(70, 20, 170, 255) : ChainGame.Ink;
         if (rank == 1)
