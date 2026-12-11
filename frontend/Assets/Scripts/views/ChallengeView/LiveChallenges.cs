@@ -115,6 +115,9 @@ public sealed class LiveChallenges : MonoBehaviour {
  // After a game the room is shown again, as long as both are still in it.
  private void ResumeRoom(){
   if(!LiveRoom.ShouldReturn || SprintRuntime.Active || Time.unscaledTime<resumeAt || (LiveRoom.Current!=null && LiveRoom.Current.IsOpen))return;
+  // A dialog that died with the old scene (the game loaded a new one) must not keep the room away; right after a game the room has priority.
+  if(showingInvite!=0 && (banner==null || LiveRoom.PlayedGame))HideInvite();
+  if(panel!=null && LiveRoom.PlayedGame)Close();
   if(showingInvite!=0 || panel!=null)return;   // an invitation or the Online list is on screen: the room comes back when it is closed
   if(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name!=SceneName.s_gameMenu)return;
   var nav=FindObjectOfType<ChallengeNavigation>();
@@ -153,7 +156,7 @@ public sealed class LiveChallenges : MonoBehaviour {
    if(!SprintRuntime.Active && panel==null && navigation!=null && showingInvite==0)ShowInvite(invite);
   },error=>{polling=false;});
  }
- private Transform Root(){return navigation==null?null:navigation.challengeGameScreen.GetComponentInParent<Canvas>().rootCanvas.transform;}
+ private Transform Root(){if(navigation==null || navigation.challengeGameScreen==null)return null;var canvas=navigation.challengeGameScreen.GetComponentInParent<Canvas>();return canvas==null?null:canvas.rootCanvas.transform;}
  private static readonly Color Paper=new Color32(246,243,252,255), Muted=new Color32(102,94,119,255), Danger=new Color32(234,24,100,255);
  private static Button ActionButton(Transform parent,string caption,Vector2 min,Vector2 max,UnityEngine.Events.UnityAction action,bool primary=false,bool danger=false){
   var button=SprintUi.Button(parent,caption,min,max,action);button.image.color=primary?(danger?Danger:TrainingHubLayout.MemoryTone):(Color)new Color32(233,228,242,255);
