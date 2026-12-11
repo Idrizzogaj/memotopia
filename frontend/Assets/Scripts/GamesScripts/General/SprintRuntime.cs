@@ -52,8 +52,9 @@ public sealed class SprintRuntime : MonoBehaviour {
  
   var scaler=root.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(800,1400);
   pulse=ChainGame.Panel(root.transform,"Live pulse",Vector2.zero,Vector2.one,Color.clear).GetComponent<Image>();pulse.raycastTarget=false;pulse.transform.SetAsFirstSibling();
-  edges=new Image[4];var ea=new[]{new Vector2(0,0),new Vector2(0,.975f),new Vector2(0,0),new Vector2(.965f,0)};var eb=new[]{new Vector2(1,.025f),new Vector2(1,1),new Vector2(.035f,1),new Vector2(1,1)};   // sharp coloured frame around the playing area for the last ten seconds
-  for(int i=0;i<4;i++){edges[i]=ChainGame.Panel(pulse.transform,"Frame "+i,ea[i],eb[i],Color.clear).GetComponent<Image>();edges[i].raycastTarget=false;}
+  edges=new Image[1];   // coloured frame around the playing area, rounded on the inside to match the phone's round corners
+  edges[0]=ChainGame.Panel(pulse.transform,"Frame",Vector2.zero,Vector2.one,Color.clear).GetComponent<Image>();edges[0].raycastTarget=false;
+  edges[0].sprite=FrameSprite();edges[0].type=Image.Type.Sliced;
   timer=ChainGame.Label(root.transform,"90",new Vector2(.43f,.91f),new Vector2(.57f,.96f),38,ChainGame.Ink);timer.gameObject.SetActive(Game=="Chain" || Game=="Says");
   status=ChainGame.Label(root.transform,"",new Vector2(.1f,.86f),new Vector2(.9f,.90f),22,ChainGame.Ink);
   cue=ChainGame.Label(root.transform,"",new Vector2(.05f,.40f),new Vector2(.95f,.63f),72,ChainGame.Ink);cue.fontStyle=FontStyle.Bold;
@@ -203,6 +204,18 @@ public sealed class SprintRuntime : MonoBehaviour {
   if(vertical){paceTrack.anchorMin=new Vector2(.98f,.32f);paceTrack.anchorMax=new Vector2(.99f,.78f);paceCentre.anchorMin=new Vector2(-.4f,.497f);paceCentre.anchorMax=new Vector2(1.4f,.503f);label.anchorMin=label.anchorMax=new Vector2(.95f,.55f);label.sizeDelta=new Vector2(330,24);label.anchoredPosition=Vector2.zero;label.localRotation=Quaternion.Euler(0,0,90);status.fontSize=status.resizeTextMaxSize=leadShown?44:20;status.fontStyle=leadShown?FontStyle.Bold:FontStyle.Normal;status.color=leadShown?statusTone:(Game=="Flash"?ChainGame.Ink:Color.white);}
   else{paceTrack.anchorMin=new Vector2(.18f,.90f);paceTrack.anchorMax=new Vector2(.82f,.908f);paceCentre.anchorMin=new Vector2(.497f,-.4f);paceCentre.anchorMax=new Vector2(.503f,1.4f);label.localRotation=Quaternion.identity;label.anchorMin=new Vector2(.3f,leadShown?.835f:.86f);label.anchorMax=new Vector2(.7f,leadShown?.905f:.90f);label.offsetMin=label.offsetMax=Vector2.zero;status.fontSize=status.resizeTextMaxSize=leadShown?64:22;status.fontStyle=leadShown?FontStyle.Bold:FontStyle.Normal;status.color=statusTone;}
  }
+ private static Sprite frameSprite;
+ // A 9-sliced ring: square outside, inner opening with rounded corners (white, tinted by the lead colour).
+ private static Sprite FrameSprite(){
+  if(frameSprite!=null)return frameSprite;
+  const int S=256;const float t=30f,r=70f;var tex=new Texture2D(S,S,TextureFormat.RGBA32,false);var px=new Color32[S*S];float h=S/2f-t;
+  for(int y=0;y<S;y++)for(int x=0;x<S;x++){
+   float qx=Mathf.Abs(x+.5f-S/2f)-(h-r),qy=Mathf.Abs(y+.5f-S/2f)-(h-r);
+   float d=new Vector2(Mathf.Max(qx,0),Mathf.Max(qy,0)).magnitude+Mathf.Min(Mathf.Max(qx,qy),0)-r;
+   px[y*S+x]=new Color32(255,255,255,(byte)(Mathf.Clamp01(d+.5f)*255f));}
+  tex.SetPixels32(px);tex.Apply();tex.wrapMode=TextureWrapMode.Clamp;
+  frameSprite=Sprite.Create(tex,new Rect(0,0,S,S),new Vector2(.5f,.5f),100f,0,SpriteMeshType.FullRect,new Vector4(102,102,102,102));
+  return frameSprite;}
  private bool leadShown;private Color statusTone=Color.black;private int progressPeak;private Image[] edges;private void SetFrame(Color c){if(edges!=null)foreach(var e in edges)if(e!=null)e.color=c;}
  private int lastRemaining=90000;private float doublePulseAt=-10f;
  private IEnumerator Submit(){
