@@ -33,6 +33,34 @@ public sealed class ChainState
     }
 }
 
+// Says and Chain keep their cleared levels on the phone only. After a new install (or another phone) the stars the server already holds
+// for the account are copied back, like Pairs, Boxes and Flash always do. Calls changed() when something came back, so the list can redraw.
+public static class LevelRestore
+{
+    public static void Run(string game, string maskKey, string starsKeyPrefix, Action changed)
+    {
+        if(!Application.isPlaying || GameManager.AchievementUserId<=0)return;
+        int owner=GameManager.AchievementUserId;
+        ProgressSync.Instance.GetLevels(game, ok=>{
+            if(!ok || owner!=GameManager.AchievementUserId)return;
+            var levels=LevelProgress.Get(game);
+            if(levels==null)return;
+            int mask=PlayerPrefs.GetInt(maskKey,0);
+            bool any=false;
+            foreach(var l in levels){
+                if(l==null || l.stars<=0 || l.level<1 || l.level>20)continue;
+                int bit=1<<(l.level-1);
+                if((mask&bit)==0){mask|=bit;any=true;}
+                string starsKey=starsKeyPrefix+l.level;
+                if(PlayerPrefs.GetInt(starsKey,0)<l.stars){PlayerPrefs.SetInt(starsKey,l.stars);any=true;}
+            }
+            if(!any)return;
+            PlayerPrefs.SetInt(maskKey,mask);PlayerPrefs.Save();
+            if(changed!=null)changed();
+        });
+    }
+}
+
 public static class ChainProgress
 {
     private static string Key {get {return "chain.completed.v1."+GameManager.AchievementUserId;}}
@@ -177,6 +205,7 @@ public sealed class ChainGame : GamesScript
         tiles.Clear();
     }
     public void ShowLevels() {
+        LevelRestore.Run("Chain","chain.completed.v1."+GameManager.AchievementUserId,"chain.stars.v1."+GameManager.AchievementUserId+".",()=>{if(this!=null && exactLevels!=null && state==null && originalGame==null)ShowLevels();});
         ClearOriginalGame();
         if(!ShowExactFlashLevels())throw new InvalidOperationException("Missing exact Flash level template.");
     }

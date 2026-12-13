@@ -16,13 +16,20 @@ public class SplashViewController : MonoBehaviour
 
     private IEnumerator Run()
     {
+        VideoPlayer film = FindObjectOfType<VideoPlayer>();
+        StartupTip.Reset();
+        var overlay = StartupOverlay.Ensure(false);
+        // The film needs a moment to show its first frame. The typing (a clock) and the scene loading (which can stall a few frames)
+        // start only when the drop really begins, so the text is written while the logo falls instead of being done before it.
+        float starting = 0f;
+        while (film != null && starting < 1.5f && !(film.isPlaying && film.frame > 0))
+        {
+            starting += Time.unscaledDeltaTime;
+            yield return null;
+        }
+        StartupTip.Begin();
         AsyncOperation load = SceneManager.LoadSceneAsync("LoginScene");
         load.allowSceneActivation = false;
-        VideoPlayer film = FindObjectOfType<VideoPlayer>();
-        // The tip is typed while the drop film plays, so the next screen follows soon after the text is done.
-        StartupTip.Reset();
-        StartupTip.Begin();
-        var overlay = StartupOverlay.Ensure(false);
         float waited = 0f;
         while (waited < MaxFilmSeconds)
         {
