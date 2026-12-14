@@ -216,6 +216,15 @@ public class MenuNavigation : MonoBehaviour
         challengeScreen.SetActive(true);
     }
 
+    // Opens the Challenge area at once, without the daily-limit check (and from any other screen). Used where players only
+    // look at friends and profiles; starting a challenge is still checked where it starts.
+    public void OpenChallengeDirect()
+    {
+        foreach (var other in new[] { statisticsScreen, tipsScreen, videoScreen, accountScreen, paymentScreen, restrictionsPanel })
+            if (other != null) other.SetActive(false);
+        OpenChallengeScreen();
+    }
+
     public void GoToChallenge()
     {
         // The screen only opens after the daily-limit check. Ignore repeat taps while it runs, show the

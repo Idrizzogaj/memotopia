@@ -164,7 +164,12 @@ public static class DailyStreak
         var tt = ChainGame.Label(tipBack.transform, TipOfTheDay(), new Vector2(.05f, .08f), new Vector2(.95f, .7f), 30, new Color32(43, 43, 58, 255)); tt.alignment = TextAnchor.UpperLeft; tt.resizeTextMinSize = 18;
         // buttons
         var play = Pill(card.transform, "Challenge a friend", new Vector2(.06f, .02f), new Vector2(.60f, .11f), new Color32(255, 196, 64, 255), new Color32(43, 43, 58, 255));
-        play.onClick.AddListener(() => { UnityEngine.Object.Destroy(overlay); menu.GoToChallenge(); });
+        play.onClick.AddListener(() => {
+            UnityEngine.Object.Destroy(overlay);
+            menu.OpenChallengeDirect();   // straight to the Challenge page, on the friends (the ones starred as favourites)
+            var navigation = menu.GetComponent<ChallengeNavigation>();
+            if (navigation != null) navigation.GoToChallengeHome();
+        });
         var close = Pill(card.transform, "Close", new Vector2(.64f, .02f), new Vector2(.94f, .11f), new Color32(236, 231, 255, 255), new Color32(43, 43, 58, 255));
         close.onClick.AddListener(() => UnityEngine.Object.Destroy(overlay));
     }

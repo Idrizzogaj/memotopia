@@ -55,15 +55,15 @@ public static class GlobalTop100
 
     static System.Collections.IEnumerator Visit(MenuNavigation menu, UserStatistics player)
     {
-        if (menu.statisticsScreen != null) menu.statisticsScreen.SetActive(false);   // the list was opened from Statistics: leave that screen behind
-        menu.GoToChallenge();
-        float waited = 0f;
-        while (menu != null && !menu.challengeScreen.activeSelf && waited < 12f) { waited += Time.unscaledDeltaTime; yield return null; }
-        if (menu == null || !menu.challengeScreen.activeSelf) yield break;
+        if (menu == null) yield break;
+        menu.OpenChallengeDirect();   // no daily-limit check: the profile is only looked at
+        yield return null;            // let the Challenge screen switch on first
+        if (menu == null) yield break;
         var navigation = menu.GetComponent<ChallengeNavigation>();
         if (navigation == null) yield break;
         var user = player.user; if (user.userStatistics == null) user.userStatistics = player;
-        navigation.goToUserProfileScreen(user, false);
+        try { navigation.goToUserProfileScreen(user, false); }
+        catch (System.Exception problem) { Debug.LogWarning("Visit profile failed: " + problem.Message); navigation.GoToChallengeHome(); }
     }
 
     static void Row(Transform parent, UserStatistics player, int rank, int owner, MenuNavigation menu, GameObject overlay)
