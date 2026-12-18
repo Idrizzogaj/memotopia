@@ -287,11 +287,13 @@ public class PairsManager : GamesScript, IGameable
 
     private static void SprintRetire(Button button)
     {
-        button.image.color = Color.white;
-        var colors = button.colors;
-        colors.disabledColor = new Color(1f, 1f, 1f, .22f);
-        button.colors = colors;
+        // A found pair disappears completely; its slot stays empty so the other cards do not move.
         button.interactable = false;
+        var group = button.gameObject.GetComponent<CanvasGroup>();
+        if (group == null) group = button.gameObject.AddComponent<CanvasGroup>();
+        group.alpha = 0f;
+        group.blocksRaycasts = false;
+        group.interactable = false;
     }
 
     private IEnumerator Wait500MillisecondToReturn()

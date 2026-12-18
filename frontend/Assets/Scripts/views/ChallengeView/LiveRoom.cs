@@ -19,10 +19,12 @@ using UnityEngine.UI;
 public static class RoomTalk {
  public static readonly string[] Phrases = { "Hi!", "Ready?", "Let's play!", "Good luck!", "One moment…", "Again?", "Nice one!", "GG", "Brain on!", "Neurons ready!", "Pick a game!", "Close one!", "Well played!", "Rematch?" };
  public static readonly string[] Games = { "Pairs", "Boxes", "Flash", "Chain" };
- // Memotopia's own pictures that move. The number is what is sent to the server (0-9).
+ // Memotopia's own pictures that move. The number is what is sent to the server (0-17).
  static readonly string[] EmotePaths = { "ImagesWithoutBackground/Artboard-28", "ImagesWithoutBackground/Artboard-76", "ImagesWithoutBackground/Artboard-30", "ImagesWithoutBackground/Artboard-90", "ImagesWithoutBackground/Artboard-94",
-  "ImagesWithoutBackground/Artboard-98", "ImagesWithoutBackground/Artboard-13", "ImagesWithoutBackground/Artboard-51", "UiArt/emoji_crown", "UiArt/emoji_heart" };
- public static readonly string[] EmoteNames = { "Dumbbell", "Bulb", "Hourglass", "Ball", "Bell", "Balloon", "Cat", "Cherries", "Crown", "Heart" };
+  "ImagesWithoutBackground/Artboard-98", "ImagesWithoutBackground/Artboard-13", "ImagesWithoutBackground/Artboard-51", "UiArt/emoji_crown", "UiArt/emoji_heart",
+  "UiArt/emoji_smile", "UiArt/emoji_upside_down", "UiArt/emoji_blow_kiss", "UiArt/emoji_wink", "UiArt/emoji_heart_eyes", "UiArt/emoji_cool", "UiArt/emoji_cry", "UiArt/emoji_sleepy" };
+ public static readonly string[] EmoteNames = { "Dumbbell", "Bulb", "Hourglass", "Ball", "Bell", "Balloon", "Cat", "Cherries", "Crown", "Heart",
+  "Smile", "Upside down", "Blowing a kiss", "Wink", "Heart eyes", "Cool", "Crying", "Sleepy" };
  public static int EmoteCount { get { return EmotePaths.Length; } }
  public static Sprite EmoteSprite(int code) { return code >= 0 && code < EmotePaths.Length ? Resources.Load<Sprite>(EmotePaths[code]) : null; }
  public static string Phrase(int code) { return code >= 0 && code < Phrases.Length ? Phrases[code] : ""; }
@@ -46,6 +48,14 @@ public sealed class EmoteAnim : MonoBehaviour {
    case 6: turn = 12f * Mathf.Sin(t * 10f); scale = Vector3.one * (1f + .03f * Mathf.Sin(t * 5f)); break;                           // cat wiggles
    case 7: move.y = Mathf.Abs(Mathf.Sin(t * 8f)) * 20f; scale = new Vector3(1f + .05f * w, 1f - .06f * w, 1f); break;              // cherries bounce
    case 8: scale = new Vector3(Mathf.Cos(t * 3f), 1f + .05f * Mathf.Sin(t * 6f), 1f); tint = Color.Lerp(Color.white, new Color(1f, .96f, .75f), (Mathf.Sin(t * 8f) + 1f) * .25f); break; // crown spins
+   case 10: move.y = Mathf.Abs(Mathf.Sin(t * 4f)) * 10f; scale = Vector3.one * (1f + .05f * w); break;                               // smile bobs
+   case 11: turn = 9f * Mathf.Sin(t * 2.4f); move.y = 6f * Mathf.Sin(t * 4.8f); break;                                              // upside-down face rocks
+   case 12: { float p = Mathf.Repeat(t, 1.6f); move.y = Mathf.Sin(Mathf.Clamp01(p / 1.1f) * Mathf.PI) * 18f; scale = Vector3.one * (1f + .08f * Mathf.Sin(Mathf.Clamp01(p / 1.1f) * Mathf.PI)); break; } // sends a kiss
+   case 13: turn = 7f * Mathf.Sin(t * 5f); scale = Vector3.one * (1f + .04f * Mathf.Abs(w)); break;                                  // wink tilts
+   case 14: scale = Vector3.one * (1f + .12f * Mathf.Pow(Mathf.Abs(Mathf.Sin(t * 5f)), 4f)); break;                                 // heart eyes pulse
+   case 15: move.y = 8f * Mathf.Sin(t * 3f); turn = 5f * Mathf.Sin(t * 3f); break;                                                  // cool nods
+   case 16: move.y = 5f * Mathf.Sin(t * 14f); scale = new Vector3(1f, 1f + .03f * Mathf.Sin(t * 7f), 1f); break;                    // crying shakes
+   case 17: scale = Vector3.one * (1f + .07f * Mathf.Sin(t * 1.8f)); move.y = 4f * Mathf.Sin(t * 1.8f); break;                      // sleepy breathes
    default: scale = Vector3.one * (1f + .16f * Mathf.Pow(Mathf.Abs(Mathf.Sin(t * 4f)), 6f)); break;                                // heart beats
   }
   rt.anchoredPosition = move; rt.localScale = scale; rt.localRotation = Quaternion.Euler(0, 0, turn); if (image != null) image.color = tint;
@@ -115,10 +125,13 @@ public sealed class LiveRoom : MonoBehaviour {
  }
 
  private void BuildEmotes() {
-  var area = ChainGame.Panel(panel.transform, "Pictures", new Vector2(.03f, .04f), new Vector2(.47f, .39f), Color.clear).transform;
+  // 18 pictures, two per row, in a list that scrolls up and down.
+  var content = SprintUi.Scroll(panel.transform, "Pictures", new Vector2(.03f, .04f), new Vector2(.47f, .39f)).content;
+  Transform area = null;
   for (int i = 0; i < RoomTalk.EmoteCount; i++) {
-   int code = i, col = i % 2, row = i / 2;
-   var cell = ChainGame.Panel(area, "Picture " + RoomTalk.EmoteNames[i], new Vector2(col * .5f + .01f, 1f - (row + 1) * .2f + .01f), new Vector2((col + 1) * .5f - .01f, 1f - row * .2f - .01f), Paper);
+   int code = i, col = i % 2;
+   if (col == 0) { var line = ChainGame.Panel(content, "Picture row", Vector2.zero, Vector2.one, Color.clear); line.GetComponent<Image>().raycastTarget = false; line.AddComponent<LayoutElement>().preferredHeight = 118; area = line.transform; }
+   var cell = ChainGame.Panel(area, "Picture " + RoomTalk.EmoteNames[i], new Vector2(col * .5f + .01f, .01f), new Vector2((col + 1) * .5f - .01f, .99f), Paper);
    SprintUi.Edges(cell.GetComponent<Image>()); cell.GetComponent<Image>().sprite = SprintUi.Pill(); cell.GetComponent<Image>().pixelsPerUnitMultiplier = .9f;
    var button = cell.AddComponent<Button>(); button.targetGraphic = cell.GetComponent<Image>(); button.transition = Selectable.Transition.None; button.onClick.AddListener(() => Say("emoji", code));
    var picture = ChainGame.Panel(cell.transform, "Moving picture", new Vector2(.04f, .04f), new Vector2(.96f, .96f), Color.white);

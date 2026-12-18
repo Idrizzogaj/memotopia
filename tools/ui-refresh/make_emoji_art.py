@@ -112,6 +112,84 @@ def elephant():
     ell(d, (184, 184, 194, 196), (255, 255, 255, 255)); ell(d, (310, 184, 320, 196), (255, 255, 255, 255))
     return fin(im)
 
+MOUTH = (120, 40, 60, 255)
+BLUSH = (255, 140, 140, 150)
+WHITE = (255, 255, 255, 255)
+
+def heart_at(d, cx, cy, s, fill=RED, edge=RED_E):
+    r = s * .27
+    for ox in (-s * .24, s * .24):
+        d.ellipse(box(cx + ox - r, cy - s * .18 - r, cx + ox + r, cy - s * .18 + r), fill=fill)
+    d.polygon(k([(cx - s * .49, cy - s * .08), (cx + s * .49, cy - s * .08), (cx, cy + s * .5)]), fill=fill)
+    d.ellipse(box(cx - s * .38, cy - s * .36, cx - s * .2, cy - s * .18), fill=(255, 190, 200, 255))
+
+def cheeks(d):
+    for cx in (110, 402):
+        d.ellipse(box(cx - 40, 290, cx + 40, 340), fill=BLUSH)
+
+def smile():
+    im, d = face_base()
+    for cx in (176, 336): ell(d, (cx - 26, 150, cx + 26, 240), INK)
+    for cx in (176, 336): ell(d, (cx - 9, 164, cx + 7, 184), WHITE)
+    arc(d, (120, 190, 392, 410), 25, 155, INK, 18); cheeks(d)
+    return fin(im)
+
+def upside_down():
+    return smile().rotate(180)
+
+def wink():
+    im, d = face_base()
+    ell(d, (150, 150, 202, 240), INK); ell(d, (162, 164, 178, 184), WHITE)
+    arc(d, (306, 170, 386, 250), 200, 340, INK, 18)
+    arc(d, (120, 190, 392, 410), 25, 155, INK, 18); cheeks(d)
+    return fin(im)
+
+def blow_kiss():
+    im, d = face_base()
+    ell(d, (150, 150, 202, 240), INK); ell(d, (162, 164, 178, 184), WHITE)
+    arc(d, (306, 170, 386, 250), 200, 340, INK, 18)
+    d.ellipse(box(222, 312, 282, 376), fill=(235, 90, 110, 255), outline=(180, 40, 60, 255), width=6 * S)
+    for cx in (110, 360): d.ellipse(box(cx - 40, 290, cx + 40, 340), fill=BLUSH)
+    heart_at(d, 392, 372, 130)
+    return fin(im)
+
+def heart_eyes():
+    im, d = face_base()
+    heart_at(d, 176, 196, 96); heart_at(d, 336, 196, 96)
+    d.pieslice(box(150, 250, 362, 430), 0, 180, fill=MOUTH)
+    d.pieslice(box(196, 360, 316, 430), 0, 180, fill=(240, 110, 120, 255))
+    cheeks(d)
+    return fin(im)
+
+def cool():
+    im, d = face_base()
+    d.rounded_rectangle(box(100, 150, 236, 240), 34 * S, fill=INK)
+    d.rounded_rectangle(box(276, 150, 412, 240), 34 * S, fill=INK)
+    line(d, [(236, 178), (276, 178)], INK, 12); line(d, [(100, 172), (50, 150)], INK, 12); line(d, [(412, 172), (462, 150)], INK, 12)
+    for x in (122, 298): line(d, [(x, 170), (x + 38, 170)], (255, 255, 255, 170), 8)
+    arc(d, (130, 230, 382, 400), 25, 155, INK, 18)
+    return fin(im)
+
+def cry():
+    im, d = face_base()
+    BLUE, BLUE_E = (120, 195, 255, 255), (60, 130, 215, 255)
+    arc(d, (130, 160, 222, 240), 200, 340, INK, 16); arc(d, (290, 160, 382, 240), 200, 340, INK, 16)
+    arc(d, (170, 330, 342, 450), 200, 340, INK, 18)
+    for cx in (176, 336):
+        d.polygon(k([(cx, 236), (cx - 26, 292), (cx + 26, 292)]), fill=BLUE)
+        d.ellipse(box(cx - 26, 268, cx + 26, 322), fill=BLUE, outline=BLUE_E, width=5 * S)
+    line(d, [(176, 322), (176, 420)], BLUE, 22); line(d, [(336, 322), (336, 420)], BLUE, 22)
+    return fin(im)
+
+def sleepy():
+    im, d = face_base()
+    arc(d, (120, 190, 232, 260), 20, 160, INK, 16); arc(d, (280, 190, 392, 260), 20, 160, INK, 16)
+    ell(d, (226, 320, 286, 380), MOUTH)
+    Z = (96, 120, 214, 255)
+    for x, y, s in ((372, 88, 44), (420, 40, 30)):
+        line(d, [(x, y), (x + s, y), (x, y + s), (x + s, y + s)], Z, 10)
+    return fin(im)
+
 def reuse(src, name):
     im = Image.open(D + src).convert('RGBA'); bb = im.getbbox(); im = im.crop(bb)
     side = max(im.size); out = Image.new('RGBA', (N, N), (0, 0, 0, 0))
@@ -126,7 +204,11 @@ def meta(name):
 ART = [('emoji_brain_smile', lambda: brain(face=True)), ('emoji_brain_spark', lambda: brain(sparks=True)), ('emoji_elephant', elephant),
        ('emoji_bulb', bulb), ('emoji_flame', lambda: reuse('streak_flame.png', 'f')), ('emoji_crown', lambda: reuse('rank_crown.png', 'c')),
        ('emoji_thumb', thumb), ('emoji_heart', heart), ('emoji_laugh', laugh), ('emoji_wow', wow)]
-sheet = Image.new('RGBA', (5 * 200, 2 * 200), (245, 242, 252, 255))
+ART += [('emoji_smile', smile), ('emoji_upside_down', upside_down), ('emoji_blow_kiss', blow_kiss), ('emoji_wink', wink),
+        ('emoji_heart_eyes', heart_eyes), ('emoji_cool', cool), ('emoji_cry', cry), ('emoji_sleepy', sleepy)]
+import sys
+if len(sys.argv) > 1: ART = [a for a in ART if a[0] in sys.argv[1:]]   # draw only the named emojis
+sheet = Image.new('RGBA', (5 * 200, ((len(ART) + 4) // 5) * 200), (245, 242, 252, 255))
 for i, (name, make) in enumerate(ART):
     im = make(); im.save(D + name + '.png')
     if not os.path.exists(D + name + '.png.meta'): meta(name + '.png')

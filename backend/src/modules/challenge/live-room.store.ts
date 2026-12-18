@@ -8,7 +8,7 @@ export const LEFT_MS = 20000;
 export const MAX_MESSAGES = 30;
 export const MAX_ROOMS = 5000;
 export const PHRASE_MAX = 13;
-export const EMOJI_MAX = 9;
+export const EMOJI_MAX = 17;
 
 interface Message { id: number; from: number; kind: 'phrase' | 'emoji'; code: number; at: number }
 interface Proposal { from: number; game: string; state: 'pending' | 'accepted' | 'declined'; at: number }
