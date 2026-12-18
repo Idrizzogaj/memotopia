@@ -109,6 +109,7 @@ public class MemorySettingsPanel : MonoBehaviour
                 var url = r[2];
                 Bar(r[0], r[1], new Color32(236, 244, 250, 255), () => UrlOpener.Open(url));
             }
+        var version = Text("Memotopia · " + AppVersion.Label, 26, 60); version.color = Muted; version.alignment = TextAnchor.MiddleCenter;
         Canvas.ForceUpdateCanvases();
         content.anchoredPosition = new Vector2(content.anchoredPosition.x, keep);
     }

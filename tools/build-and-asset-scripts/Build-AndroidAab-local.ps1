@@ -1,6 +1,7 @@
 param(
     [string]$UnityEditor = 'C:\Users\IdrZog_MEM\UnityEditors\2022.3.62f2\Editor\Unity.exe',
-    [int]$VersionCode = 2
+    [int]$VersionCode = 2,
+    [string]$VersionName = '2.2.4'
 )
 $ErrorActionPreference = 'Stop'
 $project = 'C:\Users\IdrZog_MEM\MemotopiaAndroidBuild\Project'
@@ -17,6 +18,7 @@ $env:MEMOTOPIA_ANDROID_KEYSTORE_PATH = Join-Path $signingFolder 'memotopia-uploa
 $env:MEMOTOPIA_CREDENTIALS_FILE = $credentialsFile
 $env:MEMOTOPIA_AAB_OUTPUT = $output
 $env:MEMOTOPIA_VERSION_CODE = [string]$VersionCode
+$env:MEMOTOPIA_VERSION_NAME = $VersionName
 try {
     $arguments = @('-batchmode','-nographics','-quit','-accept-apiupdate','-buildTarget','Android',
         '-projectPath',('"' + $project + '"'),'-executeMethod','MemotopiaPlayBuild.Build',
@@ -26,7 +28,7 @@ try {
     if (!(Test-Path -LiteralPath $output)) { throw 'Unity exited without creating the AAB.' }
     Write-Output "BUILD_OUTPUT=$output"
 } finally {
-    foreach ($name in @('MEMOTOPIA_ANDROID_KEYSTORE_PATH','MEMOTOPIA_CREDENTIALS_FILE','MEMOTOPIA_AAB_OUTPUT','MEMOTOPIA_VERSION_CODE')) {
+    foreach ($name in @('MEMOTOPIA_ANDROID_KEYSTORE_PATH','MEMOTOPIA_CREDENTIALS_FILE','MEMOTOPIA_AAB_OUTPUT','MEMOTOPIA_VERSION_CODE','MEMOTOPIA_VERSION_NAME')) {
         [Environment]::SetEnvironmentVariable($name, $null, 'Process')
     }
 }
