@@ -32,10 +32,13 @@ export class SprintService {
         return this.connection.transaction(async manager=>{
             await this.social.lock(manager,user,body.recipientId);await this.social.allowed(manager,user,body.recipientId);
             // Per sender and per pair limits are protected by the same database locks as blocking.
-            const pending=await manager.query(`SELECT id FROM sprint_battle WHERE (("ownerId"=$1 AND "recipientId"=$2) OR ("ownerId"=$2 AND "recipientId"=$1)) AND state->>'done'='false' AND state->>'invitation'='pending' AND (state->>'invitationExpires')::bigint>$3 ORDER BY id DESC LIMIT 1`,[user,body.recipientId,Date.now()]);
-            if(pending.length)return manager.getRepository(SprintBattle).findOne(pending[0].id);
-            const active=await manager.query(`SELECT id FROM sprint_battle WHERE (("ownerId"=$1 AND "recipientId"=$2) OR ("ownerId"=$2 AND "recipientId"=$1)) AND state->>'done'='false' AND state->>'invitation'='accepted' ORDER BY id DESC LIMIT 1`,[user,body.recipientId]);
-            if(active.length)return manager.getRepository(SprintBattle).findOne(active[0].id);
+            // Several open challenges per pair: one per game, at most 3 against other players and 5 against friends.
+            const open=await manager.query(`SELECT id,state->'legs'->0->>'game' AS game FROM sprint_battle WHERE (("ownerId"=$1 AND "recipientId"=$2) OR ("ownerId"=$2 AND "recipientId"=$1)) AND state->>'done'='false' AND ((state->>'invitation'='pending' AND (state->>'invitationExpires')::bigint>$3) OR state->>'invitation'='accepted') ORDER BY id DESC`,[user,body.recipientId,Date.now()]);
+            const same=open.find((b:{id:number;game:string})=>b.game===body.game);
+            if(same)return manager.getRepository(SprintBattle).findOne(same.id);
+            const friends=(await manager.query(`SELECT 1 FROM player_friend f WHERE f.accepted AND f."lowId"=LEAST($1::int,$2::int) AND f."highId"=GREATEST($1::int,$2::int)`,[user,body.recipientId])).length>0;
+            const cap=friends?5:3;
+            if(open.length>=cap)throw new ConflictException(`You already have ${cap} open challenges with this player. Finish one first.`);
             // Completed/declined/withdrawn invitations must never lock out a rematch.
             // Keep the sender rate limit, but only charge it for genuinely new invitations.
             const recent=await manager.query(`SELECT COUNT(*)::int AS n FROM sprint_battle WHERE "ownerId"=$1 AND "createdAt">now()-interval '1 minute'`,[user]);

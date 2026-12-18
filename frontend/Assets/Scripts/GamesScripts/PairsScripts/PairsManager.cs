@@ -158,7 +158,8 @@ public class PairsManager : GamesScript, IGameable
             GameObject btn = Instantiate(card, cardContent.transform, false);
             btn.name = "" + currentCards[i];
             buttons[i] = btn.GetComponent<Button>();
-            buttons[i].image.overrideSprite = Resources.Load<Sprite>("GamesResources/Pairs/M") as Sprite;
+            // Challenge sprint: every card lies face up, so the recall is a fast tap on the two that belong together.
+            buttons[i].image.overrideSprite = SprintRuntime.Active ? CardFaces.FaceForPath(currentCards[i]) : Resources.Load<Sprite>("GamesResources/Pairs/M") as Sprite;
             buttons[i].onClick.AddListener(() => CompareCards(btn));
         }
     }
@@ -197,7 +198,7 @@ public class PairsManager : GamesScript, IGameable
     /// <param name="selectedGameObject"></param>
     public void CompareCards(GameObject selectedGameObject)
     {
-        if(SprintRuntime.Active && (!selectedGameObject.GetComponent<Button>().interactable || !SprintRuntime.Current.Turn()))return;
+        if(SprintRuntime.Active){SprintCompare(selectedGameObject);return;}
         selectedGameObject.GetComponent<Animator>().SetTrigger("Pressed");
         if (cardFaceShown)
         {
@@ -248,6 +249,49 @@ public class PairsManager : GamesScript, IGameable
             firstBtn.image.overrideSprite = CardFaces.FaceForPath(firstBtn.name);
         }
         cardFaceShown = !cardFaceShown;
+    }
+
+    /// <summary>
+    /// Challenge sprint: cards are face up. Tap two that belong together; a wrong pair costs one point (SprintRuntime.Error).
+    /// Tapping the selected card again only unselects it.
+    /// </summary>
+    private void SprintCompare(GameObject tapped)
+    {
+        var button = tapped.GetComponent<Button>();
+        if (button == null || !button.interactable || !SprintRuntime.Current.Ready) return;
+        if (firstBtn != null && firstBtn == button) { SprintTint(button, false); firstBtn = null; return; }
+        if (!SprintRuntime.Current.Turn()) return;
+        var animator = tapped.GetComponent<Animator>();
+        if (animator != null) animator.SetTrigger("Pressed");
+        if (firstBtn == null) { firstBtn = button; SprintTint(button, true); return; }
+        var other = firstBtn;
+        firstBtn = null;
+        if (pairs[other.name] == button.name || pairs[button.name] == other.name)
+        {
+            gameOverCount -= 2;
+            SprintRetire(other);
+            SprintRetire(button);
+            SprintRuntime.Current.Solve(other.name);
+        }
+        else
+        {
+            SprintTint(other, false);
+            SprintRuntime.Current.Error();
+        }
+    }
+
+    private static void SprintTint(Button button, bool selected)
+    {
+        button.image.color = selected ? new Color(.75f, .92f, 1f, 1f) : Color.white;
+    }
+
+    private static void SprintRetire(Button button)
+    {
+        button.image.color = Color.white;
+        var colors = button.colors;
+        colors.disabledColor = new Color(1f, 1f, 1f, .22f);
+        button.colors = colors;
+        button.interactable = false;
     }
 
     private IEnumerator Wait500MillisecondToReturn()
