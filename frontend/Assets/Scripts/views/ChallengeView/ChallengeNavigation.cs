@@ -544,7 +544,8 @@ public class ChallengeNavigation : MonoBehaviour
     private int profileRequest;
     public void goToUserProfileScreen(User user, bool isFavorite)
     {
-        if(LiveChallenges.Current!=null)LiveChallenges.Current.Profile(challengeUserProfileScreen.transform,user.ID);
+        try { if(LiveChallenges.Current!=null)LiveChallenges.Current.Profile(challengeUserProfileScreen.transform,user.ID); }
+        catch (System.Exception problem) { Debug.LogWarning("Profile extras failed: " + problem.Message); }
         challengeHomeScreen.SetActive(false);
         challengeRandomScreen.SetActive(false);
         challengeGameScreen.SetActive(false);
@@ -554,17 +555,19 @@ public class ChallengeNavigation : MonoBehaviour
 
         Text[] texts = challengeUserProfileScreen.GetComponentsInChildren<Text>();
         Image[] images = challengeUserProfileScreen.GetComponentsInChildren<Image>();
-        images[2].sprite = Resources.Load<Sprite>("Memotopia_UI/AccountAndSettings/" + user.Avatar);
-        texts[0].text = user.Username;
-        texts[4].text = user.userStatistics.level.ToString();
-        texts[5].text = user.userStatistics.xp.ToString();
-        texts[6].text = "…";
+        // Guarded so a changed layout can never stop the profile from opening.
+        var stats = user.userStatistics;
+        if (images.Length > 2) images[2].sprite = Resources.Load<Sprite>("Memotopia_UI/AccountAndSettings/" + user.Avatar);
+        if (texts.Length > 0) texts[0].text = !string.IsNullOrEmpty(user.Username) ? user.Username : user.username;
+        if (texts.Length > 4 && stats != null) texts[4].text = stats.level.ToString();
+        if (texts.Length > 5 && stats != null) texts[5].text = stats.xp.ToString();
+        if (texts.Length > 6) texts[6].text = "…";
         int request=++profileRequest;
         var achievements=GetComponent<AchievementsAPIController>() ?? gameObject.AddComponent<AchievementsAPIController>();
         achievements.GetProfileCount(user.ID, count=> {
-            if(this!=null && request==profileRequest && challengeUserProfileScreen.activeInHierarchy)texts[6].text=count.ToString();
+            if(this!=null && texts.Length>6 && request==profileRequest && challengeUserProfileScreen.activeInHierarchy)texts[6].text=count.ToString();
         }, error=> {
-            if(this!=null && request==profileRequest && challengeUserProfileScreen.activeInHierarchy)texts[6].text="—";
+            if(this!=null && texts.Length>6 && request==profileRequest && challengeUserProfileScreen.activeInHierarchy)texts[6].text="—";
         });
 
         challengeOnProfile.onClick.RemoveAllListeners();deleteFavorite.onClick.RemoveAllListeners();addFavorite.onClick.RemoveAllListeners();

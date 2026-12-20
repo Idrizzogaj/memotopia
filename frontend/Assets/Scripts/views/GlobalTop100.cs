@@ -56,14 +56,34 @@ public static class GlobalTop100
     static System.Collections.IEnumerator Visit(MenuNavigation menu, UserStatistics player)
     {
         if (menu == null) yield break;
-        menu.OpenChallengeDirect();   // no daily-limit check: the profile is only looked at
+        bool opened = true;
+        try { menu.OpenChallengeDirect(); }   // no daily-limit check: the profile is only looked at
+        catch (System.Exception problem) { opened = false; Debug.LogWarning("Open Challenge failed: " + problem); Toast(menu, "Could not open Challenge (" + problem.GetType().Name + ": " + problem.Message + ")"); }
+        if (!opened) yield break;
         yield return null;            // let the Challenge screen switch on first
         if (menu == null) yield break;
         var navigation = menu.GetComponent<ChallengeNavigation>();
-        if (navigation == null) yield break;
+        if (navigation == null) { Toast(menu, "Could not open the profile (no Challenge navigation)"); yield break; }
         var user = player.user; if (user.userStatistics == null) user.userStatistics = player;
         try { navigation.goToUserProfileScreen(user, false); }
-        catch (System.Exception problem) { Debug.LogWarning("Visit profile failed: " + problem.Message); navigation.GoToChallengeHome(); }
+        catch (System.Exception problem)
+        {
+            Debug.LogWarning("Visit profile failed: " + problem);
+            navigation.GoToChallengeHome();
+            Toast(menu, "Could not open the profile (" + problem.GetType().Name + ": " + problem.Message + ")");
+        }
+    }
+
+    // A short message at the bottom of the screen, so a failure is never silent.
+    static void Toast(MenuNavigation menu, string text)
+    {
+        var canvas = menu.sideMenu.GetComponentInParent<Canvas>().rootCanvas;
+        var box = ChainGame.Panel(canvas.transform, "Profile message", new Vector2(.05f, .06f), new Vector2(.95f, .17f), new Color32(43, 43, 58, 235));
+        box.GetComponent<Image>().raycastTarget = false;
+        var label = ChainGame.Label(box.transform, text, new Vector2(.03f, 0), new Vector2(.97f, 1), 26, Color.white);
+        label.resizeTextForBestFit = true; label.resizeTextMinSize = 16; label.resizeTextMaxSize = 26;
+        box.transform.SetAsLastSibling();
+        Object.Destroy(box, 6f);
     }
 
     static void Row(Transform parent, UserStatistics player, int rank, int owner, MenuNavigation menu, GameObject overlay)
@@ -72,12 +92,13 @@ public static class GlobalTop100
         // Gold, silver and bronze for the first three places.
         Color medalTone = rank == 1 ? (Color)new Color32(255, 196, 40, 255) : rank == 2 ? (Color)new Color32(176, 184, 204, 255) : (Color)new Color32(214, 140, 84, 255);
         Color rowTone = rank == 1 ? (Color)new Color32(255, 232, 150, 255) : rank == 2 ? (Color)new Color32(228, 232, 242, 255) : rank == 3 ? (Color)new Color32(246, 214, 182, 255) : (Color)new Color32(245, 243, 255, 255);
-        Color tone = mine ? (Color)new Color32(214, 198, 255, 255) : rowTone;
+        // The first three keep their gold, silver and bronze even when it is the player's own row; below that the own row is purple.
+        Color tone = mine && rank > 3 ? (Color)new Color32(214, 198, 255, 255) : rowTone;
         var go = ChainGame.Panel(parent, "Rank " + rank, Vector2.zero, Vector2.one, tone);
         go.GetComponent<Image>().sprite = UiArt.Soft(); go.GetComponent<Image>().type = Image.Type.Sliced; go.GetComponent<Image>().pixelsPerUnitMultiplier = 3f; go.GetComponent<Image>().raycastTarget = !mine;
         if (!mine) { var tap = go.AddComponent<Button>(); tap.transition = Selectable.Transition.None; tap.onClick.AddListener(() => Card(overlay, menu, player)); }
         go.AddComponent<LayoutElement>().preferredHeight = rank == 1 ? 128 : rank <= 3 ? 108 : 92;
-        Color ink = mine ? (Color)new Color32(70, 20, 170, 255) : ChainGame.Ink;
+        Color ink = mine && rank > 3 ? (Color)new Color32(70, 20, 170, 255) : ChainGame.Ink;
         if (rank == 1)
         {
             UiArt.IconImage(go.transform, "rank_crown", new Vector2(.01f, .06f), new Vector2(.165f, .98f));
@@ -94,7 +115,7 @@ public static class GlobalTop100
         }
         var avatar = ChainGame.Panel(go.transform, "Avatar", new Vector2(.16f, .12f), new Vector2(.27f, .88f), Color.white).GetComponent<Image>();
         avatar.sprite = Resources.Load<Sprite>("Memotopia_UI/AccountAndSettings/" + player.user.Avatar); avatar.preserveAspect = true; avatar.raycastTarget = false; avatar.enabled = avatar.sprite != null;
-        var name = ChainGame.Label(go.transform, player.user.username, new Vector2(.30f, .1f), new Vector2(.68f, .9f), 32, ink); name.alignment = TextAnchor.MiddleLeft; name.fontStyle = FontStyle.Bold;
+        var name = ChainGame.Label(go.transform, player.user.username + (mine ? " (you)" : ""), new Vector2(.30f, .1f), new Vector2(.68f, .9f), 32, ink); name.alignment = TextAnchor.MiddleLeft; name.fontStyle = FontStyle.Bold;
         var xp = ChainGame.Label(go.transform, player.xp + " xp", new Vector2(.66f, .1f), new Vector2(.97f, .9f), 30, ink); xp.alignment = TextAnchor.MiddleRight;
     }
 }
