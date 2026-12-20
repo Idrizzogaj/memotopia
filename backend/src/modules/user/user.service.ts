@@ -61,11 +61,9 @@ export class UserService {
                 randomUserId = userIds[ Math.floor(Math.random() * userIds.length) ];
             }
         } else {
-            const maxId = await this.userRepository.getMaxId();
-    
-            while (user.id === randomUserId) {
-                randomUserId = Math.floor(Math.random() * maxId) + 1;
-            }
+            const others = await this.userRepository.getOpponentIds(user.id);
+            if (others.length === 0) throw new NotFoundException('No other players available', '404');
+            randomUserId = others[ Math.floor(Math.random() * others.length) ];
         }
 
         const randomUser = await this.getById(randomUserId);

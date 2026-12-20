@@ -10,6 +10,12 @@ export class UserRepository extends Repository<User> {
         return maxRank.maxId;
     }
 
+    // Real accounts only: the placeholder accounts that only fill the world list (@seed.invalid) never answer a challenge.
+    async getOpponentIds(exceptId: number): Promise<number[]> {
+        const rows: {id: number}[] = await this.manager.query(`SELECT id FROM public."user" WHERE id <> $1 AND email NOT LIKE '%@seed.invalid'`, [exceptId]);
+        return rows.map(row => row.id);
+    }
+
     async getFavoriteUsers(id: number): Promise<User[]> {
         return await this.createQueryBuilder('user')
             .select([
