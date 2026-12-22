@@ -22,7 +22,7 @@ function Make($W,$H,$shotW,$top,$capSize,$outDir){
   New-Item -ItemType Directory -Force $outDir | Out-Null; $n=0
   foreach($it in $items){ $n++
     $src=[Drawing.Image]::FromFile("$rawDir\$($it[0])")
-    $bmp=New-Object Drawing.Bitmap $W,$H; $g=[Drawing.Graphics]::FromImage($bmp)
+    $bmp=New-Object Drawing.Bitmap $W,$H,([Drawing.Imaging.PixelFormat]::Format24bppRgb); $g=[Drawing.Graphics]::FromImage($bmp)   # 24-bit: Apple rejects images with an alpha channel
     $g.SmoothingMode='AntiAlias'; $g.InterpolationMode='HighQualityBicubic'; $g.TextRenderingHint='AntiAliasGridFit'
     $br=New-Object Drawing.Drawing2D.LinearGradientBrush((New-Object Drawing.Rectangle 0,0,$W,$H),[Drawing.Color]::FromArgb(255,123,31,255),[Drawing.Color]::FromArgb(255,70,20,180),90)
     $g.FillRectangle($br,0,0,$W,$H)
@@ -40,4 +40,5 @@ Make 1206 2622 960 470 102 "$outRoot\app-store-iphone-6.3"
 Make 1320 2868 1050 515 112 "$outRoot\app-store-iphone-6.9"
 Make 1080 2160 760 330 86 "$outRoot\google-play-phone"
 Make 2064 2752 960 500 130 "$outRoot\app-store-ipad-13"
+Make 2007 2853 970 560 130 "$outRoot\app-store-iphone-duo"
 'done'
