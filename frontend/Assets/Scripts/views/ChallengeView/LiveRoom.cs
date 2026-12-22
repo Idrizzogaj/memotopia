@@ -275,7 +275,7 @@ public sealed class LiveRoom : MonoBehaviour {
   if (navigationRef == null) return;
   SprintLobby.FromRoom = true;   // the challenge is made from the room: no extra screen, both start by themselves
   UserConstants.s_challengeUser = new User { id = id, username = name };
-  navigationRef.ChooseGameAndLevel(game, 12);
+  navigationRef.ChooseGameAndLevel(game, 6);   // Easy: pictures only (Medium 12 adds words, Hard 18 numbers); a game from the room used to start on Medium by mistake
  }
 
  private void Leave() {
